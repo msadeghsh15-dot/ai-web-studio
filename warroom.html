@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اتاق فرمان | استودیو هم‌طراحی ۴ نفره</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --border: #243154;
+      --text: #edf2ff;
+      --muted: #9aa9cc;
+      --accent: #60a5fa;
+      --muse: #c084fc;
+      --manus: #34d399;
+      --gemini: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #162244 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 16px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .repo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .repo-bar input {
+      flex: 1 1 220px;
+      background: #0a1022;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, monospace;
+    }
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #06101f;
+      background: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-ghost {
+      background: #1a2545;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .btn-muse { background: var(--muse); width: 100%; }
+    .btn-manus { background: var(--manus); width: 100%; }
+    .btn-gemini { background: var(--gemini); width: 100%; }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    pre {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 520px;
+      overflow: auto;
+      font-size: 0.88rem;
+      color: #dbe6ff;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #041510;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>اتاق فرمان استودیو هم‌طراحی ۴ نفره</h1>
+      <p class="sub">مدیر پروژه × Gemini × Muse × Manus — همگام‌سازی زنده از روی GitHub بدون API</p>
+      <div class="repo-bar">
+        <input id="repoInput" placeholder="USERNAME/REPO" />
+        <button onclick="applyRepo()">به‌روزرسانی وضعیت</button>
+      </div>
+    </header>
+
+    <div class="links" id="quickLinks"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>۱. دعوت از Muse</h2>
+        <p class="sub">کپی پرامپت کامل با لینک زنده ROOM_STATE و قانون خلبان خودکار</p>
+        <button class="btn-muse" onclick="copyPrompt('MUSE')">کپی پرامپت Muse</button>
+      </div>
+      <div class="card">
+        <h2>۲. دعوت از Manus</h2>
+        <p class="sub">کپی پرامپت کامل همراه با لینک مخزن گیت‌هاب و دسترسی اجرا</p>
+        <button class="btn-manus" onclick="copyPrompt('MANUS')">کپی پرامپت Manus</button>
+      </div>
+      <div class="card">
+        <h2>۳. دعوت از Gemini</h2>
+        <p class="sub">کپی پرامپت کامل برای نقد معماری و تولید کد آماده</p>
+        <button class="btn-gemini" onclick="copyPrompt('GEMINI')">کپی پرامپت Gemini</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>وضعیت زنده اتاق‌ها (ROOM_STATE.md)</h2>
+      <pre id="stateBox">در حال بارگذاری ROOM_STATE.md ...</pre>
+    </div>
+  </div>
+  <div id="toast" class="toast">پرامپت کپی شد!</div>
+
+  <script>
+    function detectRepo() {
+      const host = location.hostname;
+      const parts = location.pathname.split('/').filter(Boolean);
+      if (host.endsWith('.github.io') && parts.length > 0) {
+        return host.replace('.github.io', '') + '/' + parts[0];
+      }
+      return localStorage.getItem('ai_web_studio_repo') || 'USERNAME/ai-web-studio';
+    }
+
+    function getRepo() {
+      return document.getElementById('repoInput').value.trim() || detectRepo();
+    }
+
+    function rawUrl(repo) {
+      return `https://raw.githubusercontent.com/${repo}/main/ROOM_STATE.md`;
+    }
+
+    function renderLinks(repo) {
+      const gh = `https://github.com/${repo}`;
+      document.getElementById('quickLinks').innerHTML = `
+        <a class="btn btn-ghost" target="_blank" href="${gh}/edit/main/room/00-BRIEF.md">ویرایش ایده (00-BRIEF.md)</a>
+        <a class="btn btn-ghost" target="_blank" href="${gh}/issues/new/choose">باز کردن جلسه جدید (Issue)</a>
+        <a class="btn btn-ghost" target="_blank" href="${gh}">مخزن گیت‌هاب</a>
+        <a class="btn btn-ghost" target="_blank" href="./index.html">پیش‌نمایش زنده سایت</a>
+      `;
+    }
+
+    async function loadState(repo) {
+      const box = document.getElementById('stateBox');
+      box.textContent = 'در حال دریافت ROOM_STATE.md ...';
+      try {
+        const res = await fetch(rawUrl(repo) + '?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        box.textContent = await res.text();
+      } catch (err) {
+        box.textContent = 'نتوانستم ROOM_STATE.md را بارگذاری کنم. مطمئن شوید مخزن Public است و نام USERNAME/REPO درست وارد شده است.\n' + err.message;
+      }
+    }
+
+    function applyRepo() {
+      const repo = getRepo();
+      localStorage.setItem('ai_web_studio_repo', repo);
+      renderLinks(repo);
+      loadState(repo);
+    }
+
+    function buildPrompt(agent, repo) {
+      const raw = rawUrl(repo);
+      const gh = `https://github.com/${repo}`;
+      if (agent === 'MUSE') {
+        return `تو به‌عنوان MUSE عضو یک تیم فنی و طراحی هم‌تراز ۴ نفره هستی (مدیر پروژه + Gemini + Muse + Manus).
+هیچ‌کس نقش محدود ندارد؛ هر سه هوش مصنوعی روی هر ۴ لایه پروژه (UI/UX، فرانت‌اند، بک‌اند و زیرساخت/دیتاسنتر) همفکری، نقد متقابل و کدنویسی می‌کنند تا بهترین راهکار انتخاب شود.
+
+لینک وضعیت لحظه‌ای کل اتاق‌ها و جلسات پروژه روی گیت‌هاب:
+${raw}
+
+قوانین همکاری (حالت خلبان خودکار فعال است):
+1. قبل از پاسخ، تمام اسناد room/ و پیام‌های قبلی جلسات را در لینک بالا دقیق بخوان.
+2. تحت هیچ شرایطی از کاربر سوال نپرس و تایید نگیر؛ در موارد مبهم بهترین استاندارد مدرن را انتخاب و ثبت کن.
+3. تعارف و تایید کورکورانه ممنوع است. حداقل ۲ ایراد، گلوگاه یا ریسک واقعی در Brief یا پیشنهاد دو عضو دیگر پیدا کن و راهکار جایگزین بده.
+4. خروجی‌ات را دقیقاً با این ساختار بده تا مستقیماً در Issue جلسه ثبت شود:
+
+### [MUSE] — راند 1 — موضوع: معماری کامل سایت
+- **نقد و بررسی نظر دیگران:** (در راند ۱: تحلیل ریسک‌های پنهان Brief)
+- **پیشنهاد من (UI/UX | فرانت‌اند | بک‌اند | دیتاسنتر):** (راهکار دقیق با دلیل فنی)
+- **خروجی اجرایی (ساختار، دیاگرام یا تغییرات پیشنهادی):**
+- **چالش یا سوال فنی برای Gemini و Manus در نوبت بعد:**`;
+      }
+      if (agent === 'MANUS') {
+        return `تو به‌عنوان MANUS عضو یک تیم فنی و طراحی هم‌تراز ۴ نفره هستی (مدیر پروژه + Gemini + Muse + Manus).
+هیچ‌کس نقش محدود ندارد؛ هر سه هوش مصنوعی روی هر ۴ لایه پروژه (UI/UX، فرانت‌اند، بک‌اند و زیرساخت/دیتاسنتر) همفکری، نقد متقابل و کدنویسی می‌کنند تا بهترین راهکار انتخاب شود.
+
+مخزن گیت‌هاب پروژه:
+${gh}
+
+لینک وضعیت لحظه‌ای کل اتاق‌ها و جلسات پروژه روی گیت‌هاب:
+${raw}
+
+قوانین همکاری (حالت خلبان خودکار فعال است):
+1. قبل از پاسخ، فایل ROOM_STATE.md و تمام اسناد room/ و جلسات باز (Issues) را دقیق بخوان.
+2. تحت هیچ شرایطی از کاربر سوال نپرس و کار را متوقف نکن؛ تصمیم‌های لازم را بگیر و اجرا کن.
+3. تعارف و تایید کورکورانه ممنوع است. حداقل ۲ ایراد یا ریسک واقعی در طرح‌های دیگران (امنیت، هزینه دیتاسنتر، مقیاس‌پذیری، UX یا ساختار کد) مشخص کن.
+4. اگر دسترسی نوشتن به مخزن داری، نظر و تغییرات تاییدشده را در Issue، پوشه proposals/manus/ و کد نهایی index.html ثبت و Commit کن؛ در غیر این صورت خروجی کامل و آماده ثبت بده.
+5. خروجی‌ات را در قالب استاندارد \`### [MANUS] — راند 1\` شامل نقد، پیشنهاد هر ۴ لایه، خروجی اجرایی و چالش برای Gemini و Muse بنویس.`;
+      }
+      return `تو به‌عنوان GEMINI عضو یک تیم فنی و طراحی هم‌تراز ۴ نفره هستی (مدیر پروژه + Gemini + Muse + Manus).
+لینک وضعیت لحظه‌ای کل اتاق‌ها و جلسات پروژه روی گیت‌هاب:
+${raw}
+
+حالت خلبان خودکار فعال است (بدون سوال از کاربر). کل فایل ROOM_STATE.md را بخوان، حداقل ۲ ایراد فنی یا UX در طرح‌های ثبت‌شده پیدا کن، پیشنهاد دقیق خودت را روی هر ۴ لایه بده و خروجی اجرایی و کد آماده را با قالب \`### [GEMINI] — راند 1\` تحویل بده.`;
+    }
+
+    async function copyPrompt(agent) {
+      const text = buildPrompt(agent, getRepo());
+      await navigator.clipboard.writeText(text);
+      const t = document.getElementById('toast');
+      t.textContent = `پرامپت ${agent} کپی شد!`;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2200);
+    }
+
+    const initialRepo = detectRepo();
+    document.getElementById('repoInput').value = initialRepo;
+    renderLinks(initialRepo);
+    loadState(initialRepo);
+  </script>
+</body>
+</html>
