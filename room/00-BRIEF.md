@@ -22,3 +22,7 @@
 1. هر سه هوش مصنوعی هم‌تراز هستند و روی هر ۴ لایه (`UI/UX`، `Frontend`، `Backend`، `Infra`) نظر و نقد فنی می‌دهند.
 2. هر پیام باید با فرمت استاندارد `### [نام ایجنت] — راند X` ثبت شود.
 3. آخرین وضعیت همیشه در فایل `ROOM_STATE.md` تجمیع می‌شود.
+
+## ۵. کتابخانه اسکیل‌های مشترک تیم (الزامی برای Gemini × Muse × Manus)
+- **فهرست کامل همه 98 اسکیل فعال تیم:** `https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/INDEX.md`
+- **قانون استفاده:** قبل از هر طراحی UI/UX، انیمیشن، معماری فرانت‌اند/بک‌اند، امنیت، تست، ربات تلگرام یا محتوای دانشجویی، هر سه دستیار موظف‌اند اسکیل‌های مرتبط را از `skills/INDEX.md` پیدا کرده و فایل کامل `skills/<name>/SKILL.md` آن‌ها را بخوانند و رعایت کنند (از جمله `vibe-coding-stitch-motion`، `impeccable`، `ui-ux-pro-max`، `karpathy-guidelines`، `vercel-react-best-practices`، `supabase`، `security-best-practices`، `telegram-bot-builder` و `mcq-exam-designer`).

@@ -166,7 +166,7 @@
       if (host.endsWith('.github.io') && parts.length > 0) {
         return host.replace('.github.io', '') + '/' + parts[0];
       }
-      return localStorage.getItem('ai_web_studio_repo') || 'USERNAME/ai-web-studio';
+      return localStorage.getItem('ai_web_studio_repo') || 'msadeghsh15-dot/ai-web-studio';
     }
 
     function getRepo() {
@@ -177,11 +177,16 @@
       return `https://raw.githubusercontent.com/${repo}/main/ROOM_STATE.md`;
     }
 
+    function skillsUrl(repo) {
+      return `https://raw.githubusercontent.com/${repo}/main/skills/INDEX.md`;
+    }
+
     function renderLinks(repo) {
       const gh = `https://github.com/${repo}`;
       document.getElementById('quickLinks').innerHTML = `
         <a class="btn btn-ghost" target="_blank" href="${gh}/edit/main/room/00-BRIEF.md">ویرایش ایده (00-BRIEF.md)</a>
         <a class="btn btn-ghost" target="_blank" href="${gh}/issues/new/choose">باز کردن جلسه جدید (Issue)</a>
+        <a class="btn btn-ghost" target="_blank" href="${gh}/blob/main/skills/INDEX.md">کتابخانه اسکیل‌ها (skills/INDEX.md)</a>
         <a class="btn btn-ghost" target="_blank" href="${gh}">مخزن گیت‌هاب</a>
         <a class="btn btn-ghost" target="_blank" href="./index.html">پیش‌نمایش زنده سایت</a>
       `;
@@ -208,6 +213,7 @@
 
     function buildPrompt(agent, repo) {
       const raw = rawUrl(repo);
+      const skills = skillsUrl(repo);
       const gh = `https://github.com/${repo}`;
       if (agent === 'MUSE') {
         return `تو به‌عنوان MUSE عضو یک تیم فنی و طراحی هم‌تراز ۴ نفره هستی (مدیر پروژه + Gemini + Muse + Manus).
@@ -216,8 +222,11 @@
 لینک وضعیت لحظه‌ای کل اتاق‌ها و جلسات پروژه روی گیت‌هاب:
 ${raw}
 
+لینک کتابخانه اسکیل‌های مشترک تیم (فهرست کامل + فایل‌های SKILL.md):
+${skills}
+
 قوانین همکاری (حالت خلبان خودکار فعال است):
-1. قبل از پاسخ، تمام اسناد room/ و پیام‌های قبلی جلسات را در لینک بالا دقیق بخوان.
+1. قبل از پاسخ، تمام اسناد room/ و پیام‌های قبلی جلسات را در ROOM_STATE.md و اسکیل‌های مرتبط را در skills/INDEX.md (و فایل‌های SKILL.md آن‌ها) دقیق بخوان و رعایت کن.
 2. تحت هیچ شرایطی از کاربر سوال نپرس و تایید نگیر؛ در موارد مبهم بهترین استاندارد مدرن را انتخاب و ثبت کن.
 3. تعارف و تایید کورکورانه ممنوع است. حداقل ۲ ایراد، گلوگاه یا ریسک واقعی در Brief یا پیشنهاد دو عضو دیگر پیدا کن و راهکار جایگزین بده.
 4. خروجی‌ات را دقیقاً با این ساختار بده تا مستقیماً در Issue جلسه ثبت شود:
@@ -238,8 +247,11 @@ ${gh}
 لینک وضعیت لحظه‌ای کل اتاق‌ها و جلسات پروژه روی گیت‌هاب:
 ${raw}
 
+لینک کتابخانه اسکیل‌های مشترک تیم (فهرست کامل + فایل‌های SKILL.md):
+${skills}
+
 قوانین همکاری (حالت خلبان خودکار فعال است):
-1. قبل از پاسخ، فایل ROOM_STATE.md و تمام اسناد room/ و جلسات باز (Issues) را دقیق بخوان.
+1. قبل از پاسخ، فایل ROOM_STATE.md، جلسات باز (Issues) و اسکیل‌های مرتبط در skills/INDEX.md (و فایل‌های skills/<name>/SKILL.md) را دقیق بخوان و رعایت کن.
 2. تحت هیچ شرایطی از کاربر سوال نپرس و کار را متوقف نکن؛ تصمیم‌های لازم را بگیر و اجرا کن.
 3. تعارف و تایید کورکورانه ممنوع است. حداقل ۲ ایراد یا ریسک واقعی در طرح‌های دیگران (امنیت، هزینه دیتاسنتر، مقیاس‌پذیری، UX یا ساختار کد) مشخص کن.
 4. اگر دسترسی نوشتن به مخزن داری، نظر و تغییرات تاییدشده را در Issue، پوشه proposals/manus/ و کد نهایی index.html ثبت و Commit کن؛ در غیر این صورت خروجی کامل و آماده ثبت بده.
@@ -249,7 +261,10 @@ ${raw}
 لینک وضعیت لحظه‌ای کل اتاق‌ها و جلسات پروژه روی گیت‌هاب:
 ${raw}
 
-حالت خلبان خودکار فعال است (بدون سوال از کاربر). کل فایل ROOM_STATE.md را بخوان، حداقل ۲ ایراد فنی یا UX در طرح‌های ثبت‌شده پیدا کن، پیشنهاد دقیق خودت را روی هر ۴ لایه بده و خروجی اجرایی و کد آماده را با قالب \`### [GEMINI] — راند 1\` تحویل بده.`;
+لینک کتابخانه اسکیل‌های مشترک تیم:
+${skills}
+
+حالت خلبان خودکار فعال است (بدون سوال از کاربر). کل فایل ROOM_STATE.md و اسکیل‌های مرتبط در skills/INDEX.md را بخوان، حداقل ۲ ایراد فنی یا UX در طرح‌های ثبت‌شده پیدا کن، پیشنهاد دقیق خودت را روی هر ۴ لایه بده و خروجی اجرایی و کد آماده را با قالب \`### [GEMINI] — راند 1\` تحویل بده.`;
     }
 
     async function copyPrompt(agent) {
