@@ -5,7 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'room/**'
-      - 'ai-web-studio-payload.zip'
+      - 'studio-bundle.txt'
       - '.github/workflows/sync-room.yml'
   issues:
     types: [ opened, edited, reopened ]
@@ -26,12 +26,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Unpack initial studio payload if present
+      - name: Unpack studio-bundle.txt if present
         run: |
-          if [ -f "ai-web-studio-payload.zip" ]; then
-            unzip -o ai-web-studio-payload.zip
-            rm -f ai-web-studio-payload.zip
-          fi
+          python3 - << 'UNPACK'
+          import json, os
+          from pathlib import Path
+          p = Path("studio-bundle.txt")
+          if p.exists():
+              data = json.loads(p.read_text(encoding="utf-8"))
+              for rel, content in data.items():
+                  if rel.startswith(".github/workflows/"):
+                      continue
+                  target = Path(rel)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_text(content, encoding="utf-8")
+              p.unlink()
+          UNPACK
 
       - name: Build ROOM_STATE.md
         env:
@@ -95,6 +105,6 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "chore: sync ROOM_STATE.md"
+            git commit -m "chore: unpack studio files and sync ROOM_STATE.md"
             git push
           fi
