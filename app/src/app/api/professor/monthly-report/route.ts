@@ -1,18 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { buildSafeExcelCsv } from "@/lib/export/safe-csv";
 
-export async function GET(req: NextRequest) {
-  const courseId = req.nextUrl.searchParams.get("courseId")?.trim() ?? "";
-  const month = req.nextUrl.searchParams.get("month")?.trim() ?? "";
-  const format = req.nextUrl.searchParams.get("format")?.trim() ?? "json";
+const QuerySchema = z.object({
+  courseId: z.string().uuid("شناسه درس نامعتبر است."),
+  month: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "فرمت ماه میلادی باید YYYY-MM (ماه ۰۱ تا ۱۲) باشد."),
+  format: z.enum(["json", "csv"]).default("json"),
+});
 
-  if (!courseId || !/^\d{4}-\d{2}$/.test(month)) {
+type MonthlyReportRow = {
+  user_id: string;
+  full_name: string;
+  masked_phone: string;
+  active_days: number;
+  total_visits: number;
+  last_seen_at: string;
+};
+
+export async function GET(req: NextRequest) {
+  const parsed = QuerySchema.safeParse({
+    courseId: req.nextUrl.searchParams.get("courseId")?.trim() ?? "",
+    month: req.nextUrl.searchParams.get("month")?.trim() ?? "",
+    format: req.nextUrl.searchParams.get("format")?.trim() || "json",
+  });
+
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "پارامترهای courseId و month (با فرمت YYYY-MM) الزامی هستند." },
+      { error: parsed.error.issues[0]?.message ?? "پارامترهای گزارش نامعتبر هستند." },
       { status: 400 }
     );
   }
+
+  const { courseId, month, format } = parsed.data;
+  const [yearNum, monthNum] = month.split("-").map(Number);
 
   const supabase = await createServerSupabase();
   const {
@@ -23,108 +46,46 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401 });
   }
 
-  const { data: roleRow } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (roleRow?.role !== "professor" && roleRow?.role !== "admin") {
-    return NextResponse.json({ error: "دسترسی فقط برای استاد یا مدیر مجاز است." }, { status: 403 });
-  }
-
-  if (roleRow.role === "professor") {
-    const { data: assignment } = await supabase
-      .from("professor_courses")
-      .select("id")
-      .eq("professor_id", user.id)
-      .eq("course_id", courseId)
-      .eq("approval_status", "approved")
-      .maybeSingle();
-
-    if (!assignment) {
-      return NextResponse.json({ error: "دسترسی تأییدشده برای این درس ندارید." }, { status: 403 });
-    }
-  }
-
-  const [yearNum, monthNum] = month.split("-").map(Number);
-  const startDate = `${month}-01`;
-  const nextMonthDate = new Date(Date.UTC(yearNum, monthNum, 1))
-    .toISOString()
-    .slice(0, 10);
-
-  const { data: logs, error } = await supabase
-    .from("course_access_logs")
-    .select("user_id, access_date, visit_count, last_seen_at")
-    .eq("course_id", courseId)
-    .gte("access_date", startDate)
-    .lt("access_date", nextMonthDate);
+  // SQL-aggregated RPC: avoids PostgREST 1000-row cap, enforces professor/admin auth,
+  // minimizes PII (masked phone, no email), and logs CSV exports in admin_audit_logs.
+  const { data, error } = await supabase.rpc("get_professor_monthly_report", {
+    p_course_id: courseId,
+    p_year: yearNum,
+    p_month: monthNum,
+    p_is_export: format === "csv",
+  });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("[professor/monthly-report] RPC error:", error.code);
+    const status = error.message?.includes("FORBIDDEN") ? 403 : 400;
+    return NextResponse.json(
+      {
+        error:
+          status === 403
+            ? "دسترسی تأییدشده برای گزارش این درس ندارید."
+            : "خطا در تهیه گزارش ماهانه.",
+      },
+      { status }
+    );
   }
 
-  const byStudent = new Map<
-    string,
-    { activeDays: number; totalVisits: number; lastSeenAt: string }
-  >();
-
-  for (const row of logs ?? []) {
-    const prev = byStudent.get(row.user_id) ?? {
-      activeDays: 0,
-      totalVisits: 0,
-      lastSeenAt: row.last_seen_at,
-    };
-    prev.activeDays += 1;
-    prev.totalVisits += row.visit_count ?? 1;
-    if (row.last_seen_at > prev.lastSeenAt) {
-      prev.lastSeenAt = row.last_seen_at;
-    }
-    byStudent.set(row.user_id, prev);
-  }
-
-  const studentIds = Array.from(byStudent.keys());
-  let profilesMap = new Map<string, { full_name: string; phone: string; email: string }>();
-
-  if (studentIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name, phone, email")
-      .in("id", studentIds);
-
-    for (const p of profiles ?? []) {
-      profilesMap.set(p.id, {
-        full_name: p.full_name,
-        phone: p.phone,
-        email: p.email,
-      });
-    }
-  }
-
-  const reportRows = studentIds.map((uid) => {
-    const stats = byStudent.get(uid)!;
-    const profile = profilesMap.get(uid);
-    return {
-      user_id: uid,
-      full_name: profile?.full_name ?? "نامشخص",
-      phone: profile?.phone ?? "-",
-      email: profile?.email ?? "-",
-      active_days: stats.activeDays,
-      total_visits: stats.totalVisits,
-      last_seen_at: stats.lastSeenAt,
-    };
-  });
+  const reportRows = (data ?? []) as MonthlyReportRow[];
 
   if (format === "csv") {
     const csv = buildSafeExcelCsv(
-      ["نام دانشجو", "شماره موبایل", "ایمیل", "روزهای حضور در ماه", "مجموع ورودها", "آخرین بازدید (UTC)"],
+      [
+        "نام دانشجو",
+        "شماره موبایل (ماسک‌شده)",
+        "روزهای حضور در ماه (میلادی - تهران)",
+        "مجموع ورودها",
+        "آخرین بازدید (تهران)",
+      ],
       reportRows.map((r) => [
         r.full_name,
-        r.phone,
-        r.email,
+        r.masked_phone,
         r.active_days,
         r.total_visits,
-        r.last_seen_at,
+        new Date(r.last_seen_at).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" }),
       ])
     );
 
@@ -140,9 +101,10 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     month,
+    calendarNote: "گزارش بر اساس ماه میلادی و تاریخ روزانه به وقت تهران (Asia/Tehran) محاسبه شده است.",
     courseId,
     studentCount: reportRows.length,
-    totalVisits: reportRows.reduce((acc, r) => acc + r.total_visits, 0),
+    totalVisits: reportRows.reduce((acc, r) => acc + (r.total_visits ?? 0), 0),
     rows: reportRows,
   });
 }

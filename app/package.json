@@ -1,17 +1,16 @@
 {
   "name": "darsyar-platform",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:rls": "echo 'Execute supabase/tests/rls_security_tests.sql in Supabase SQL Editor or psql'"
   },
   "dependencies": {
-    "next": "15.1.0",
+    "next": "15.1.11",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "@supabase/supabase-js": "2.48.0",

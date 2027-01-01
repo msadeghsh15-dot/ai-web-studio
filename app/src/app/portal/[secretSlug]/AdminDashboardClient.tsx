@@ -102,6 +102,8 @@ export default function AdminDashboardClient(props: AdminDashboardProps) {
 
       {feedback && (
         <div
+          role={feedback.ok ? "status" : "alert"}
+          aria-live="polite"
           className={`rounded-2xl border p-4 text-sm ${
             feedback.ok
               ? "border-emerald-600/40 bg-emerald-600/10 text-emerald-900 dark:text-emerald-200"
@@ -121,7 +123,7 @@ export default function AdminDashboardClient(props: AdminDashboardProps) {
         </div>
       )}
 
-      <nav className="flex flex-wrap gap-2">
+      <nav role="tablist" aria-label="تب‌های پنل مدیر" className="flex flex-wrap gap-2">
         {tabs.map((tab) => (
           <button
             key={tab.key}

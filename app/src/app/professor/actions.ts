@@ -1,12 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type ProfessorActionState = {
   ok: boolean;
   message: string;
 };
+
+const UuidSchema = z.string().uuid();
+const AllowedQTypeSchema = z.enum(["mcq", "true_false", "fill_blank", "descriptive"]);
 
 async function requireApprovedProfessorForCourse(courseId: string) {
   const supabase = await createServerSupabase();
@@ -31,7 +35,7 @@ async function requireApprovedProfessorForCourse(courseId: string) {
   if (roleRow.role === "professor") {
     const { data: assignment } = await supabase
       .from("professor_courses")
-      .select("id, approval_status, can_auto_publish")
+      .select("id")
       .eq("professor_id", user.id)
       .eq("course_id", courseId)
       .eq("approval_status", "approved")
@@ -43,20 +47,12 @@ async function requireApprovedProfessorForCourse(courseId: string) {
         message: "شما هنوز دسترسی تأییدشده برای این درس ندارید.",
       };
     }
-
-    return {
-      ok: true as const,
-      supabase,
-      userId: user.id,
-      canAutoPublish: Boolean(assignment.can_auto_publish),
-    };
   }
 
   return {
     ok: true as const,
     supabase,
     userId: user.id,
-    canAutoPublish: false,
   };
 }
 
@@ -72,7 +68,13 @@ export async function professorAddSectionAction(
   const isUncertain = formData.get("is_uncertain") === "on";
   const uncertainNote = String(formData.get("uncertain_note") ?? "").trim();
 
-  if (!courseId || !chapterId || title.length < 2 || contentMd.length < 5 || sourceRef.length < 3) {
+  if (
+    !UuidSchema.safeParse(courseId).success ||
+    !UuidSchema.safeParse(chapterId).success ||
+    title.length < 2 ||
+    contentMd.length < 5 ||
+    sourceRef.length < 3
+  ) {
     return {
       ok: false,
       message: "درس، فصل، عنوان، متن و محل دقیق منبع (source_ref) همگی الزامی هستند.",
@@ -81,6 +83,18 @@ export async function professorAddSectionAction(
 
   const guard = await requireApprovedProfessorForCourse(courseId);
   if (!guard.ok) return { ok: false, message: guard.message };
+
+  // Verify chapter belongs to the selected course
+  const { data: chapterRow } = await guard.supabase
+    .from("chapters")
+    .select("id")
+    .eq("id", chapterId)
+    .eq("course_id", courseId)
+    .maybeSingle();
+
+  if (!chapterRow) {
+    return { ok: false, message: "فصل انتخاب‌شده متعلق به این درس نیست." };
+  }
 
   const { error } = await guard.supabase.from("study_sections").insert({
     course_id: courseId,
@@ -95,7 +109,10 @@ export async function professorAddSectionAction(
     created_by: guard.userId,
   });
 
-  if (error) return { ok: false, message: `خطا در ثبت بخش مطالعه: ${error.message}` };
+  if (error) {
+    console.error("[professor] addSection error:", error.code);
+    return { ok: false, message: "ثبت بخش مطالعه با خطا مواجه شد." };
+  }
 
   revalidatePath("/professor");
   return {
@@ -109,7 +126,7 @@ export async function professorAddQuestionAction(
 ): Promise<ProfessorActionState> {
   const courseId = String(formData.get("course_id") ?? "").trim();
   const chapterId = String(formData.get("chapter_id") ?? "").trim();
-  const qType = String(formData.get("q_type") ?? "mcq").trim();
+  const qTypeRaw = String(formData.get("q_type") ?? "mcq").trim();
   const prompt = String(formData.get("prompt") ?? "").trim();
   const sourceRef = String(formData.get("source_ref") ?? "").trim();
   const explanation = String(formData.get("explanation") ?? "").trim();
@@ -118,62 +135,83 @@ export async function professorAddQuestionAction(
   const isImportant = formData.get("is_important") === "on";
   const isUncertain = formData.get("is_uncertain") === "on";
 
-  if (!courseId || !chapterId || prompt.length < 3 || sourceRef.length < 3 || !correctAnswer) {
+  const qTypeParsed = AllowedQTypeSchema.safeParse(qTypeRaw);
+  if (
+    !UuidSchema.safeParse(courseId).success ||
+    !UuidSchema.safeParse(chapterId).success ||
+    !qTypeParsed.success ||
+    prompt.length < 3 ||
+    sourceRef.length < 3 ||
+    !correctAnswer
+  ) {
     return {
       ok: false,
-      message: "درس، فصل، صورت سؤال، پاسخ صحیح و محل منبع (source_ref) الزامی هستند.",
+      message: "درس، فصل، نوع سؤال معتبر، صورت سؤال، پاسخ صحیح و محل منبع (source_ref) الزامی هستند.",
     };
   }
 
+  const qType = qTypeParsed.data;
   const guard = await requireApprovedProfessorForCourse(courseId);
   if (!guard.ok) return { ok: false, message: guard.message };
 
   const promptPayload: Record<string, unknown> = {};
-  if (qType === "mcq" && optionsRaw) {
+  let correctPayload: Record<string, unknown> = { answer: correctAnswer };
+
+  if (qType === "mcq") {
     const lines = optionsRaw
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    promptPayload.options = lines.map((text, idx) => ({
+    if (lines.length < 2) {
+      return { ok: false, message: "برای سؤال چهارگزینه‌ای حداقل ۲ گزینه (هر گزینه در یک خط) وارد کنید." };
+    }
+    const options = lines.map((text, idx) => ({
       id: String.fromCharCode(97 + idx),
       text,
     }));
+    const normalizedKey = correctAnswer.toLowerCase();
+    if (!options.some((o) => o.id === normalizedKey)) {
+      return {
+        ok: false,
+        message: `پاسخ صحیح باید یکی از شناسه‌های گزینه (${options.map((o) => o.id).join("، ")}) باشد.`,
+      };
+    }
+    promptPayload.options = options;
+    correctPayload = { correct_option_id: normalizedKey };
+  } else if (qType === "true_false") {
+    const norm = correctAnswer.toLowerCase();
+    if (norm !== "true" && norm !== "false") {
+      return { ok: false, message: "در سؤال درست/غلط پاسخ صحیح باید دقیقاً true یا false باشد." };
+    }
+    correctPayload = { answer: norm === "true" };
+  } else if (qType === "descriptive") {
+    correctPayload = { model_answer: correctAnswer };
   }
 
-  const { data: insertedPrompt, error: promptErr } = await guard.supabase
-    .from("question_prompts")
-    .insert({
-      course_id: courseId,
-      chapter_id: chapterId,
-      q_type: qType,
-      prompt,
-      prompt_payload: promptPayload,
-      is_important: isImportant,
-      source_ref: sourceRef,
-      is_uncertain: isUncertain,
-      status: "draft",
-      created_by: guard.userId,
-    })
-    .select("id")
-    .single();
-
-  if (promptErr || !insertedPrompt) {
-    return { ok: false, message: `خطا در ثبت صورت سؤال: ${promptErr?.message}` };
-  }
-
-  const { error: keyErr } = await guard.supabase.from("question_keys").insert({
-    question_id: insertedPrompt.id,
-    correct_payload: { answer: correctAnswer },
-    explanation,
+  const { error } = await guard.supabase.rpc("create_professor_question_atomic", {
+    p_course_id: courseId,
+    p_chapter_id: chapterId,
+    p_q_type: qType,
+    p_prompt: prompt,
+    p_prompt_payload: promptPayload,
+    p_correct_payload: correctPayload,
+    p_explanation: explanation,
+    p_source_ref: sourceRef,
+    p_is_important: isImportant,
+    p_is_uncertain: isUncertain,
   });
 
-  if (keyErr) {
-    return { ok: false, message: `خطا در ثبت کلید پاسخ: ${keyErr.message}` };
+  if (error) {
+    console.error("[professor] create_professor_question_atomic error:", error.code);
+    if (error.message?.includes("CHAPTER_COURSE_MISMATCH")) {
+      return { ok: false, message: "فصل انتخاب‌شده متعلق به این درس نیست." };
+    }
+    return { ok: false, message: "ثبت سؤال با خطا مواجه شد." };
   }
 
   revalidatePath("/professor");
   return {
     ok: true,
-    message: "سؤال و کلید پاسخ جداگانه در حالت «پیش‌نویس» ثبت شدند و پس از تأیید مدیر منتشر می‌شوند.",
+    message: "سؤال و کلید پاسخ به‌صورت اتمیک در حالت «پیش‌نویس» ثبت شدند و پس از تأیید مدیر منتشر می‌شوند.",
   };
 }

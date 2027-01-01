@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Calm Study Notebook Palette (ADR-01: Muse + Gemini + Manus) */
+/* Calm Study Notebook Palette (ADR-01 + Muse R3/R4 AA contrast & print fixes) */
 :root {
   --bg-paper: #F7F3EC;
   --bg-surface: #FFFDF8;
@@ -10,7 +10,8 @@
   --text-muted: #55635B;
   --accent-brand: #14532D;
   --accent-progress: #0F766E;
-  --accent-amber: #D97706;
+  /* Darkened amber (#B45309) meets WCAG AA 4.5:1 contrast on #F7F3EC */
+  --accent-amber: #B45309;
   --border-line: #E2DACD;
 }
 
@@ -32,9 +33,47 @@ body {
   line-height: 1.85;
 }
 
+/* Global keyboard accessibility focus ring (Muse R3 fix) */
+:focus-visible {
+  outline: 2px solid var(--accent-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dedicated print layout for Persian RTL professor reports (Muse R4 fix) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print,
+  nav,
+  button {
+    display: none !important;
+  }
+  .print-report-area {
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 11pt !important;
+  }
+  th,
+  td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 6px 8px !important;
   }
 }

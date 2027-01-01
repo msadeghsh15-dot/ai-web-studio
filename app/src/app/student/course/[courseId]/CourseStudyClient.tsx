@@ -1,248 +1,504 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
+  AlertTriangle,
   BookOpen,
   CalendarClock,
   CheckCircle2,
-  Flame,
+  Eye,
+  EyeOff,
   HelpCircle,
   Layers,
+  Lock,
   MoonStar,
-  Sparkles,
-  Trophy,
+  Swords,
 } from "lucide-react";
-import { calculateSm2 } from "@/lib/study/sm2";
+import MarkdownView from "@/components/MarkdownView";
+
+type Chapter = { id: string; title: string; preview_summary: string | null };
+type Section = {
+  id: string;
+  chapter_id: string;
+  section_type: string;
+  title: string;
+  content_md: string;
+  source_ref: string;
+  is_uncertain: boolean;
+};
+type Question = {
+  id: string;
+  chapter_id: string;
+  q_type: string;
+  prompt: string;
+  prompt_payload: Record<string, unknown>;
+  source_ref: string;
+  is_uncertain: boolean;
+};
+type Flashcard = {
+  id: string;
+  chapter_id: string;
+  front_text: string;
+  back_text: string;
+  is_bidirectional: boolean;
+  source_ref: string;
+};
+type FlashcardReviewRow = {
+  flashcard_id: string;
+  ease_factor: number;
+  interval_days: number;
+  repetitions: number;
+  next_review_at: string;
+};
+type ExamNightItem = {
+  id: string;
+  kind: string;
+  content_md: string;
+  source_ref: string;
+};
+
+type TabKey = "study" | "questions" | "flashcards" | "shadow" | "exam_night" | "planner";
+
+const Q_TYPE_LABELS: Record<string, string> = {
+  mcq: "چهارگزینه‌ای",
+  true_false: "درست / غلط",
+  fill_blank: "جای خالی",
+  descriptive: "تشریحی",
+  image: "تصویری",
+  matching: "وصل‌کردنی",
+  ordering: "ترتیب‌چینی",
+  image_hotspot: "نقطه‌گذاری روی تصویر",
+};
+
+const EXAM_NIGHT_LABELS: Record<string, string> = {
+  summary: "خلاصه سریع",
+  key_point: "نکته طلایی",
+  important_q: "سؤال مهم امتحانی",
+  common_mistake: "اشتباه رایج",
+};
 
 export interface CourseStudyProps {
   courseId: string;
   courseTitle: string;
   hasActiveSubscription: boolean;
   expiresAt: string | null;
-  chapters: Array<{ id: string; title: string; preview_summary: string }>;
-  sections: Array<{
-    id: string;
-    chapter_id: string;
-    section_type: string;
-    title: string;
-    content_md: string;
-    source_ref: string;
-    is_uncertain: boolean;
-  }>;
-  questions: Array<{
-    id: string;
-    chapter_id: string;
-    q_type: string;
-    prompt: string;
-    prompt_payload: Record<string, unknown>;
-    source_ref: string;
-    is_uncertain: boolean;
-  }>;
-  flashcards: Array<{
-    id: string;
-    chapter_id: string;
-    front_text: string;
-    back_text: string;
-    is_bidirectional: boolean;
-    source_ref: string;
-  }>;
-  examNightItems: Array<{
-    id: string;
-    kind: string;
-    content_md: string;
-    source_ref: string;
-  }>;
+  chapters: Chapter[];
+  sections: Section[];
+  questions: Question[];
+  flashcards: Flashcard[];
+  flashcardReviews: FlashcardReviewRow[];
+  examNightItems: ExamNightItem[];
+  shadowBenchmark: {
+    attempt_count: number;
+    avg_score_percent: number;
+    top_score_percent: number;
+  };
 }
 
-type StudyTab = "study" | "questions" | "flashcards" | "battle" | "exam_night" | "planner";
+export default function CourseStudyClient({
+  courseId,
+  courseTitle,
+  hasActiveSubscription,
+  chapters,
+  sections,
+  questions,
+  flashcards,
+  flashcardReviews,
+  examNightItems,
+  shadowBenchmark,
+}: CourseStudyProps) {
+  const searchParams = useSearchParams();
+  const queryTab = searchParams.get("tab") as TabKey | null;
+  const validTabs: TabKey[] = ["study", "questions", "flashcards", "shadow", "exam_night", "planner"];
 
-export default function CourseStudyClient(props: CourseStudyProps) {
-  const [tab, setTab] = useState<StudyTab>("study");
+  const [tab, setTab] = useState<TabKey>(
+    queryTab && validTabs.includes(queryTab) ? queryTab : "study"
+  );
   const [focusMode, setFocusMode] = useState(false);
-  const [selectedChapterId, setSelectedChapterId] = useState(props.chapters[0]?.id ?? "");
+  const [selectedChapter, setSelectedChapter] = useState<string>(chapters[0]?.id ?? "");
 
-  // Question grading state
-  const [gradeResults, setGradeResults] = useState<
-    Record<string, { is_correct: boolean; explanation: string }>
+  useEffect(() => {
+    if (queryTab && validTabs.includes(queryTab)) {
+      setTab(queryTab);
+    }
+  }, [queryTab]);
+
+  // Question grading state (server-side, anti-leak, with loading & error handling)
+  const [gradeResult, setGradeResult] = useState<
+    Record<
+      string,
+      {
+        is_correct: boolean;
+        needs_self_review?: boolean;
+        explanation?: string;
+        remaining_attempts?: number;
+        error?: string;
+      }
+    >
   >({});
+  const [gradingId, setGradingId] = useState<string | null>(null);
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
 
-  // SM-2 flashcard state
+  // Real SM-2 Flashcard state synced with DB
+  const [reviewMap, setReviewMap] = useState<Record<string, FlashcardReviewRow>>(() => {
+    const map: Record<string, FlashcardReviewRow> = {};
+    for (const r of flashcardReviews) {
+      map[r.flashcard_id] = r;
+    }
+    return map;
+  });
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [sm2Feedback, setSm2Feedback] = useState<string | null>(null);
+  const [cardSaving, setCardSaving] = useState(false);
+  const [cardNotice, setCardNotice] = useState<string | null>(null);
 
-  // Shadow Battle (حریف سایه) state
-  const [shadowStep, setShadowStep] = useState(0);
-  const [myScore, setMyScore] = useState(0);
-  const [shadowScore, setShadowScore] = useState(0);
+  // Real question-based Shadow Battle state (zero fake +10 buttons!)
+  const autoGradableQuestions = useMemo(
+    () => questions.filter((q) => ["mcq", "true_false", "fill_blank"].includes(q.q_type)),
+    [questions]
+  );
+  const [shadowIdx, setShadowIdx] = useState(0);
+  const [shadowCorrect, setShadowCorrect] = useState(0);
+  const [shadowAnswered, setShadowAnswered] = useState(0);
+  const [shadowBusy, setShadowBusy] = useState(false);
+  const [shadowError, setShadowError] = useState<string | null>(null);
 
-  // Exam countdown state
+  // Exam countdown persisted in localStorage per course
+  const storageKey = `darsyar_exam_date_${courseId}`;
   const [examDate, setExamDate] = useState("");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) setExamDate(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, [storageKey]);
 
-  if (!props.hasActiveSubscription) {
-    return (
-      <div className="space-y-4 rounded-3xl border border-amber-500/40 bg-surface p-6">
-        <h2 className="text-lg font-extrabold">پیش‌نمایش قفل‌شده — {props.courseTitle}</h2>
-        <p className="text-sm text-muted">
-          برای استفاده از درس‌نامه، بانک سؤال، فلش‌کارت مرور فاصله‌دار، آزمون‌ساز و مسابقه حریف سایه، اشتراک این درس باید توسط مدیر برای حساب تو فعال شود.
-        </p>
-        <div className="space-y-2 pt-2">
-          <h3 className="text-xs font-bold text-muted">سرفصل فصل‌های این درس:</h3>
-          {props.chapters.map((ch) => (
-            <div key={ch.id} className="rounded-2xl border border-line bg-canvas p-3 text-sm">
-              <p className="font-bold">{ch.title}</p>
-              {ch.preview_summary && <p className="mt-1 text-xs text-muted">{ch.preview_summary}</p>}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const chapterSections = props.sections.filter((s) => !selectedChapterId || s.chapter_id === selectedChapterId);
-  const chapterQuestions = props.questions.filter((q) => !selectedChapterId || q.chapter_id === selectedChapterId);
-  const activeCard = props.flashcards[cardIdx];
-
-  async function submitGrade(questionId: string, submitted: Record<string, unknown>) {
-    const res = await fetch("/api/student/grade", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ questionId, submitted }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setGradeResults((prev) => ({
-        ...prev,
-        [questionId]: {
-          is_correct: Boolean(data.is_correct),
-          explanation: String(data.explanation ?? ""),
-        },
-      }));
+  function handleExamDateChange(val: string) {
+    setExamDate(val);
+    try {
+      if (val) window.localStorage.setItem(storageKey, val);
+      else window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore
     }
   }
 
-  function rateFlashcard(quality: number) {
-    const next = calculateSm2(quality);
-    setSm2Feedback(
-      `مرور بعدی این کارت: ${next.intervalDays} روز دیگر (${new Date(next.nextReviewAt).toLocaleDateString("fa-IR")})`
-    );
-    setFlipped(false);
-    setCardIdx((i) => (props.flashcards.length ? (i + 1) % props.flashcards.length : 0));
+  const chapterSections = sections.filter(
+    (s) => !selectedChapter || s.chapter_id === selectedChapter
+  );
+  const chapterQuestions = questions.filter(
+    (q) => !selectedChapter || q.chapter_id === selectedChapter
+  );
+
+  // Sort due flashcards first based on real next_review_at
+  const sortedFlashcards = useMemo(() => {
+    const nowMs = Date.now();
+    return [...flashcards].sort((a, b) => {
+      const ra = reviewMap[a.id];
+      const rb = reviewMap[b.id];
+      const dueA = ra ? new Date(ra.next_review_at).getTime() : 0;
+      const dueB = rb ? new Date(rb.next_review_at).getTime() : 0;
+      const aIsDue = dueA <= nowMs ? 0 : 1;
+      const bIsDue = dueB <= nowMs ? 0 : 1;
+      if (aIsDue !== bIsDue) return aIsDue - bIsDue;
+      return dueA - dueB;
+    });
+  }, [flashcards, reviewMap]);
+
+  const dueCount = useMemo(() => {
+    const nowMs = Date.now();
+    return sortedFlashcards.filter((c) => {
+      const r = reviewMap[c.id];
+      return !r || new Date(r.next_review_at).getTime() <= nowMs;
+    }).length;
+  }, [sortedFlashcards, reviewMap]);
+
+  async function submitGrade(questionId: string, submitted: Record<string, unknown>) {
+    setGradingId(questionId);
+    try {
+      const res = await fetch("/api/student/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId, submitted }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setGradeResult((prev) => ({
+          ...prev,
+          [questionId]: {
+            is_correct: false,
+            error: data.error ?? "خطا در تصحیح پاسخ. دوباره تلاش کنید.",
+          },
+        }));
+      } else {
+        setGradeResult((prev) => ({
+          ...prev,
+          [questionId]: {
+            is_correct: Boolean(data.is_correct),
+            needs_self_review: Boolean(data.needs_self_review),
+            explanation: data.explanation ?? "",
+            remaining_attempts:
+              typeof data.remaining_attempts === "number" ? data.remaining_attempts : undefined,
+          },
+        }));
+      }
+    } catch {
+      setGradeResult((prev) => ({
+        ...prev,
+        [questionId]: {
+          is_correct: false,
+          error: "ارتباط با سرور برقرار نشد. اینترنت خود را بررسی کنید.",
+        },
+      }));
+    } finally {
+      setGradingId(null);
+    }
   }
 
-  const daysLeft = examDate
-    ? Math.max(0, Math.ceil((new Date(examDate).getTime() - Date.now()) / 86400_000))
+  async function rateFlashcard(quality: 1 | 3 | 4 | 5) {
+    const current = sortedFlashcards[cardIdx];
+    if (!current || cardSaving) return;
+    setCardSaving(true);
+    setCardNotice(null);
+    try {
+      const res = await fetch("/api/student/flashcards/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ flashcardId: current.id, quality }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setCardNotice(data.error ?? "خطا در ذخیره مرور فلش‌کارت.");
+      } else {
+        setReviewMap((prev) => ({
+          ...prev,
+          [current.id]: {
+            flashcard_id: current.id,
+            ease_factor: data.easeFactor,
+            interval_days: data.intervalDays,
+            repetitions: data.repetitions,
+            next_review_at: data.nextReviewAt,
+          },
+        }));
+        setCardNotice(
+          `در دیتابیس ثبت شد — مرور بعدی: ${data.intervalDays} روز دیگر (تکرار ${data.repetitions}).`
+        );
+        setFlipped(false);
+        setCardIdx((idx) => (idx + 1) % Math.max(1, sortedFlashcards.length));
+      }
+    } catch {
+      setCardNotice("خطا در ارتباط با سرور برای ذخیره مرور فلش‌کارت.");
+    } finally {
+      setCardSaving(false);
+    }
+  }
+
+  async function submitShadowAnswer(question: Question, submitted: Record<string, unknown>) {
+    if (shadowBusy) return;
+    setShadowBusy(true);
+    setShadowError(null);
+    try {
+      const res = await fetch("/api/student/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: question.id, submitted }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setShadowError(data.error ?? "خطا در ثبت پاسخ.");
+      } else {
+        if (data.is_correct) setShadowCorrect((c) => c + 1);
+        setShadowAnswered((a) => a + 1);
+        setShadowIdx((i) => i + 1);
+      }
+    } catch {
+      setShadowError("ارتباط با سرور برقرار نشد.");
+    } finally {
+      setShadowBusy(false);
+    }
+  }
+
+  if (!hasActiveSubscription) {
+    return (
+      <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+        <div className="flex items-center gap-2 text-amber">
+          <Lock className="h-5 w-5" aria-hidden="true" />
+          <h2 className="text-lg font-extrabold">پیش‌نمایش قفل‌شده — {courseTitle}</h2>
+        </div>
+        <p className="text-sm text-muted">
+          برای دسترسی به درس‌نامه‌ها، بانک سؤال، فلش‌کارت‌های SM-2 و بخش شب امتحان این درس، ابتدا از صفحه کاتالوگ درخواست فعال‌سازی اشتراک ثبت کن تا مدیر دسترسی تو را باز کند.
+        </p>
+        <div className="space-y-2 pt-2">
+          <h3 className="text-sm font-bold">سرفصل‌های این درس ({chapters.length} فصل):</h3>
+          {chapters.map((ch, i) => (
+            <div key={ch.id} className="rounded-2xl border border-line bg-paper p-3 text-sm">
+              <p className="font-bold">
+                فصل {i + 1}: {ch.title}
+              </p>
+              {ch.preview_summary && (
+                <p className="mt-1 text-xs text-muted">{ch.preview_summary}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  const daysUntilExam = examDate
+    ? Math.ceil((new Date(`${examDate}T00:00:00`).getTime() - Date.now()) / 86400_000)
     : null;
+
+  const tabs: Array<{ key: TabKey; label: string; icon: typeof BookOpen }> = [
+    { key: "study", label: "درس‌نامه", icon: BookOpen },
+    { key: "questions", label: "بانک سؤال", icon: HelpCircle },
+    { key: "flashcards", label: `فلش‌کارت (${dueCount})`, icon: Layers },
+    { key: "shadow", label: "حریف سایه", icon: Swords },
+    { key: "exam_night", label: "شب امتحان", icon: MoonStar },
+    { key: "planner", label: "روزشمار", icon: CalendarClock },
+  ];
+
+  const activeShadowQ = autoGradableQuestions[shadowIdx];
+  const shadowPercent =
+    shadowAnswered > 0 ? Math.round((shadowCorrect / shadowAnswered) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-4">
-        <select
-          value={selectedChapterId}
-          onChange={(e) => setSelectedChapterId(e.target.value)}
-          className="min-h-[44px] rounded-xl border border-line bg-canvas px-3 text-sm font-bold"
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="بخش‌های محیط مطالعه درس"
+          className="flex flex-wrap gap-2"
         >
-          <option value="">همه فصل‌ها</option>
-          {props.chapters.map((ch) => (
-            <option key={ch.id} value={ch.id}>
-              {ch.title}
-            </option>
-          ))}
-        </select>
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(t.key)}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold ${
+                  active
+                    ? "border-brand bg-brand text-white dark:text-paper"
+                    : "border-line bg-surface text-muted hover:text-ink"
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
 
         <button
           type="button"
+          aria-pressed={focusMode}
           onClick={() => setFocusMode((v) => !v)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-canvas px-4 text-xs font-bold"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-line bg-surface px-3.5 text-xs font-bold"
         >
-          <Sparkles className="h-4 w-4 text-brand" />
-          {focusMode ? "خروج از حالت تمرکز" : "حالت تمرکز مطالعه"}
+          {focusMode ? (
+            <EyeOff className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          )}
+          {focusMode ? "خروج از حالت تمرکز" : "حالت تمرکز"}
         </button>
       </div>
 
-      {!focusMode && (
-        <nav className="flex flex-wrap gap-2">
-          {(
-            [
-              ["study", "درس‌نامه", BookOpen],
-              ["questions", "بانک سؤال", HelpCircle],
-              ["flashcards", "فلش‌کارت SM-2", Layers],
-              ["battle", "حریف سایه", Trophy],
-              ["exam_night", "شب امتحان", MoonStar],
-              ["planner", "روزشمار", CalendarClock],
-            ] as const
-          ).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-2xl border px-4 text-xs font-bold ${
-                tab === key
-                  ? "border-brand bg-brand text-white"
-                  : "border-line bg-surface text-ink"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          ))}
-        </nav>
-      )}
-
-      {tab === "study" && (
-        <div className="space-y-4">
-          {chapterSections.length === 0 ? (
-            <p className="rounded-3xl border border-line bg-surface p-6 text-sm text-muted">
-              هنوز بخش مطالعه‌ای برای این فصل منتشر نشده است.
-            </p>
-          ) : (
-            chapterSections.map((sec) => (
-              <article key={sec.id} className="space-y-2 rounded-3xl border border-line bg-surface p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
-                    {sec.section_type}
-                  </span>
-                  <span className="text-xs text-muted">منبع: {sec.source_ref}</span>
-                </div>
-                <h2 className="text-lg font-extrabold">{sec.title}</h2>
-                <p className="whitespace-pre-line text-sm leading-8">{sec.content_md}</p>
-              </article>
-            ))
-          )}
+      {!focusMode && chapters.length > 0 && (tab === "study" || tab === "questions") && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="chapter-filter" className="text-xs font-bold text-muted">
+            فصل انتخابی:
+          </label>
+          <select
+            id="chapter-filter"
+            value={selectedChapter}
+            onChange={(e) => setSelectedChapter(e.target.value)}
+            className="min-h-[44px] rounded-xl border border-line bg-surface px-3 text-sm font-bold"
+          >
+            <option value="">همه فصل‌ها</option>
+            {chapters.map((ch) => (
+              <option key={ch.id} value={ch.id}>
+                {ch.title}
+              </option>
+            ))}
+          </select>
         </div>
       )}
 
+      {/* TAB 1: STUDY SECTIONS */}
+      {tab === "study" && (
+        <section className="space-y-4">
+          {chapterSections.length === 0 ? (
+            <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
+              هنوز بخش مطالعه‌ای برای این فصل منتشر نشده است.
+            </p>
+          ) : (
+            chapterSections.map((s) => (
+              <article key={s.id} className="space-y-3 rounded-3xl border border-line bg-surface p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-extrabold">{s.title}</h3>
+                  <span className="rounded-full bg-paper px-3 py-1 text-xs font-bold text-muted">
+                    {s.section_type}
+                  </span>
+                </div>
+                <MarkdownView content={s.content_md} />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
+                  <span>منبع دقیق: {s.source_ref}</span>
+                  {s.is_uncertain && (
+                    <span className="inline-flex items-center gap-1 font-bold text-amber">
+                      <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                      نیازمند بررسی دقیق‌تر منبع
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))
+          )}
+        </section>
+      )}
+
+      {/* TAB 2: QUESTION BANK (SERVER-SIDE ANTI-LEAK GRADING) */}
       {tab === "questions" && (
-        <div className="space-y-4">
+        <section className="space-y-4">
           {chapterQuestions.length === 0 ? (
-            <p className="rounded-3xl border border-line bg-surface p-6 text-sm text-muted">
+            <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
               هنوز سؤالی برای این فصل منتشر نشده است.
             </p>
           ) : (
-            chapterQuestions.map((q) => {
-              const result = gradeResults[q.id];
+            chapterQuestions.map((q, idx) => {
+              const res = gradeResult[q.id];
+              const isBusy = gradingId === q.id;
               const options = Array.isArray(q.prompt_payload?.options)
                 ? (q.prompt_payload.options as Array<{ id: string; text: string }>)
                 : [];
               return (
-                <div key={q.id} className="space-y-3 rounded-3xl border border-line bg-surface p-5">
-                  <div className="flex items-center justify-between text-xs text-muted">
-                    <span>نوع سؤال: {q.q_type}</span>
+                <article key={q.id} className="space-y-3 rounded-3xl border border-line bg-surface p-5">
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted">
+                    <span className="font-bold">
+                      سؤال {idx + 1} — {Q_TYPE_LABELS[q.q_type] ?? q.q_type}
+                    </span>
                     <span>منبع: {q.source_ref}</span>
                   </div>
                   <p className="text-sm font-bold leading-7">{q.prompt}</p>
 
                   {q.q_type === "mcq" && options.length > 0 && (
-                    <div className="grid gap-2">
+                    <div className="grid gap-2 sm:grid-cols-2">
                       {options.map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
+                          disabled={isBusy}
                           onClick={() => submitGrade(q.id, { option_id: opt.id })}
-                          className="min-h-[44px] rounded-xl border border-line bg-canvas px-4 text-right text-sm hover:border-brand"
+                          className="min-h-[44px] rounded-xl border border-line bg-paper px-3 py-2 text-right text-sm hover:border-brand disabled:opacity-60"
                         >
-                          {opt.text}
+                          <strong className="ml-1">{opt.id})</strong> {opt.text}
                         </button>
                       ))}
                     </div>
@@ -252,192 +508,361 @@ export default function CourseStudyClient(props: CourseStudyProps) {
                     <div className="flex gap-2">
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() => submitGrade(q.id, { answer: true })}
-                        className="min-h-[44px] flex-1 rounded-xl border border-line bg-canvas text-sm font-bold"
+                        className="min-h-[44px] flex-1 rounded-xl border border-line bg-paper text-sm font-bold disabled:opacity-60"
                       >
                         درست
                       </button>
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() => submitGrade(q.id, { answer: false })}
-                        className="min-h-[44px] flex-1 rounded-xl border border-line bg-canvas text-sm font-bold"
+                        className="min-h-[44px] flex-1 rounded-xl border border-line bg-paper text-sm font-bold disabled:opacity-60"
                       >
                         غلط
                       </button>
                     </div>
                   )}
 
-                  {q.q_type === "fill_blank" && (
-                    <div className="flex gap-2">
-                      <input
-                        value={textAnswers[q.id] ?? ""}
-                        onChange={(e) =>
-                          setTextAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                        }
-                        placeholder="پاسخ جای خالی..."
-                        className="min-h-[44px] flex-1 rounded-xl border border-line bg-canvas px-3 text-sm"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => submitGrade(q.id, { text: textAnswers[q.id] ?? "" })}
-                        className="min-h-[44px] rounded-xl bg-brand px-4 text-xs font-bold text-white"
-                      >
-                        بررسی
-                      </button>
+                  {(q.q_type === "fill_blank" || q.q_type === "descriptive") && (
+                    <div className="space-y-2">
+                      <label htmlFor={`ans-${q.id}`} className="block text-xs font-bold text-muted">
+                        {q.q_type === "descriptive" ? "پاسخ تشریحی شما:" : "پاسخ جای خالی:"}
+                      </label>
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        {q.q_type === "descriptive" ? (
+                          <textarea
+                            id={`ans-${q.id}`}
+                            rows={3}
+                            value={textAnswers[q.id] ?? ""}
+                            onChange={(e) =>
+                              setTextAnswers((p) => ({ ...p, [q.id]: e.target.value }))
+                            }
+                            placeholder="پاسخ خود را بنویسید..."
+                            className="flex-1 rounded-xl border border-line bg-paper p-3 text-sm"
+                          />
+                        ) : (
+                          <input
+                            id={`ans-${q.id}`}
+                            type="text"
+                            value={textAnswers[q.id] ?? ""}
+                            onChange={(e) =>
+                              setTextAnswers((p) => ({ ...p, [q.id]: e.target.value }))
+                            }
+                            placeholder="کلمه یا عبارت جای خالی..."
+                            className="min-h-[44px] flex-1 rounded-xl border border-line bg-paper px-3 text-sm"
+                          />
+                        )}
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => submitGrade(q.id, { text: textAnswers[q.id] ?? "" })}
+                          className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white disabled:opacity-60 dark:text-paper"
+                        >
+                          {isBusy ? "در حال بررسی..." : "ثبت و بررسی"}
+                        </button>
+                      </div>
                     </div>
                   )}
 
-                  {result && (
+                  {res && (
                     <div
-                      className={`rounded-2xl p-3 text-xs ${
-                        result.is_correct
-                          ? "bg-emerald-600/15 text-emerald-900 dark:text-emerald-200"
-                          : "bg-red-600/15 text-red-900 dark:text-red-200"
+                      role="status"
+                      aria-live="polite"
+                      className={`rounded-2xl border p-3 text-xs ${
+                        res.error
+                          ? "border-amber/40 bg-amber/10 text-ink"
+                          : res.needs_self_review
+                            ? "border-progress/40 bg-progress/10 text-ink"
+                            : res.is_correct
+                              ? "border-emerald-600/40 bg-emerald-600/10 text-emerald-900 dark:text-emerald-200"
+                              : "border-amber/40 bg-amber/10 text-ink"
                       }`}
                     >
-                      <p className="font-bold">
-                        {result.is_correct ? "آفرین! پاسخ صحیح است." : "پاسخ نادرست بود."}
-                      </p>
-                      {result.explanation && <p className="mt-1">{result.explanation}</p>}
+                      {res.error ? (
+                        <p className="font-bold">{res.error}</p>
+                      ) : (
+                        <>
+                          <p className="flex items-center gap-1 font-bold">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            {res.needs_self_review
+                              ? "پاسخ تشریحی ثبت شد — با توضیح زیر مقایسه کن:"
+                              : res.is_correct
+                                ? "پاسخ درست است!"
+                                : "پاسخ نادرست است."}
+                          </p>
+                          {res.explanation && <p className="mt-1 leading-6">{res.explanation}</p>}
+                          {typeof res.remaining_attempts === "number" && (
+                            <p className="mt-1 text-[11px] text-muted">
+                              تلاش‌های باقی‌مانده این ساعت: {res.remaining_attempts}
+                            </p>
+                          )}
+                        </>
+                      )}
                     </div>
                   )}
-                </div>
+                </article>
               );
             })
           )}
-        </div>
+        </section>
       )}
 
+      {/* TAB 3: REAL DB-PERSISTED SM-2 FLASHCARDS */}
       {tab === "flashcards" && (
-        <div className="space-y-4 rounded-3xl border border-line bg-surface p-6">
-          {!activeCard ? (
-            <p className="text-sm text-muted">هنوز فلش‌کارتی برای این درس منتشر نشده است.</p>
+        <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+          {sortedFlashcards.length === 0 ? (
+            <p className="text-sm text-muted">هنوز فلش‌کارتی برای این درس ثبت نشده است.</p>
           ) : (
             <>
-              <div className="flex items-center justify-between text-xs text-muted">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                 <span>
-                  کارت {cardIdx + 1} از {props.flashcards.length}
+                  کارت {cardIdx + 1} از {sortedFlashcards.length} (سررسیدشده: {dueCount})
                 </span>
-                <span>منبع: {activeCard.source_ref}</span>
+                <span>منبع: {sortedFlashcards[cardIdx]?.source_ref}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setFlipped((f) => !f)}
-                className="flex min-h-[160px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-canvas p-6 text-center"
+                className="flex min-h-[180px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-paper p-6 text-center"
               >
-                <span className="mb-2 text-xs font-bold text-brand">
-                  {flipped ? "پشت کارت (پاسخ)" : "روی کارت (برای دیدن پاسخ ضربه بزن)"}
+                <span className="mb-2 text-[11px] font-bold text-muted">
+                  {flipped ? "پشت کارت (پاسخ)" : "روی کارت (برای دیدن پاسخ لمس کن)"}
                 </span>
-                <p className="text-base font-extrabold">
-                  {flipped ? activeCard.back_text : activeCard.front_text}
+                <p className="text-base font-bold leading-8">
+                  {flipped
+                    ? sortedFlashcards[cardIdx]?.back_text
+                    : sortedFlashcards[cardIdx]?.front_text}
                 </p>
               </button>
-              {flipped && (
-                <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  disabled={cardSaving}
+                  onClick={() => rateFlashcard(1)}
+                  className="min-h-[44px] rounded-xl border border-line bg-paper text-xs font-bold disabled:opacity-60"
+                >
+                  دوباره
+                </button>
+                <button
+                  type="button"
+                  disabled={cardSaving}
+                  onClick={() => rateFlashcard(3)}
+                  className="min-h-[44px] rounded-xl border border-line bg-paper text-xs font-bold disabled:opacity-60"
+                >
+                  سخت
+                </button>
+                <button
+                  type="button"
+                  disabled={cardSaving}
+                  onClick={() => rateFlashcard(4)}
+                  className="min-h-[44px] rounded-xl bg-brand/15 text-xs font-bold text-brand disabled:opacity-60"
+                >
+                  خوب
+                </button>
+                <button
+                  type="button"
+                  disabled={cardSaving}
+                  onClick={() => rateFlashcard(5)}
+                  className="min-h-[44px] rounded-xl bg-brand text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
+                >
+                  آسان
+                </button>
+              </div>
+              {cardNotice && (
+                <p role="status" aria-live="polite" className="text-xs font-bold text-brand">
+                  {cardNotice}
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
+      {/* TAB 4: REAL QUESTION-BASED SHADOW BATTLE */}
+      {tab === "shadow" && (
+        <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-extrabold">مسابقه «حریف سایه» (بر پایه سؤالات واقعی درس)</h2>
+            <span className="text-xs font-bold text-muted">
+              {shadowBenchmark.attempt_count > 0
+                ? `میانگین ثبت‌شده کلاس: ${shadowBenchmark.avg_score_percent}% | رکورد برتر: ${shadowBenchmark.top_score_percent}%`
+                : "هنوز رکوردی برای این درس ثبت نشده — اولین رکورد واقعی را بساز"}
+            </span>
+          </div>
+
+          {autoGradableQuestions.length === 0 ? (
+            <p className="text-sm text-muted">
+              برای شروع حریف سایه باید حداقل یک سؤال چهارگزینه‌ای، درست/غلط یا جای‌خالی منتشرشده در این درس وجود داشته باشد.
+            </p>
+          ) : !activeShadowQ ? (
+            <div className="space-y-3 rounded-2xl border border-brand/30 bg-paper p-5">
+              <p className="text-base font-extrabold">
+                پایان دور! امتیاز واقعی تو: {shadowCorrect} از {shadowAnswered} ({shadowPercent}%)
+              </p>
+              {shadowBenchmark.attempt_count > 0 && (
+                <p className="text-sm text-muted">
+                  {shadowPercent >= shadowBenchmark.avg_score_percent
+                    ? "عملکردت بالاتر یا هم‌سطح میانگین ثبت‌شده کلاس است!"
+                    : "کمی تمرین بیشتر روی فصل‌ها نمره‌ات را از میانگین کلاس جلو می‌اندازد."}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setShadowIdx(0);
+                  setShadowCorrect(0);
+                  setShadowAnswered(0);
+                }}
+                className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white dark:text-paper"
+              >
+                شروع دور جدید
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4 rounded-2xl border border-line bg-paper p-5">
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span>
+                  سؤال {shadowIdx + 1} از {autoGradableQuestions.length}
+                </span>
+                <span>پاسخ‌های درست تا الان: {shadowCorrect}</span>
+              </div>
+              <p className="text-sm font-bold leading-7">{activeShadowQ.prompt}</p>
+
+              {activeShadowQ.q_type === "mcq" &&
+                Array.isArray(activeShadowQ.prompt_payload?.options) && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {(
+                      activeShadowQ.prompt_payload.options as Array<{ id: string; text: string }>
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={shadowBusy}
+                        onClick={() => submitShadowAnswer(activeShadowQ, { option_id: opt.id })}
+                        className="min-h-[44px] rounded-xl border border-line bg-surface px-3 py-2 text-right text-sm hover:border-brand disabled:opacity-60"
+                      >
+                        <strong className="ml-1">{opt.id})</strong> {opt.text}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+              {activeShadowQ.q_type === "true_false" && (
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => rateFlashcard(1)}
-                    className="min-h-[44px] rounded-xl border border-red-500/40 text-xs font-bold text-red-600"
+                    disabled={shadowBusy}
+                    onClick={() => submitShadowAnswer(activeShadowQ, { answer: true })}
+                    className="min-h-[44px] flex-1 rounded-xl border border-line bg-surface text-sm font-bold disabled:opacity-60"
                   >
-                    سخت (مرور فردا)
+                    درست
                   </button>
                   <button
                     type="button"
-                    onClick={() => rateFlashcard(4)}
-                    className="min-h-[44px] rounded-xl border border-brand/40 text-xs font-bold text-brand"
+                    disabled={shadowBusy}
+                    onClick={() => submitShadowAnswer(activeShadowQ, { answer: false })}
+                    className="min-h-[44px] flex-1 rounded-xl border border-line bg-surface text-sm font-bold disabled:opacity-60"
                   >
-                    خوب
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => rateFlashcard(5)}
-                    className="min-h-[44px] rounded-xl bg-brand text-xs font-bold text-white"
-                  >
-                    آسان
+                    غلط
                   </button>
                 </div>
               )}
-              {sm2Feedback && <p className="text-xs text-brand">{sm2Feedback}</p>}
-            </>
+
+              {activeShadowQ.q_type === "fill_blank" && (
+                <div className="flex gap-2">
+                  <input
+                    aria-label="پاسخ جای خالی در حریف سایه"
+                    type="text"
+                    value={textAnswers[activeShadowQ.id] ?? ""}
+                    onChange={(e) =>
+                      setTextAnswers((p) => ({ ...p, [activeShadowQ.id]: e.target.value }))
+                    }
+                    className="min-h-[44px] flex-1 rounded-xl border border-line bg-surface px-3 text-sm"
+                    placeholder="پاسخ را بنویس..."
+                  />
+                  <button
+                    type="button"
+                    disabled={shadowBusy}
+                    onClick={() =>
+                      submitShadowAnswer(activeShadowQ, {
+                        text: textAnswers[activeShadowQ.id] ?? "",
+                      })
+                    }
+                    className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white disabled:opacity-60 dark:text-paper"
+                  >
+                    ثبت
+                  </button>
+                </div>
+              )}
+
+              {shadowError && (
+                <p role="alert" aria-live="polite" className="text-xs font-bold text-amber">
+                  {shadowError}
+                </p>
+              )}
+            </div>
           )}
-        </div>
+        </section>
       )}
 
-      {tab === "battle" && (
-        <div className="space-y-4 rounded-3xl border border-line bg-surface p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-extrabold">
-              <Flame className="h-5 w-5 text-amber-500" /> مسابقه حریف سایه (Shadow Battle)
-            </h2>
-            <span className="text-xs font-bold text-muted">نسخه ۱ (ناهمزمان)</span>
-          </div>
-          <p className="text-xs text-muted">
-            با رکورد سرعت و دقت دانشجوهای برتر همین درس رقابت کن — بدون نیاز به منتظر ماندن برای حریف آنلاین.
-          </p>
-          <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl border border-line bg-canvas p-4">
-              <p className="text-xs text-muted">امتیاز تو</p>
-              <p className="mt-1 text-2xl font-extrabold text-brand">{myScore}</p>
-            </div>
-            <div className="rounded-2xl border border-line bg-canvas p-4">
-              <p className="text-xs text-muted">امتیاز حریف سایه</p>
-              <p className="mt-1 text-2xl font-extrabold text-amber-600">{shadowScore}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setShadowStep((s) => s + 1);
-              setMyScore((s) => s + 10);
-              setShadowScore((s) => s + (shadowStep % 2 === 0 ? 10 : 5));
-            }}
-            className="min-h-[44px] w-full rounded-xl bg-brand px-4 text-sm font-bold text-white"
-          >
-            شروع / ادامه دور رقابت
-          </button>
-        </div>
-      )}
-
+      {/* TAB 5: EXAM NIGHT */}
       {tab === "exam_night" && (
-        <div className="space-y-3">
-          {props.examNightItems.length === 0 ? (
-            <p className="rounded-3xl border border-line bg-surface p-6 text-sm text-muted">
-              هنوز نکته‌ای برای بخش شب امتحان این درس منتشر نشده است.
+        <section className="space-y-3">
+          {examNightItems.length === 0 ? (
+            <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
+              هنوز موردی برای بخش شب امتحان منتشر نشده است.
             </p>
           ) : (
-            props.examNightItems.map((item) => (
-              <div key={item.id} className="rounded-3xl border border-line bg-surface p-5">
-                <div className="flex items-center justify-between text-xs text-muted">
-                  <span className="font-bold text-brand">{item.kind}</span>
-                  <span>منبع: {item.source_ref}</span>
-                </div>
-                <p className="mt-2 whitespace-pre-line text-sm leading-7">{item.content_md}</p>
-              </div>
+            examNightItems.map((item) => (
+              <article key={item.id} className="space-y-2 rounded-3xl border border-line bg-surface p-5">
+                <span className="inline-block rounded-full bg-paper px-3 py-1 text-xs font-bold text-brand">
+                  {EXAM_NIGHT_LABELS[item.kind] ?? item.kind}
+                </span>
+                <MarkdownView content={item.content_md} />
+                <p className="text-xs text-muted">منبع دقیق: {item.source_ref}</p>
+              </article>
             ))
           )}
-        </div>
+        </section>
       )}
 
+      {/* TAB 6: EXAM COUNTDOWN (PERSISTED + HONEST PAST-DATE WARNING) */}
       {tab === "planner" && (
-        <div className="space-y-4 rounded-3xl border border-line bg-surface p-6">
-          <h2 className="flex items-center gap-2 text-base font-extrabold">
-            <CheckCircle2 className="h-5 w-5 text-brand" /> روزشمار و برنامه‌ریز امتحان
-          </h2>
-          <label className="block space-y-1 text-xs text-muted">
-            <span>تاریخ امتحان این درس را وارد کن:</span>
+        <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+          <h2 className="text-lg font-extrabold">روزشمار امتحان</h2>
+          <div className="space-y-1">
+            <label htmlFor="exam-date-input" className="block text-xs font-bold text-muted">
+              تاریخ امتحان (میلادی — ذخیره روی مرورگر شما):
+            </label>
             <input
+              id="exam-date-input"
               type="date"
+              dir="ltr"
               value={examDate}
-              onChange={(e) => setExamDate(e.target.value)}
-              className="min-h-[44px] rounded-xl border border-line bg-canvas px-3 text-sm text-ink"
+              onChange={(e) => handleExamDateChange(e.target.value)}
+              className="min-h-[44px] rounded-xl border border-line bg-paper px-3 text-sm"
             />
-          </label>
-          {daysLeft !== null && (
-            <p className="text-lg font-extrabold text-brand">
-              {daysLeft} روز تا امتحان باقی مانده است.
+          </div>
+          {daysUntilExam !== null && (
+            <p
+              role="status"
+              aria-live="polite"
+              className={`rounded-2xl p-4 text-sm font-bold ${
+                daysUntilExam < 0
+                  ? "border border-amber/40 bg-amber/10 text-amber"
+                  : "bg-brand/10 text-brand"
+              }`}
+            >
+              {daysUntilExam < 0
+                ? `تاریخ انتخاب‌شده ${Math.abs(daysUntilExam)} روز گذشته است. تاریخ امتحان بعدی را تنظیم کن.`
+                : daysUntilExam === 0
+                  ? "امتحان همین امروز است! موفق باشی."
+                  : `${daysUntilExam} روز تا امتحان «${courseTitle}» باقی مانده است.`}
             </p>
           )}
-        </div>
+        </section>
       )}
     </div>
   );

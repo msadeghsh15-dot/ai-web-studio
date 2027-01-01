@@ -1,8 +1,8 @@
 /**
  * Formula-Injection-safe CSV generator with UTF-8 BOM for Persian Excel compatibility.
- * Follows ADR-04 (sanitizes leading =, +, -, @, tab, CR).
+ * Follows ADR-04 + Muse Round 4 fix: neutralizes leading whitespace before =, +, -, @, tab, CR.
  */
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX = /^[\s\t\r]*[=+\-@]|^[\t\r]/;
 
 export function sanitizeCsvCell(value: unknown): string {
   const raw = value === null || value === undefined ? "" : String(value);

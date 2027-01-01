@@ -65,19 +65,25 @@ export async function requireAdminAal2(): Promise<AdminGuardResult> {
   };
 }
 
+/**
+ * Writes to public.admin_audit_logs matching exact 0001_initial_schema columns (actor_id, metadata).
+ */
 export async function logAdminAudit(
   supabase: Awaited<ReturnType<typeof createServerSupabase>>,
-  adminId: string,
+  actorId: string,
   action: string,
   targetTable: string,
   targetId: string | null,
-  details: Record<string, unknown> = {}
+  metadata: Record<string, unknown> = {}
 ) {
-  await supabase.from("admin_audit_logs").insert({
-    admin_id: adminId,
+  const { error } = await supabase.from("admin_audit_logs").insert({
+    actor_id: actorId,
     action,
     target_table: targetTable,
     target_id: targetId,
-    details,
+    metadata,
   });
+  if (error) {
+    console.error("[audit-log] insert failed:", error.code);
+  }
 }

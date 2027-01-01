@@ -12,6 +12,9 @@ export type ActionState = {
   data?: Record<string, unknown>;
 };
 
+const UuidSchema = z.string().uuid();
+const ValidDaysSchema = z.coerce.number().int().min(1).max(90);
+
 function slugifySafe(input: string): string {
   const cleaned = input
     .trim()
@@ -44,7 +47,10 @@ export async function createMajorAction(formData: FormData): Promise<ActionState
     .select("id")
     .single();
 
-  if (error) return { ok: false, message: `خطا در ثبت رشته: ${error.message}` };
+  if (error) {
+    console.error("[admin] createMajorAction error:", error.code);
+    return { ok: false, message: "ثبت رشته با خطا مواجه شد (ممکن است شناسه تکراری باشد)." };
+  }
 
   await logAdminAudit(guard.supabase, guard.userId, "create_major", "majors", data.id, {
     title,
@@ -62,7 +68,13 @@ export async function createSemesterAction(formData: FormData): Promise<ActionSt
   const termNumber = Number(formData.get("term_number") ?? 1);
   const title = String(formData.get("title") ?? "").trim();
 
-  if (!majorId || title.length < 2 || !Number.isInteger(termNumber) || termNumber < 1 || termNumber > 16) {
+  if (
+    !UuidSchema.safeParse(majorId).success ||
+    title.length < 2 ||
+    !Number.isInteger(termNumber) ||
+    termNumber < 1 ||
+    termNumber > 16
+  ) {
     return { ok: false, message: "رشته، عنوان ترم و شماره ترم (۱ تا ۱۶) را درست وارد کنید." };
   }
 
@@ -77,7 +89,10 @@ export async function createSemesterAction(formData: FormData): Promise<ActionSt
     .select("id")
     .single();
 
-  if (error) return { ok: false, message: `خطا در ثبت ترم: ${error.message}` };
+  if (error) {
+    console.error("[admin] createSemesterAction error:", error.code);
+    return { ok: false, message: "ثبت ترم با خطا مواجه شد." };
+  }
 
   await logAdminAudit(guard.supabase, guard.userId, "create_semester", "semesters", data.id, {
     majorId,
@@ -103,7 +118,7 @@ export async function createCourseAction(formData: FormData): Promise<ActionStat
     .map((s) => s.trim())
     .filter(Boolean);
 
-  if (!semesterId || title.length < 2) {
+  if (!UuidSchema.safeParse(semesterId).success || title.length < 2) {
     return { ok: false, message: "ترم و نام درس الزامی است." };
   }
 
@@ -121,7 +136,10 @@ export async function createCourseAction(formData: FormData): Promise<ActionStat
     .select("id")
     .single();
 
-  if (error) return { ok: false, message: `خطا در ثبت درس: ${error.message}` };
+  if (error) {
+    console.error("[admin] createCourseAction error:", error.code);
+    return { ok: false, message: "ثبت درس با خطا مواجه شد." };
+  }
 
   await logAdminAudit(guard.supabase, guard.userId, "create_course", "courses", data.id, {
     title,
@@ -140,7 +158,7 @@ export async function createChapterAction(formData: FormData): Promise<ActionSta
   const previewSummary = String(formData.get("preview_summary") ?? "").trim();
   const slug = slugifySafe(title);
 
-  if (!courseId || title.length < 2) {
+  if (!UuidSchema.safeParse(courseId).success || title.length < 2) {
     return { ok: false, message: "درس و عنوان فصل الزامی است." };
   }
 
@@ -156,7 +174,10 @@ export async function createChapterAction(formData: FormData): Promise<ActionSta
     .select("id")
     .single();
 
-  if (error) return { ok: false, message: `خطا در ثبت فصل: ${error.message}` };
+  if (error) {
+    console.error("[admin] createChapterAction error:", error.code);
+    return { ok: false, message: "ثبت فصل با خطا مواجه شد." };
+  }
 
   await logAdminAudit(guard.supabase, guard.userId, "create_chapter", "chapters", data.id, {
     courseId,
@@ -187,7 +208,21 @@ export async function setPublishStatusAction(
   if (!guard.ok) return { ok: false, message: guard.message };
 
   const parsedTable = PublishTableSchema.safeParse(table);
-  if (!parsedTable.success) return { ok: false, message: "جدول نامعتبر است." };
+  if (!parsedTable.success || !UuidSchema.safeParse(id).success) {
+    return { ok: false, message: "جدول یا شناسه نامعتبر است." };
+  }
+
+  // Prevent publishing a question without a key
+  if (parsedTable.data === "question_prompts" && nextStatus === "published") {
+    const { data: keyRow } = await guard.supabase
+      .from("question_keys")
+      .select("question_id")
+      .eq("question_id", id)
+      .maybeSingle();
+    if (!keyRow) {
+      return { ok: false, message: "این سؤال کلید پاسخ ندارد و قابل انتشار نیست." };
+    }
+  }
 
   const payload: Record<string, unknown> = { status: nextStatus };
   if (
@@ -204,7 +239,10 @@ export async function setPublishStatusAction(
     .update(payload)
     .eq("id", id);
 
-  if (error) return { ok: false, message: `خطا در تغییر وضعیت: ${error.message}` };
+  if (error) {
+    console.error("[admin] setPublishStatusAction error:", error.code);
+    return { ok: false, message: "تغییر وضعیت انتشار با خطا مواجه شد." };
+  }
 
   await logAdminAudit(
     guard.supabase,
@@ -231,7 +269,7 @@ export async function grantEnrollmentAction(formData: FormData): Promise<ActionS
   const expiresAtRaw = String(formData.get("expires_at") ?? "").trim();
   const note = String(formData.get("note") ?? "").trim();
 
-  if (!identifier || !courseId || !expiresAtRaw) {
+  if (!identifier || !UuidSchema.safeParse(courseId).success || !expiresAtRaw) {
     return { ok: false, message: "شماره/ایمیل دانشجو، درس و تاریخ پایان اشتراک الزامی است." };
   }
 
@@ -241,30 +279,50 @@ export async function grantEnrollmentAction(formData: FormData): Promise<ActionS
     return { ok: false, message: "تاریخ پایان اشتراک باید بعد از تاریخ شروع باشد." };
   }
 
-  const { data: profile } = await guard.supabase
-    .from("profiles")
-    .select("id, full_name")
-    .or(`phone.eq.${identifier},email.eq.${identifier}`)
-    .maybeSingle();
+  // Two separate exact queries instead of interpolated .or() (Muse Round 4 injection fix)
+  let profile: { id: string; full_name: string } | null = null;
+  if (identifier.includes("@")) {
+    const { data } = await guard.supabase
+      .from("profiles")
+      .select("id, full_name")
+      .eq("email", identifier.toLowerCase())
+      .maybeSingle();
+    profile = data;
+  } else {
+    const { data } = await guard.supabase
+      .from("profiles")
+      .select("id, full_name")
+      .eq("phone", identifier)
+      .maybeSingle();
+    profile = data;
+  }
 
   if (!profile) {
     return { ok: false, message: "دانشجویی با این شماره یا ایمیل پیدا نشد." };
   }
 
+  // Correct table name: course_enrollments (upsert to support clean renewal)
   const { data, error } = await guard.supabase
-    .from("enrollments")
-    .insert({
-      user_id: profile.id,
-      course_id: courseId,
-      starts_at: startsAt.toISOString(),
-      expires_at: expiresAt.toISOString(),
-      activated_by: guard.userId,
-      note,
-    })
+    .from("course_enrollments")
+    .upsert(
+      {
+        user_id: profile.id,
+        course_id: courseId,
+        starts_at: startsAt.toISOString(),
+        expires_at: expiresAt.toISOString(),
+        revoked_at: null,
+        activated_by: guard.userId,
+        note,
+      },
+      { onConflict: "user_id,course_id" }
+    )
     .select("id")
     .single();
 
-  if (error) return { ok: false, message: `خطا در فعال‌سازی اشتراک: ${error.message}` };
+  if (error) {
+    console.error("[admin] grantEnrollmentAction error:", error.code);
+    return { ok: false, message: "فعال‌سازی اشتراک با خطا مواجه شد." };
+  }
 
   await guard.supabase
     .from("enrollment_requests")
@@ -273,12 +331,19 @@ export async function grantEnrollmentAction(formData: FormData): Promise<ActionS
     .eq("course_id", courseId)
     .eq("status", "pending");
 
-  await logAdminAudit(guard.supabase, guard.userId, "grant_enrollment", "enrollments", data.id, {
-    studentId: profile.id,
-    courseId,
-    startsAt: startsAt.toISOString(),
-    expiresAt: expiresAt.toISOString(),
-  });
+  await logAdminAudit(
+    guard.supabase,
+    guard.userId,
+    "grant_enrollment",
+    "course_enrollments",
+    data.id,
+    {
+      studentId: profile.id,
+      courseId,
+      startsAt: startsAt.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+    }
+  );
   revalidatePath("/", "layout");
   return {
     ok: true,
@@ -290,14 +355,27 @@ export async function revokeEnrollmentAction(enrollmentId: string): Promise<Acti
   const guard = await requireAdminAal2();
   if (!guard.ok) return { ok: false, message: guard.message };
 
+  if (!UuidSchema.safeParse(enrollmentId).success) {
+    return { ok: false, message: "شناسه اشتراک نامعتبر است." };
+  }
+
   const { error } = await guard.supabase
-    .from("enrollments")
+    .from("course_enrollments")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", enrollmentId);
 
-  if (error) return { ok: false, message: `خطا در لغو اشتراک: ${error.message}` };
+  if (error) {
+    console.error("[admin] revokeEnrollmentAction error:", error.code);
+    return { ok: false, message: "لغو اشتراک با خطا مواجه شد." };
+  }
 
-  await logAdminAudit(guard.supabase, guard.userId, "revoke_enrollment", "enrollments", enrollmentId);
+  await logAdminAudit(
+    guard.supabase,
+    guard.userId,
+    "revoke_enrollment",
+    "course_enrollments",
+    enrollmentId
+  );
   revalidatePath("/", "layout");
   return { ok: true, message: "اشتراک با موفقیت لغو شد." };
 }
@@ -309,19 +387,21 @@ export async function generateProfessorInviteAction(formData: FormData): Promise
   const professorLabel = String(formData.get("professor_label") ?? "").trim();
   const boundEmail = String(formData.get("bound_email") ?? "").trim() || null;
   const boundPhone = String(formData.get("bound_phone") ?? "").trim() || null;
-  const validDays = Number(formData.get("valid_days") ?? 7);
+  const validDaysParsed = ValidDaysSchema.safeParse(formData.get("valid_days") ?? 7);
 
   if (professorLabel.length < 2) {
     return { ok: false, message: "نام یا برچسب استاد را وارد کنید." };
   }
+  if (!validDaysParsed.success) {
+    return { ok: false, message: "مدت اعتبار کد باید عددی بین ۱ تا ۹۰ روز باشد." };
+  }
 
-  const rawCode = `PROF-${crypto.randomBytes(2).toString("hex").toUpperCase()}-${crypto
-    .randomBytes(2)
-    .toString("hex")
-    .toUpperCase()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+  // 128-bit cryptographic entropy (Muse Round 4 security fix: resistant to offline brute-force)
+  const rawHex = crypto.randomBytes(16).toString("hex").toUpperCase();
+  const rawCode = `PROF-${rawHex.slice(0, 8)}-${rawHex.slice(8, 16)}-${rawHex.slice(16, 24)}-${rawHex.slice(24, 32)}`;
 
   const codeHash = crypto.createHash("sha256").update(rawCode).digest("hex");
-  const expiresAt = new Date(Date.now() + Math.max(1, Math.min(validDays, 90)) * 86400_000);
+  const expiresAt = new Date(Date.now() + validDaysParsed.data * 86400_000);
 
   const { data, error } = await guard.supabase
     .from("professor_invite_codes")
@@ -336,7 +416,10 @@ export async function generateProfessorInviteAction(formData: FormData): Promise
     .select("id")
     .single();
 
-  if (error) return { ok: false, message: `خطا در صدور کد استاد: ${error.message}` };
+  if (error) {
+    console.error("[admin] generateProfessorInviteAction error:", error.code);
+    return { ok: false, message: "صدور کد استاد با خطا مواجه شد." };
+  }
 
   await logAdminAudit(
     guard.supabase,
@@ -351,7 +434,7 @@ export async function generateProfessorInviteAction(formData: FormData): Promise
   return {
     ok: true,
     message:
-      "کد دعوت یک‌بارمصرف ساخته شد. این کد فقط همین یک بار نمایش داده می‌شود — همین الان کپی و برای استاد ارسال کنید.",
+      "کد دعوت یک‌بارمصرف ۱۲۸-بیتی ساخته شد. این کد فقط همین یک بار نمایش داده می‌شود — همین الان کپی و برای استاد ارسال کنید.",
     data: { rawCode, expiresAt: expiresAt.toISOString() },
   };
 }
@@ -363,12 +446,19 @@ export async function reviewProfessorCourseAction(
   const guard = await requireAdminAal2();
   if (!guard.ok) return { ok: false, message: guard.message };
 
+  if (!UuidSchema.safeParse(assignmentId).success) {
+    return { ok: false, message: "شناسه درخواست نامعتبر است." };
+  }
+
   const { error } = await guard.supabase
     .from("professor_courses")
     .update({ approval_status: approvalStatus })
     .eq("id", assignmentId);
 
-  if (error) return { ok: false, message: `خطا در بررسی درخواست استاد: ${error.message}` };
+  if (error) {
+    console.error("[admin] reviewProfessorCourseAction error:", error.code);
+    return { ok: false, message: "به‌روزرسانی وضعیت درخواست استاد با خطا مواجه شد." };
+  }
 
   await logAdminAudit(
     guard.supabase,
@@ -392,8 +482,16 @@ export async function importCourseJsonAction(formData: FormData): Promise<Action
   const chapterId = String(formData.get("chapter_id") ?? "").trim();
   const rawJson = String(formData.get("json_payload") ?? "").trim();
 
-  if (!courseId || !chapterId || !rawJson) {
+  if (
+    !UuidSchema.safeParse(courseId).success ||
+    !UuidSchema.safeParse(chapterId).success ||
+    !rawJson
+  ) {
     return { ok: false, message: "درس، فصل و متن فایل JSON را کامل وارد کنید." };
+  }
+
+  if (rawJson.length > 500_000) {
+    return { ok: false, message: "حجم فایل JSON بیش از حد مجاز (۵۰۰ کیلوبایت) است." };
   }
 
   let parsedRaw: unknown;
@@ -408,122 +506,45 @@ export async function importCourseJsonAction(formData: FormData): Promise<Action
     const firstIssue = validated.error.issues[0];
     return {
       ok: false,
-      message: `خطای اعتبارسنجی در ${firstIssue.path.join(".")}: ${firstIssue.message}`,
+      message: `خطای اعتبارسنجی در ${firstIssue.path.join(".") || "ریشه"}: ${firstIssue.message}`,
     };
   }
 
   const batch = validated.data;
-  let uncertainCount = 0;
+  const idempotencyKey =
+    batch.idempotency_key ??
+    crypto.createHash("sha256").update(`${courseId}:${chapterId}:${rawJson}`).digest("hex").slice(0, 32);
 
-  if (batch.sections.length > 0) {
-    const rows = batch.sections.map((s) => {
-      if (s.is_uncertain) uncertainCount++;
-      return {
-        course_id: courseId,
-        chapter_id: chapterId,
-        section_type: s.section_type,
-        title: s.title,
-        content_md: s.content_md,
-        asset_path: s.asset_path ?? null,
-        source_ref: s.source_ref,
-        is_uncertain: s.is_uncertain,
-        uncertain_note: s.uncertain_note,
-        sort_order: s.sort_order,
-        status: "draft" as const,
-        created_by: guard.userId,
-      };
-    });
-    const { error } = await guard.supabase.from("study_sections").insert(rows);
-    if (error) return { ok: false, message: `خطا در ورود بخش‌های مطالعه: ${error.message}` };
-  }
-
-  for (const q of batch.questions) {
-    if (q.is_uncertain) uncertainCount++;
-    const { data: insertedPrompt, error: promptErr } = await guard.supabase
-      .from("question_prompts")
-      .insert({
-        course_id: courseId,
-        chapter_id: chapterId,
-        q_type: q.q_type,
-        prompt: q.prompt,
-        asset_path: q.asset_path ?? null,
-        prompt_payload: q.prompt_payload,
-        is_important: q.is_important,
-        source_ref: q.source_ref,
-        is_uncertain: q.is_uncertain,
-        uncertain_note: q.uncertain_note,
-        status: "draft",
-        created_by: guard.userId,
-      })
-      .select("id")
-      .single();
-
-    if (promptErr || !insertedPrompt) {
-      return { ok: false, message: `خطا در ورود صورت سؤال: ${promptErr?.message}` };
-    }
-
-    const { error: keyErr } = await guard.supabase.from("question_keys").insert({
-      question_id: insertedPrompt.id,
-      correct_payload: q.correct_payload,
-      explanation: q.explanation,
-    });
-
-    if (keyErr) {
-      return { ok: false, message: `خطا در ثبت کلید پاسخ: ${keyErr.message}` };
-    }
-  }
-
-  if (batch.flashcards.length > 0) {
-    const rows = batch.flashcards.map((f) => {
-      if (f.is_uncertain) uncertainCount++;
-      return {
-        course_id: courseId,
-        chapter_id: chapterId,
-        front_text: f.front_text,
-        front_asset_path: f.front_asset_path ?? null,
-        back_text: f.back_text,
-        back_asset_path: f.back_asset_path ?? null,
-        is_bidirectional: f.is_bidirectional,
-        source_ref: f.source_ref,
-        is_uncertain: f.is_uncertain,
-        status: "draft" as const,
-        created_by: guard.userId,
-      };
-    });
-    const { error } = await guard.supabase.from("flashcards").insert(rows);
-    if (error) return { ok: false, message: `خطا در ورود فلش‌کارت‌ها: ${error.message}` };
-  }
-
-  if (batch.exam_night_items.length > 0) {
-    const rows = batch.exam_night_items.map((e) => {
-      if (e.is_uncertain) uncertainCount++;
-      return {
-        course_id: courseId,
-        chapter_id: chapterId,
-        kind: e.kind,
-        content_md: e.content_md,
-        source_ref: e.source_ref,
-        is_uncertain: e.is_uncertain,
-        status: "draft" as const,
-        created_by: guard.userId,
-      };
-    });
-    const { error } = await guard.supabase.from("exam_night_items").insert(rows);
-    if (error) return { ok: false, message: `خطا در ورود بخش شب امتحان: ${error.message}` };
-  }
-
-  await logAdminAudit(guard.supabase, guard.userId, "bulk_import_json", "chapters", chapterId, {
-    source_document_name: batch.source_document_name,
-    sections: batch.sections.length,
-    questions: batch.questions.length,
-    flashcards: batch.flashcards.length,
-    exam_night_items: batch.exam_night_items.length,
-    uncertainCount,
+  // Atomic transactional Postgres RPC (all-or-nothing + idempotent on retry)
+  const { data, error } = await guard.supabase.rpc("import_course_bundle_atomic", {
+    p_course_id: courseId,
+    p_chapter_id: chapterId,
+    p_payload: batch,
+    p_idempotency_key: idempotencyKey,
   });
+
+  if (error) {
+    console.error("[admin] import_course_bundle_atomic error:", error.code, error.message);
+    if (error.message?.includes("DUPLICATE_IDEMPOTENCY_KEY")) {
+      return { ok: false, message: "این بسته JSON قبلاً دقیقاً با همین محتوا وارد شده است." };
+    }
+    if (error.message?.includes("CHAPTER_COURSE_MISMATCH")) {
+      return { ok: false, message: "فصل انتخاب‌شده متعلق به این درس نیست." };
+    }
+    return { ok: false, message: "ورود گروهی با خطا مواجه شد و هیچ رکورد ناقصی ثبت نشد." };
+  }
+
+  const summary = (data ?? {}) as {
+    sections?: number;
+    questions?: number;
+    flashcards?: number;
+    exam_night_items?: number;
+    uncertain_count?: number;
+  };
 
   revalidatePath("/", "layout");
   return {
     ok: true,
-    message: `ورود گروهی با موفقیت در حالت «پیش‌نویس» ثبت شد: ${batch.sections.length} بخش، ${batch.questions.length} سؤال، ${batch.flashcards.length} فلش‌کارت و ${batch.exam_night_items.length} مورد شب امتحان (${uncertainCount} مورد نامطمئن برای بازبینی).`,
+    message: `ورود گروهی به‌صورت اتمیک در حالت «پیش‌نویس» ثبت شد: ${summary.sections ?? 0} بخش، ${summary.questions ?? 0} سؤال، ${summary.flashcards ?? 0} فلش‌کارت و ${summary.exam_night_items ?? 0} مورد شب امتحان (${summary.uncertain_count ?? 0} مورد نامطمئن برای بازبینی).`,
   };
 }
