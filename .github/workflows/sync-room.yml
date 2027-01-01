@@ -30,17 +30,23 @@ jobs:
       - name: Unpack studio-bundle.txt if present
         run: |
           python3 - << 'UNPACK'
-          import json, os
+          import base64, json, os
           from pathlib import Path
           p = Path("studio-bundle.txt")
           if p.exists():
               data = json.loads(p.read_text(encoding="utf-8"))
-              for rel, content in data.items():
-                  if rel.startswith(".github/workflows/"):
-                      continue
-                  target = Path(rel)
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  target.write_text(content, encoding="utf-8")
+              if isinstance(data, dict):
+                  for rel, content in data.items():
+                      if not isinstance(rel, str) or not isinstance(content, str):
+                          continue
+                      if rel.startswith(".github/workflows/") or ".." in Path(rel).parts:
+                          continue
+                      target = Path(rel)
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      if content.startswith("base64:"):
+                          target.write_bytes(base64.b64decode(content[7:]))
+                      else:
+                          target.write_text(content, encoding="utf-8")
               p.unlink()
           UNPACK
 
