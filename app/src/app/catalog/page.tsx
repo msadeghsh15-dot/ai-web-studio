@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import PublicBottomNav from "@/components/PublicBottomNav";
 import StudentBottomNav from "@/components/StudentBottomNav";
 import LogoutButton from "@/components/LogoutButton";
 import CatalogClient from "./CatalogClient";
@@ -42,6 +45,7 @@ export default async function CatalogPage() {
       : Promise.resolve({ data: [] }),
   ]);
 
+  const courses = coursesRes.data ?? [];
   const now = Date.now();
   const activeExpiresByCourse: Record<string, string> = {};
   for (const en of enrollmentsRes.data ?? []) {
@@ -59,29 +63,41 @@ export default async function CatalogPage() {
   const pendingRequestCourseIds = (requestsRes.data ?? []).map((r) => r.course_id);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 pb-24 pt-8">
-      <header className="flex flex-wrap items-start justify-between gap-3 rounded-3xl border border-line bg-surface p-6">
-        <div>
-        <h1 className="text-2xl font-extrabold">کاتالوگ دروس و رشته‌ها</h1>
-        <p className="mt-1 text-sm text-muted">
-          ساختار رشته ← ترم ← درس را ببین، سرفصل‌ها را بررسی کن و برای بازشدن هر درس درخواست فعال‌سازی بفرست.
-        </p>
-        </div>
-        {user && <LogoutButton />}
-      </header>
-
-      <CatalogClient
-        isLoggedIn={Boolean(user)}
-        majors={majorsRes.data ?? []}
-        semesters={semestersRes.data ?? []}
-        courses={coursesRes.data ?? []}
-        activeExpiresByCourse={activeExpiresByCourse}
-        pendingRequestCourseIds={pendingRequestCourseIds}
+    <div className="min-h-screen bg-paper text-ink">
+      <SiteHeader
+        currentPath="/catalog"
+        rightSlot={user ? <LogoutButton /> : undefined}
       />
 
-      <Suspense fallback={null}>
-        <StudentBottomNav />
-      </Suspense>
-    </main>
+      <main id="main-content" className="mx-auto max-w-6xl space-y-6 px-4 pb-8 pt-6 md:px-6">
+        <header className="luxury-panel rounded-[1.75rem] p-5 sm:p-7">
+          <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">کاتالوگ دروس و رشته‌ها</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-muted sm:text-base">
+            {courses.length > 0
+              ? "ساختار رشته ← ترم ← درس را بررسی کنید و برای فعال‌سازی هر درس دانشگاهی درخواست بفرستید."
+              : "ساختار کتابخانه دانشگاهی دفتر مطالعه بر پایه رشته ← ترم ← درس؛ با انتشار درس‌های جدید، فهرست همین‌جا نمایش داده می‌شود."}
+          </p>
+        </header>
+
+        <CatalogClient
+          isLoggedIn={Boolean(user)}
+          majors={majorsRes.data ?? []}
+          semesters={semestersRes.data ?? []}
+          courses={courses}
+          activeExpiresByCourse={activeExpiresByCourse}
+          pendingRequestCourseIds={pendingRequestCourseIds}
+        />
+      </main>
+
+      <SiteFooter />
+
+      {user ? (
+        <Suspense fallback={null}>
+          <StudentBottomNav />
+        </Suspense>
+      ) : (
+        <PublicBottomNav />
+      )}
+    </div>
   );
 }

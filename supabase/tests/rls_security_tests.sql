@@ -66,13 +66,13 @@ BEGIN
   VALUES (v_course_id, v_sem_id, 'درس تست امنیت', 'rls-test-course', 'published')
   ON CONFLICT (id) DO NOTHING;
 
-  INSERT INTO public.chapters (id, course_id, title, sort_order, status)
-  VALUES (v_chapter_id, v_course_id, 'فصل ۱ تست', 1, 'published')
+  INSERT INTO public.chapters (id, course_id, slug, title, sort_order, status)
+  VALUES (v_chapter_id, v_course_id, 'rls-test-ch-1', 'فصل ۱ تست', 1, 'published')
   ON CONFLICT (id) DO NOTHING;
 
-  INSERT INTO public.course_enrollments (user_id, course_id, starts_at, expires_at, status)
-  VALUES (v_student_active, v_course_id, now() - interval '1 day', now() + interval '30 days', 'active')
-  ON CONFLICT DO NOTHING;
+  INSERT INTO public.course_enrollments (user_id, course_id, starts_at, expires_at)
+  VALUES (v_student_active, v_course_id, now() - interval '1 day', now() + interval '30 days')
+  ON CONFLICT (user_id, course_id) DO NOTHING;
 
   INSERT INTO public.question_prompts (id, course_id, chapter_id, q_type, prompt, prompt_payload, source_ref, status)
   VALUES (
@@ -101,7 +101,7 @@ BEGIN
   BEGIN
     SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
   EXCEPTION WHEN insufficient_privilege THEN
-    v_cnt := 0; -- Defense-in-depth: revoked privilege also blocks access
+    v_cnt := 0;
   END;
   IF v_cnt > 0 THEN
     RAISE EXCEPTION 'SECURITY_FAIL: anon can read question_keys (% rows)', v_cnt;

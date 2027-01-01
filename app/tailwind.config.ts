@@ -11,10 +11,12 @@ const config: Config = {
       colors: {
         paper: "var(--bg-paper)",
         surface: "var(--bg-surface)",
+        recessed: "var(--bg-recessed)",
         ink: "var(--text-ink)",
         muted: "var(--text-muted)",
         brand: "var(--accent-brand)",
         progress: "var(--accent-progress)",
+        gold: "var(--accent-gold)",
         amber: "var(--accent-amber)",
         line: "var(--border-line)",
       },

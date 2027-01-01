@@ -1,7 +1,38 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, GraduationCap, ShieldCheck, Timer } from "lucide-react";
 import { createServerSupabase } from "@/lib/supabase/server";
+import SiteHeader from "@/components/SiteHeader";
+import PublicBottomNav from "@/components/PublicBottomNav";
+import SiteFooter from "@/components/SiteFooter";
 import HeroCinemaMedia from "@/components/HeroCinemaMedia";
+import InteractiveHeroPreview from "@/components/InteractiveHeroPreview";
+
+const MAJOR_SHOWCASE = [
+  {
+    key: "engineering",
+    title: "مهندسی و فنی",
+    subtitle: "تحلیل، طراحی و حل مسئله",
+    image: "/media/majors/engineering.webp",
+  },
+  {
+    key: "medical",
+    title: "پزشکی و علوم پایه",
+    subtitle: "آناتومی، فیزیولوژی و بالین",
+    image: "/media/majors/medical.webp",
+  },
+  {
+    key: "law",
+    title: "حقوق و علوم انسانی",
+    subtitle: "متون، قوانین و استدلال",
+    image: "/media/majors/law.webp",
+  },
+  {
+    key: "science",
+    title: "علوم پایه و ریاضی",
+    subtitle: "اثبات، فرمول و تمرین هدفمند",
+    image: "/media/majors/science.webp",
+  },
+] as const;
 
 export default async function HomePage() {
   let publishedCourseCount = 0;
@@ -19,161 +50,213 @@ export default async function HomePage() {
     // Graceful fallback during static build or unconfigured preview
   }
 
+  const hasLiveCatalog = publishedMajorCount > 0 || publishedCourseCount > 0;
+
   return (
-    <div className="min-h-screen pb-24 md:pb-14">
-      {/* Architectural Glass Header */}
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-surface/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 md:px-6">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand text-white shadow-sm dark:text-paper">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-base font-extrabold tracking-tight text-ink">دفتر مطالعه</p>
-              <p className="text-[11px] font-medium text-muted">معمار آرامش و دقت در مطالعه دانشگاهی</p>
-            </div>
-          </Link>
+    <div className="min-h-screen bg-paper text-ink">
+      <SiteHeader currentPath="/" />
 
-          <nav aria-label="ناوبری اصلی" className="flex items-center gap-2">
-            <Link
-              href="/catalog"
-              className="inline-flex min-h-[44px] items-center rounded-xl border border-line/90 bg-paper/70 px-3.5 text-xs font-bold text-ink transition-colors hover:border-brand/40"
-            >
-              کاتالوگ دروس
-            </Link>
-            <Link
-              href="/professor/login"
-              className="hidden min-h-[44px] items-center rounded-xl border border-line/90 bg-paper/70 px-3.5 text-xs font-bold text-muted transition-colors hover:border-brand/40 hover:text-ink sm:inline-flex"
-            >
-              ورود اساتید
-            </Link>
-            <Link
-              href="/auth/login"
-              className="btn-luxury-primary inline-flex min-h-[44px] items-center rounded-xl px-4 text-xs font-bold sm:px-5 sm:text-sm"
-            >
-              ورود دانشجو
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <main
+        id="main-content"
+        className="mx-auto max-w-6xl space-y-10 px-4 pb-8 pt-5 sm:space-y-14 sm:pt-8 md:px-6"
+      >
+        {/* SECTION 1: MOBILE-FIRST ROYAL CINEMA HERO (Muse Round 27 & 28) */}
+        <section className="animate-fade-up relative overflow-hidden rounded-[1.75rem] border border-line bg-[#0C120F] shadow-xl">
+          <div className="relative min-h-[470px] sm:min-h-[500px] lg:min-h-[520px]">
+            <HeroCinemaMedia variant="overlay" />
 
-      <main className="mx-auto max-w-6xl space-y-16 px-4 py-10 md:space-y-24 md:px-6 md:py-16">
-        {/* SECTION 1: ASYMMETRIC LUXURY EDITORIAL HERO */}
-        <section className="animate-fade-up grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-6 lg:col-span-6">
-            <p className="text-xs font-bold tracking-wide text-amber">
-              رشته ← ترم ← درس ← فصل · مستند به صفحه دقیق جزوه
-            </p>
-            <h1 className="text-3xl font-extrabold leading-[1.35] tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
-              مطالعه دانشگاهی،
-              <span className="block text-brand">دقیق، آرام و بی‌حواس‌پرتی</span>
-            </h1>
-            <p className="max-w-xl text-base leading-8 text-muted">
-              هر درس‌نامه، سؤال و فلش‌کارت مستقیماً از رفرنس واقعی همان درس ساخته می‌شود. ساختار رشته‌ها را در کاتالوگ ببینید و پس از فعال‌سازی، با مرور فاصله‌دار SM-2 و تصحیح امن سمت سرور برای امتحان آماده شوید.
-            </p>
+            {/* Rich bottom gradient scrim so Persian typography stays crisp on any frame */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C120F]/95 via-[#0C120F]/65 to-[#0C120F]/25"
+            />
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/catalog"
-                className="btn-luxury-primary inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-6 text-sm font-bold"
-              >
-                مشاهده کاتالوگ دروس
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/auth/register"
-                className="inline-flex min-h-[48px] items-center rounded-2xl border border-line bg-surface px-5 text-sm font-bold text-ink shadow-sm transition-colors hover:border-brand/40"
-              >
-                ساخت حساب دانشجویی
-              </Link>
-            </div>
+            <div className="relative z-10 flex min-h-[470px] flex-col justify-end p-5 sm:min-h-[500px] sm:p-10 lg:min-h-[520px] lg:max-w-2xl">
+              <div className="space-y-4">
+                <h1 className="text-[2.125rem] font-extrabold leading-[1.25] tracking-tight text-[#FFFDF7] sm:text-5xl">
+                  مطالعه دانشگاهی،
+                  <span className="mt-1 block text-[#D9B36A]">دقیق، آرام و بی‌حواس‌پرتی</span>
+                </h1>
 
-            {/* Quiet Architectural Metrics Strip */}
-            <div className="grid grid-cols-3 gap-4 border-t border-line/80 pt-6">
-              <div>
-                <p className="text-2xl font-extrabold text-ink">{publishedMajorCount}</p>
-                <p className="text-xs text-muted">رشته فعال</p>
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-ink">{publishedCourseCount}</p>
-                <p className="text-xs text-muted">درس منتشرشده</p>
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-ink">۸ نوع</p>
-                <p className="text-xs text-muted">سؤال تعاملی استاندارد</p>
+                <p className="max-w-xl text-base leading-[1.9] text-[#EDF2EC]/90">
+                  درس‌نامه، آزمون استاندارد و فلش‌کارت مستند به صفحه دقیق جزوه رسمی؛ برای تمرکز عمیق در شب امتحان.
+                </p>
+
+                <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:items-center sm:gap-3">
+                  <Link
+                    href="/catalog"
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FFFDF7] px-6 text-sm font-extrabold text-[#0E3B2E] shadow-md transition-transform active:scale-[0.98] sm:w-auto sm:hover:bg-[#F6F1E7]"
+                  >
+                    مشاهده کاتالوگ دروس
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#FFFDF7]/30 bg-[#0C120F]/45 px-5 text-sm font-bold text-[#FFFDF7] backdrop-blur-sm transition-colors hover:border-[#D9B36A]/70 sm:w-auto"
+                  >
+                    ساخت حساب دانشجویی
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Cinema-Framed Hero Video with prefers-reduced-motion & Save-Data guard */}
-          <div className="lg:col-span-6">
-            <HeroCinemaMedia />
+          {/* Show verified live counts ONLY when real DB rows exist — never anti-selling 0s */}
+          {hasLiveCatalog && (
+            <div className="grid grid-cols-3 divide-x divide-x-reverse divide-[#26332A] border-t border-[#26332A] bg-[#141C17] px-4 py-3.5 text-center">
+              <div>
+                <p className="text-lg font-extrabold text-[#EDF2EC]">
+                  {publishedMajorCount.toLocaleString("fa-IR")}
+                </p>
+                <p className="text-xs text-[#A7B3A8]">رشته فعال</p>
+              </div>
+              <div>
+                <p className="text-lg font-extrabold text-[#EDF2EC]">
+                  {publishedCourseCount.toLocaleString("fa-IR")}
+                </p>
+                <p className="text-xs text-[#A7B3A8]">درس منتشرشده</p>
+              </div>
+              <div>
+                <p className="text-lg font-extrabold text-[#D9B36A]">
+                  {(8).toLocaleString("fa-IR")} نوع
+                </p>
+                <p className="text-xs text-[#A7B3A8]">سؤال تعاملی</p>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* SECTION 2: LIVE INTERACTIVE PRODUCT PREVIEW */}
+        <InteractiveHeroPreview />
+
+        {/* SECTION 3: EDITORIAL ARCHITECTURAL GUARANTEES (Hairline Gold Dividers, No 3-Card Trio) */}
+        <section
+          aria-labelledby="editorial-craft-heading"
+          className="animate-fade-up stagger-1 luxury-panel overflow-hidden rounded-[1.75rem]"
+        >
+          <div className="grid items-stretch lg:grid-cols-12">
+            <div className="relative bg-recessed lg:col-span-5">
+              <img
+                src="/media/feature-card.webp"
+                alt="نمای کتابخانه آرام و مرور دقیق جزوه‌های دانشگاهی"
+                loading="lazy"
+                className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
+              />
+            </div>
+
+            <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-7">
+              <div className="space-y-2">
+                <h2
+                  id="editorial-craft-heading"
+                  className="text-xl font-extrabold leading-snug text-ink sm:text-2xl"
+                >
+                  طراحی‌شده مثل یک کتابخانه اختصاصی؛ نه یک اپلیکیشن شلوغ
+                </h2>
+                <p className="text-sm leading-7 text-muted">
+                  مسیر مطالعه از رشته و ترم تا فصل و صفحه دقیق جزوه، با تمرکز بر یادگیری عمیق و بدون حواس‌پرتی.
+                </p>
+              </div>
+
+              <div className="mt-6 divide-y divide-gold/30 border-y border-gold/30">
+                <div className="flex items-start gap-3.5 py-4">
+                  <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-progress" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-ink">
+                      استناد شفاف به شماره صفحه جزوه
+                    </h3>
+                    <p className="mt-1 text-sm leading-7 text-muted">
+                      زیر هر پاراگراف درس‌نامه، سؤال و فلش‌کارت، شماره صفحه دقیق رفرنس درج می‌شود تا مطمئن بخوانید.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 py-4">
+                  <Timer className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-ink">
+                      مرور فاصله‌دار SM-2 و تصحیح امن سمت سرور
+                    </h3>
+                    <p className="mt-1 text-sm leading-7 text-muted">
+                      برنامه‌ریزی خودکار مرور فلش‌کارت‌ها، یادداشت شخصی برای هر بخش و آزمون‌های استاندارد ۸گانه.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 py-4">
+                  <GraduationCap className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-ink">
+                      فضای اختصاصی اساتید با کد دعوت رسمی
+                    </h3>
+                    <p className="mt-1 text-sm leading-7 text-muted">
+                      اساتید سؤالات رسمی اضافه می‌کنند و گزارش پیشرفت کلاس را به‌صورت شفاف و قابل چاپ دریافت می‌کنند.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4">
+                <Link
+                  href="/professor/register"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-1 text-sm font-bold text-brand hover:underline"
+                >
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                  استاد هستید؟ ثبت‌نام با کد دعوت اختصاصی
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* SECTION 2: EDITORIAL CRAFT SHOWCASE (Asymmetric Raster + Architectural Guarantees) */}
-        <section className="animate-fade-up stagger-2 luxury-panel grid items-center gap-8 rounded-[2rem] p-6 md:grid-cols-12 md:p-10">
-          <div className="overflow-hidden rounded-3xl border border-line/80 bg-paper md:col-span-5">
-            <img
-              src="/media/feature-card.webp"
-              alt="نمای دفتر مطالعه و مرور دقیق جزوه‌ها"
-              loading="lazy"
-              className="aspect-[4/5] w-full object-cover"
-            />
+        {/* SECTION 4: 3D MAJOR RASTER SHOWCASE */}
+        <section aria-labelledby="majors-showcase-heading" className="space-y-4">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 id="majors-showcase-heading" className="text-xl font-extrabold text-ink">
+                گروه‌های تحصیلی در دفتر مطالعه
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                ساختار منظم رشته ← ترم ← درس برای دسترسی سریع به هر سرفصل
+              </p>
+            </div>
+            <Link
+              href="/catalog"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-xs font-bold text-brand hover:underline sm:text-sm"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              همه دروس
+            </Link>
           </div>
 
-          <div className="space-y-6 md:col-span-7">
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-progress">چرا دفتر مطالعه متفاوت است؟</p>
-              <h2 className="text-2xl font-extrabold leading-snug text-ink md:text-3xl">
-                طراحی‌شده مثل یک کتابخانه اختصاصی؛ نه یک اپلیکیشن شلوغ
-              </h2>
-            </div>
-
-            <div className="space-y-4">
-              <div className="card-interactive flex gap-4 rounded-2xl border border-line/80 bg-paper/60 p-5">
-                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-progress" aria-hidden="true" />
-                <div>
-                  <h3 className="text-base font-extrabold text-ink">صداقت مطلق با منبع و شماره صفحه</h3>
-                  <p className="mt-1 text-sm leading-7 text-muted">
-                    زیر هر پاراگراف درس‌نامه، سؤال و فلش‌کارت، شماره صفحه دقیق جزوه درج می‌شود و موارد نیازمند بازبینی شفاف علامت‌گذاری شده‌اند.
-                  </p>
-                </div>
-              </div>
-
-              <div className="card-interactive flex gap-4 rounded-2xl border border-line/80 bg-paper/60 p-5">
-                <Timer className="mt-0.5 h-6 w-6 shrink-0 text-amber" aria-hidden="true" />
-                <div>
-                  <h3 className="text-base font-extrabold text-ink">حافظه بلندمدت با SM-2 و حریف سایه</h3>
-                  <p className="mt-1 text-sm leading-7 text-muted">
-                    فلش‌کارت‌های سه‌بعدی با زمان‌بندی هوشمند مرور، یادداشت خصوصی برای هر بخش، حالت تمرکز و رقابت سالم با میانگین واقعی کلاس.
-                  </p>
-                </div>
-              </div>
-
-              <div className="card-interactive flex gap-4 rounded-2xl border border-line/80 bg-paper/60 p-5">
-                <GraduationCap className="mt-0.5 h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <h3 className="text-base font-extrabold text-ink">همراه اساتید با مالکیت و گزارش شفاف</h3>
-                  <p className="mt-1 text-sm leading-7 text-muted">
-                    اساتید با کد دعوت اختصاصی وارد می‌شوند، سؤالات رسمی اضافه می‌کنند و گزارش ماهانه قابل چاپ و CSV از پیشرفت واقعی دانشجویان می‌گیرند.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {MAJOR_SHOWCASE.map((major) => (
               <Link
-                href="/professor/register"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-brand hover:underline"
+                key={major.key}
+                href="/catalog"
+                className="card-interactive group overflow-hidden rounded-3xl border border-line bg-surface p-3"
               >
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                استاد هستید؟ ثبت‌نام با کد دعوت اختصاصی
+                <div className="overflow-hidden rounded-2xl bg-recessed">
+                  <img
+                    src={major.image}
+                    alt={major.title}
+                    width={320}
+                    height={320}
+                    loading="lazy"
+                    className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="px-1 pb-1 pt-3">
+                  <h3 className="text-sm font-extrabold text-ink sm:text-base">{major.title}</h3>
+                  <p className="mt-0.5 text-xs text-muted">{major.subtitle}</p>
+                </div>
               </Link>
-            </div>
+            ))}
           </div>
         </section>
       </main>
+
+      <SiteFooter />
+      <PublicBottomNav />
     </div>
   );
 }

@@ -3,87 +3,139 @@
 @tailwind utilities;
 
 /* ============================================================
-   ADR-01 Bespoke Luxury Editorial Palette ("دفتر مطالعه")
-   Guided by impeccable + design-taste-frontend + animate skills
-   Warm limestone parchment + deep architectural forest + antique brass
+   ADR-01 Royal Quiet Library Palette ("کتابخانه سلطنتی آرام")
+   Muse Rounds 27–28 + impeccable + unslop + design-taste + ui-ux-pro-max + animate
    ============================================================ */
 :root {
-  --bg-paper: #F5F1E8;
-  --bg-surface: #FFFDF9;
-  --bg-elevated: #FFFFFF;
-  --text-ink: #16201B;
-  --text-muted: #526058;
-  --accent-brand: #11472B;
-  --accent-progress: #0E6B63;
-  /* WCAG AA 4.5:1+ burnished antique brass on warm parchment */
-  --accent-amber: #A1560B;
-  --border-line: #E0D7C6;
-  --hairline-gold: rgba(161, 86, 11, 0.24);
-  --shadow-atelier: 0 22px 48px -28px rgba(17, 71, 43, 0.22), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
-  --shadow-card-hover: 0 24px 44px -22px rgba(17, 71, 43, 0.24);
+  --bg-paper: #F6F1E7;
+  --bg-surface: #FFFDF7;
+  --bg-recessed: #EFE7D8;
+  --text-ink: #17211B;
+  --text-muted: #5C665E;
+  --border-line: #DDD2BE;
+  --accent-brand: #0E3B2E;
+  --accent-progress: #0B6B5E;
+  /* Matte gold strictly for hairline borders, active pill strokes & badges (never tiny text) */
+  --accent-gold: #B98A2F;
+  /* WCAG AA >= 5.2:1 burnished bronze for warning/highlight text on light surfaces */
+  --accent-amber: #944A07;
+  --hairline-gold: rgba(185, 138, 47, 0.34);
 
-  /* Exact Emil Kowalski motion curves (animate skill) */
+  /* Multi-layer soft luxury elevation (Muse Round 27 exact spec) */
+  --shadow-soft: 0 1px 2px rgb(23 33 27 / 0.06), 0 12px 32px -12px rgb(23 33 27 / 0.18);
+  --shadow-elevated: 0 1px 2px rgb(23 33 27 / 0.06), 0 16px 38px -14px rgb(23 33 27 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-dock: 0 14px 36px -10px rgb(23 33 27 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.75);
+
+  /* Emil Kowalski motion curves (animate skill) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 .dark {
   --bg-paper: #0C120F;
-  --bg-surface: #131B17;
-  --bg-elevated: #18231E;
-  --text-ink: #EFECE4;
-  --text-muted: #98ACA1;
-  --accent-brand: #34D399;
+  --bg-surface: #141C17;
+  --bg-recessed: #0F1712;
+  --text-ink: #EDF2EC;
+  --text-muted: #A7B3A8;
+  --border-line: #26332A;
+  --accent-brand: #7FC8A9;
   --accent-progress: #2DD4BF;
-  --accent-amber: #E2A94B;
-  --border-line: #24332B;
-  --hairline-gold: rgba(226, 169, 75, 0.28);
-  --shadow-atelier: 0 24px 56px -24px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
-  --shadow-card-hover: 0 26px 48px -20px rgba(0, 0, 0, 0.65);
+  --accent-gold: #D9B36A;
+  --accent-amber: #E5B25D;
+  --hairline-gold: rgba(217, 179, 106, 0.32);
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 14px 36px -12px rgb(0 0 0 / 0.65);
+  --shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.4), 0 20px 44px -16px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-dock: 0 18px 40px -10px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
 body {
   background-color: var(--bg-paper);
   background-image:
-    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(17, 71, 43, 0.055), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 100% 25%, rgba(161, 86, 11, 0.045), transparent 60%);
+    radial-gradient(ellipse 85% 50% at 50% -8%, rgba(14, 59, 46, 0.065), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 100% 20%, rgba(185, 138, 47, 0.05), transparent 58%);
   color: var(--text-ink);
   font-feature-settings: "ss01";
   line-height: 1.85;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Architectural luxury surface panel */
+.dark body {
+  background-image:
+    radial-gradient(ellipse 85% 50% at 50% -10%, rgba(127, 200, 169, 0.08), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 100% 20%, rgba(217, 179, 106, 0.06), transparent 55%);
+}
+
+/* Skip-to-content accessibility link (Muse Round 28) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  inset-inline-start: 1rem;
+  z-index: 60;
+  padding: 0.75rem 1.25rem;
+  border-radius: 16px;
+  background-color: var(--accent-brand);
+  color: #FFFDF7;
+  font-weight: 700;
+  font-size: 0.875rem;
+  transition: top 160ms var(--ease-out);
+}
+.dark .skip-link {
+  color: #0C120F;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Royal Quiet Library elevated surfaces */
 .luxury-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-line);
-  box-shadow: var(--shadow-atelier);
+  box-shadow: var(--shadow-elevated);
+}
+
+.luxury-card-soft {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-soft);
 }
 
 .luxury-frame {
   border: 1px solid var(--hairline-gold);
-  box-shadow: 0 28px 60px -28px rgba(17, 71, 43, 0.34);
+  box-shadow: var(--shadow-elevated);
 }
 
-/* Tactile primary button — compositor-only transitions, no transition:all */
+.floating-dock {
+  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--hairline-gold);
+  box-shadow: var(--shadow-dock);
+}
+
+/* Tactile primary button — compositor-only transitions, 16px radius */
 .btn-luxury-primary {
-  background-color: var(--accent-brand);
-  color: #FFFDF9;
-  box-shadow: 0 10px 24px -12px rgba(17, 71, 43, 0.55), 0 1px 0 rgba(255, 255, 255, 0.16) inset;
-  transition: transform 150ms var(--ease-out), box-shadow 180ms var(--ease-out), opacity 150ms ease;
+  background-color: #0E3B2E;
+  color: #FFFDF7;
+  border: 1px solid rgba(185, 138, 47, 0.35);
+  box-shadow: 0 10px 24px -10px rgb(14 59 46 / 0.52), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), opacity 140ms ease;
 }
 .dark .btn-luxury-primary {
-  color: var(--bg-paper);
+  background-color: #7FC8A9;
+  color: #0C120F;
+  border-color: rgba(217, 179, 106, 0.45);
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
 .btn-luxury-primary:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
-/* Global keyboard accessibility focus ring */
+/* Distinct keyboard focus ring with clear offset (Muse Round 28) */
 :focus-visible {
   outline: 2px solid var(--accent-brand);
-  outline-offset: 2px;
-  border-radius: 8px;
+  outline-offset: 3px;
+  border-radius: 12px;
 }
 
 /* ============================================================
@@ -92,7 +144,7 @@ body {
 @keyframes fadeUpSoft {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -114,22 +166,22 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
   }
 }
 
 @keyframes celebratePop {
   0% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 0 rgba(17, 71, 43, 0.28);
+    box-shadow: 0 0 0 0 rgba(14, 59, 46, 0.28);
   }
   60% {
     transform: scale(1.012);
-    box-shadow: 0 0 0 12px rgba(17, 71, 43, 0);
+    box-shadow: 0 0 0 12px rgba(14, 59, 46, 0);
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(17, 71, 43, 0);
+    box-shadow: 0 0 0 0 rgba(14, 59, 46, 0);
   }
 }
 
@@ -144,50 +196,49 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .animate-fade-up {
-    animation: fadeUpSoft 280ms var(--ease-out) both;
+    animation: fadeUpSoft 260ms var(--ease-out) both;
   }
+  /* 40ms stagger steps per Muse Round 27 */
   .stagger-1 {
-    animation-delay: 50ms;
+    animation-delay: 40ms;
   }
   .stagger-2 {
-    animation-delay: 100ms;
+    animation-delay: 80ms;
   }
   .stagger-3 {
-    animation-delay: 150ms;
+    animation-delay: 120ms;
   }
   .stagger-4 {
-    animation-delay: 200ms;
+    animation-delay: 160ms;
   }
   .animate-float-slow {
-    animation: floatGentle 7s var(--ease-in-out) infinite;
+    animation: floatGentle 8s var(--ease-in-out) infinite;
   }
   .animate-celebrate {
-    animation: celebratePop 520ms var(--ease-out) both;
+    animation: celebratePop 500ms var(--ease-out) both;
   }
 }
 
-/* Pointer-gated hover motion (animate skill: prevents sticky hover on touch devices) */
+/* Pointer-gated hover motion (prevents sticky hover on mobile touch) */
 @media (hover: hover) and (pointer: fine) {
   .card-interactive {
-    transition: transform 220ms var(--ease-out),
-      box-shadow 220ms var(--ease-out),
+    transition: transform 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out),
       border-color 180ms ease;
   }
   .card-interactive:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevated);
     border-color: var(--hairline-gold);
   }
   .btn-luxury-primary:hover {
     transform: translateY(-1px);
-    box-shadow: 0 14px 28px -12px rgba(17, 71, 43, 0.62);
   }
 }
 
-/* Reduced motion: gentler opacity-only transitions instead of jarring teleport */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up {
-    animation: fadeOnlyGentle 180ms ease both;
+    animation: fadeOnlyGentle 160ms ease both;
   }
   .animate-float-slow,
   .animate-celebrate {
@@ -202,7 +253,7 @@ body {
 .flip-card {
   position: relative;
   width: 100%;
-  min-height: 204px;
+  min-height: 210px;
   transform-style: preserve-3d;
   transition: transform 420ms var(--ease-out);
 }

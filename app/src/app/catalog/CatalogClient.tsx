@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Clock, Lock, Unlock } from "lucide-react";
+import { ArrowLeft, Clock, Lock, Unlock } from "lucide-react";
 import MajorVisualBadge from "@/components/MajorVisualBadge";
 import { requestCourseActivationAction } from "./actions";
 
@@ -85,7 +85,7 @@ export default function CatalogClient({
             onClick={() => setSelectedMajorId("all")}
             className={`min-h-[44px] rounded-full border px-4 text-xs font-bold motion-safe:transition-all ${
               selectedMajorId === "all"
-                ? "border-brand bg-brand text-white shadow-sm dark:text-paper"
+                ? "border-gold/60 bg-brand text-white shadow-sm dark:text-[#0C120F]"
                 : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
             }`}
           >
@@ -99,7 +99,7 @@ export default function CatalogClient({
               onClick={() => setSelectedMajorId(m.id)}
               className={`min-h-[44px] rounded-full border px-4 text-xs font-bold motion-safe:transition-all ${
                 selectedMajorId === m.id
-                  ? "border-brand bg-brand text-white shadow-sm dark:text-paper"
+                  ? "border-gold/60 bg-brand text-white shadow-sm dark:text-[#0C120F]"
                   : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
               }`}
             >
@@ -113,43 +113,68 @@ export default function CatalogClient({
         <p
           role="status"
           aria-live="polite"
-          className="animate-fade-up rounded-2xl border border-brand/30 bg-surface p-4 text-sm font-bold text-brand"
+          className="animate-fade-up rounded-2xl border border-gold/45 bg-recessed p-4 text-sm font-bold text-ink"
         >
           {feedback}
         </p>
       )}
 
       {visibleSemesterGroups.length === 0 ? (
-        <div className="animate-fade-up flex flex-col items-center gap-4 rounded-3xl border border-line bg-surface p-8 text-center">
+        <div className="animate-fade-up luxury-panel flex flex-col items-center gap-5 rounded-[1.75rem] p-7 text-center sm:p-10">
           <img
             src="/media/empty-desk.webp"
             alt="میز مطالعه آماده و آرام"
-            width={240}
-            height={180}
+            width={280}
+            height={210}
             loading="lazy"
-            className="h-40 w-auto rounded-2xl border border-line/60 object-cover shadow-sm"
+            className="h-44 w-auto rounded-2xl border border-line object-cover shadow-sm"
           />
-          <div className="max-w-md space-y-1.5">
-            <h2 className="text-base font-extrabold text-ink">
+          <div className="max-w-md space-y-2">
+            <h2 className="text-lg font-extrabold text-ink">
               {courses.length === 0
-                ? "هنوز درسی منتشر نشده است"
+                ? "فهرست دروس این ترم در حال آماده‌سازی است"
                 : "برای این رشته هنوز درسی منتشر نشده است"}
             </h2>
-            <p className="text-sm text-muted">
+            <p className="text-sm leading-7 text-muted">
               {courses.length === 0
-                ? "به محض افزودن و تأیید اولین درس در پنل مدیر، درس‌ها اینجا نمایش داده می‌شوند."
+                ? "به‌زودی درس‌های جدید همراه با جزوه، فلش‌کارت و آزمون استاندارد در این کتابخانه قرار می‌گیرند. هم‌اکنون می‌توانید حساب دانشجویی خود را آماده کنید."
                 : "می‌توانید فیلتر را روی «همه رشته‌ها» بگذارید تا سایر درس‌های منتشرشده را ببینید."}
             </p>
           </div>
-          {selectedMajorId !== "all" && (
-            <button
-              type="button"
-              onClick={() => setSelectedMajorId("all")}
-              className="min-h-[44px] rounded-xl bg-brand px-5 text-xs font-bold text-white dark:text-paper"
-            >
-              نمایش همه رشته‌ها
-            </button>
-          )}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {selectedMajorId !== "all" ? (
+              <button
+                type="button"
+                onClick={() => setSelectedMajorId("all")}
+                className="btn-luxury-primary inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-bold"
+              >
+                نمایش همه رشته‌ها
+              </button>
+            ) : !isLoggedIn ? (
+              <>
+                <Link
+                  href="/auth/register"
+                  className="btn-luxury-primary inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-6 text-sm font-bold"
+                >
+                  ساخت حساب دانشجویی
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-[48px] items-center rounded-2xl border border-line bg-recessed px-5 text-sm font-bold text-ink transition-colors hover:border-brand/40"
+                >
+                  بازگشت به صفحه اصلی
+                </Link>
+              </>
+            ) : (
+              <Link
+                href="/"
+                className="btn-luxury-primary inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-bold"
+              >
+                بازگشت به صفحه اصلی
+              </Link>
+            )}
+          </div>
         </div>
       ) : (
         <div className="space-y-8">
@@ -164,9 +189,9 @@ export default function CatalogClient({
                   <MajorVisualBadge figure={major?.hairline_figure} size={48} />
                   <div>
                     <p className="text-xs font-bold text-muted">
-                      {major?.title ?? "رشته"} ← ترم {sem.term_number}
+                      {major?.title ?? "رشته"} ← ترم {sem.term_number.toLocaleString("fa-IR")}
                     </p>
-                    <h2 className="text-lg font-extrabold">{sem.title}</h2>
+                    <h2 className="text-lg font-extrabold text-ink">{sem.title}</h2>
                   </div>
                 </div>
 
@@ -183,24 +208,24 @@ export default function CatalogClient({
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-base font-extrabold">{course.title}</h3>
+                            <h3 className="text-base font-extrabold text-ink">{course.title}</h3>
                             {isUnlocked ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/15 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-progress/15 px-3 py-1 text-xs font-bold text-progress">
                                 <Unlock className="h-3.5 w-3.5" aria-hidden="true" /> فعال تا{" "}
                                 {new Date(expiresAt).toLocaleDateString("fa-IR")}
                               </span>
                             ) : isRequested ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-progress/15 px-3 py-1 text-xs font-bold text-progress">
-                                <Clock className="h-3.5 w-3.5" aria-hidden="true" /> در انتظار تأیید مدیر
+                              <span className="inline-flex items-center gap-1 rounded-full border border-gold/45 bg-recessed px-3 py-1 text-xs font-bold text-ink">
+                                <Clock className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> در انتظار تأیید
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber/15 px-3 py-1 text-xs font-bold text-amber">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-recessed px-3 py-1 text-xs font-bold text-muted">
                                 <Lock className="h-3.5 w-3.5" aria-hidden="true" /> قفل‌شده
                               </span>
                             )}
                           </div>
                           {course.description && (
-                            <p className="text-sm text-muted">{course.description}</p>
+                            <p className="text-sm leading-7 text-muted">{course.description}</p>
                           )}
                           {course.price_label && (
                             <p className="text-xs font-bold text-brand">{course.price_label}</p>
@@ -211,7 +236,7 @@ export default function CatalogClient({
                           {isUnlocked ? (
                             <Link
                               href={`/student/course/${course.id}`}
-                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white motion-safe:transition-opacity hover:opacity-95 dark:text-paper"
+                              className="btn-luxury-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl px-4 text-sm font-bold"
                             >
                               ورود به محیط مطالعه درس
                             </Link>
@@ -219,7 +244,7 @@ export default function CatalogClient({
                             <>
                               <Link
                                 href={`/student/course/${course.id}`}
-                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-line bg-paper px-3 text-xs font-bold text-ink motion-safe:transition-colors hover:border-brand/40"
+                                className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-2xl border border-line bg-recessed px-3 text-xs font-bold text-ink motion-safe:transition-colors hover:border-brand/40"
                               >
                                 مشاهده سرفصل‌ها
                               </Link>
@@ -227,7 +252,7 @@ export default function CatalogClient({
                                 type="button"
                                 disabled={isPending || isRequested}
                                 onClick={() => handleRequestActivation(course.id)}
-                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-brand px-3 text-xs font-bold text-white motion-safe:transition-opacity hover:opacity-95 disabled:opacity-60 dark:text-paper"
+                                className="btn-luxury-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-2xl px-3 text-xs font-bold disabled:opacity-60"
                               >
                                 {isRequested ? "درخواست ثبت شده" : "درخواست فعال‌سازی"}
                               </button>
@@ -235,7 +260,7 @@ export default function CatalogClient({
                           ) : (
                             <Link
                               href="/auth/register"
-                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-line bg-paper px-4 text-sm font-bold text-ink motion-safe:transition-colors hover:border-brand/40"
+                              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-line bg-recessed px-4 text-sm font-bold text-ink motion-safe:transition-colors hover:border-brand/40"
                             >
                               ثبت‌نام برای درخواست فعال‌سازی
                             </Link>

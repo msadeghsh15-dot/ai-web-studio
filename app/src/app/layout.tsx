@@ -19,7 +19,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning className={vazirmatn.variable}>
       <body className="min-h-screen font-sans antialiased bg-paper text-ink">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <a href="#main-content" className="skip-link">
+            پرش به محتوای اصلی
+          </a>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
