@@ -275,6 +275,36 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- Additional negative edge cases: non-empty matching and ordering payloads must not be graded correct.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal1"}', true);
+DO $$
+DECLARE
+  v_grade jsonb;
+BEGIN
+  v_grade := public.grade_student_answer(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{"pairs":{"l1":" "}}'::jsonb
+  );
+  IF (v_grade->>'is_correct')::boolean IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'CONTRACT_FAIL: whitespace-only matching value was accepted';
+  END IF;
+
+  v_grade := public.grade_student_answer(
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '{"order":["first","first"]}'::jsonb
+  );
+  IF (v_grade->>'is_correct')::boolean IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'CONTRACT_FAIL: duplicate ordering identifier was accepted';
+  END IF;
+
+  v_grade := public.grade_student_answer(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{"pairs":{"l1":"r1","unknown":"r1"}}'::jsonb
+  );
+  IF (v_grade->>'is_correct')::boolean IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'CONTRACT_FAIL: matching map with an unknown key was accepted';
+  END IF;
+END $$;
+RESET ROLE;
+
 -- 6) Behavioral Test E: admin with aal1 MUST be rejected by the AAL2-only import RPC.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"33333333-3333-4333-8333-333333333333","role":"authenticated","aal":"aal1"}', true);
