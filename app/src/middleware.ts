@@ -17,7 +17,7 @@ function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
   // Keep /portal/* cloaked so page.tsx enforces timing-safe slug + aal2 and returns 404 for unknown slugs
   if (pathname.startsWith("/portal/")) return true;
-  if (pathname.startsWith("/_next/") || pathname.startsWith("/favicon")) return true;
+  if (pathname.startsWith("/_next/") || pathname.startsWith("/media/") || pathname.startsWith("/favicon")) return true;
   return false;
 }
 
@@ -118,5 +118,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|media/|favicon.ico).*)"],
 };
