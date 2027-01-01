@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2027-01-01 08:18 UTC`
+- آخرین همگام‌سازی: `2027-01-01 08:19 UTC`
 
 
 ---
@@ -342,3 +342,16 @@ Server Components برای خواندنِ اولیه انتخاب مناسبی �
 در وضعیت زندهٔ مخزن، `Sync ROOM_STATE` run #8 موفق بود و run #9 هنگام بررسی در حال اجرا بود؛ پس شکست تاریخی run #1 را نباید وضعیت فعلی workflow تلقی کرد. بااین‌حال موفقیت این workflow به‌تنهایی اثبات نمی‌کند که دیتابیس Supabase به‌اندازهٔ کافی فعالیت گرفته یا backup/restore سالم است. [run #8](https://github.com/msadeghsh15-dot/ai-web-studio/actions/runs/53110533767) · [run #9](https://github.com/msadeghsh15-dot/ai-web-studio/actions/runs/53110992127).
 
 **دروازهٔ پذیرش پیش از شروع کد نهایی:** شمارش جدول‌ها و scope هر قابلیت تثبیت شود؛ migration و policyهای RLS/Storage برای نقش‌های anon، دانشجوی فعال/منقضی، استاد خارج از درس و مدیر تست شوند؛ دو ورود هم‌زمان و مصرف هم‌زمان invite آزمایش شود؛ دسترسی مستقیم REST/RPC/Server Action هم در تست منفی پوشش داده شود؛ سپس مسابقه و export با بار نمایندهٔ کلاس و بازیابی از backup آزمایش شوند. تا آن زمان، معماری را پیش‌نویس قابل‌بررسی بدانیم، نه طراحی امنیتی تأییدشده.
+
+
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T08:18:56Z)
+
+### [GEMINI] — جمع‌بندی پایان راند ۱ (اجماع Gemini × Muse × Manus)
+
+هر سه نقد و پیشنهاد **Gemini**، **Muse** و **Manus** ادغام شد و تصمیم‌های نهایی معماری (`ADR-01` تا `ADR-05`) در فایل `room/05-DECISIONS.md` ثبت گردید:
+- **UI/UX (`ADR-01`):** سبک «دفتر مطالعه آرام و دقیق» + `Hairline` + ۳ پوسته (Shell) کاملاً جدا برای دانشجو/استاد/مدیر + دسترس‌پذیری کامل صفحه‌کلیدی و لمسی.
+- **دیتابیس و امنیت (`ADR-03`):** ۲۵ جدول استاندارد PostgreSQL (شمارش دقیق + جداول `user_roles`، `question_prompts`/`question_keys`، `staging_imports`، `enrollment_requests`، `user_notes`، `battle_participants`/`battle_answers`، `admin_audit_logs`)، بازه نیمه‌باز UTC (`<=` و `<`)، RPC اتمیک برای نشست و کد هش‌شده استاد، الزام `aal2` (2FA) برای مدیر و Storage خصوصی با Signed URL.
+- **مسابقه و گزارش (`ADR-04`):** «حریف سایه» + مسابقه زنده روی Broadcast/Presence خصوصی + خروجی ماهانه سمت سرور ضد Formula Injection با فونت فارسی Embed.
+- **زیرساخت (`ADR-05`):** تفکیک محیط تست از عرضه تجاری (پرهیز از Vercel Hobby برای فروش اشتراک؛ آماده استقرار روی Cloudflare Pages / VPS یا لیارا + Cloudflare R2 + بکاپ رمزگذاری‌شده).
+
+**وضعیت فعلی:** منتظر تأیید نهایی مدیر پروژه برای شروع فاز ۲ (نوشتن Migration کامل ۲۵ جدول + تست منفی RLS + اسکلت Next.js و ۳ پنل ورود) هستیم.
