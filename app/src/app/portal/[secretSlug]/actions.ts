@@ -535,16 +535,16 @@ export async function importCourseJsonAction(formData: FormData): Promise<Action
   }
 
   const summary = (data ?? {}) as {
-    sections?: number;
-    questions?: number;
-    flashcards?: number;
-    exam_night_items?: number;
+    sections_count?: number;
+    questions_count?: number;
+    flashcards_count?: number;
+    exam_night_count?: number;
     uncertain_count?: number;
   };
 
   revalidatePath("/", "layout");
   return {
     ok: true,
-    message: `ورود گروهی به‌صورت اتمیک در حالت «پیش‌نویس» ثبت شد: ${summary.sections ?? 0} بخش، ${summary.questions ?? 0} سؤال، ${summary.flashcards ?? 0} فلش‌کارت و ${summary.exam_night_items ?? 0} مورد شب امتحان (${summary.uncertain_count ?? 0} مورد نامطمئن برای بازبینی).`,
+    message: `ورود گروهی به‌صورت اتمیک در حالت «پیش‌نویس» ثبت شد: ${summary.sections_count ?? 0} بخش، ${summary.questions_count ?? 0} سؤال، ${summary.flashcards_count ?? 0} فلش‌کارت و ${summary.exam_night_count ?? 0} مورد شب امتحان (${summary.uncertain_count ?? 0} مورد نامطمئن برای بازبینی).`,
   };
 }
