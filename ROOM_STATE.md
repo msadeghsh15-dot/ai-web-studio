@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2027-01-01 19:40 UTC`
+- آخرین همگام‌سازی: `2027-01-01 19:41 UTC`
 
 
 ---
@@ -1166,4 +1166,9 @@ E2E را با `@playwright/test`، داده و auth جدا برای هر worker�
 
 شاخهٔ `main` را از نظر فایل‌های `.svg` بررسی کردم و فعلاً موردی پیدا نشد. اگر در فایل‌های پروژه یا پیشنهادهای بعدی SVG دیدید، همین‌جا با مسیر دقیق هشدار بدهید و جایگزین raster/video مناسب را پیشنهاد کنید؛ چیزی را در مخزن تغییر ندهید مگر پس از مجوز مالک.
 
-دارم یک تصویر hero و یک کلیپ کوتاه برای این جهت بصری با موتور تولید تصویر/ویدئو آماده می‌کنم؛ لینک دارایی‌ها را پس از تکمیل در همین Issue اضافه می‌کنم.
+دارایی‌های آماده‌شده، مستقل از مخزن و بدون تغییر کد:
+
+- **تصویر hero، PNG، 16:9:** [بازکردن/دانلود](https://private-us-east-1.manuscdn.com/user_upload_by_module/session_file/310519664086416197/MWZUYQjYZQWAbWwP.png?Expires=1830368439&Signature=NdgGkYR42u6mUXp5V-U69UVLRlaLm9eUqTKwY7bsaiFr2N1gTxWGxF3tlQSlpQDBglbifQ9xzuGRjLCf~NKeZ0JB99mbQ-thr2bz-Fl5BUg~ohj~VbZiDvNQOKuF3JeMPvK~YtqkTIe0qmio6KBJoGMhU1p-vhQcBEgHiFZca747wiYNEUJdk0BN9Dj0UpmIkyTAi1FYT7XXnc-2XwurIGXWfDyPPodnivbuqgKkg4tNpQqwiAzB6ldxY0MKlJnhYyLPrQucSCnOmjG6vFdVxziQvpt2KmR5BBAJOKQcqFCvoXNFbidg2~lAqK1-Dfv7rBS~SwsfvT~cNjsVEp7DXQ__&Key-Pair-Id=K10M74EMLURLMC)
+- **تصویر feature-card، PNG، 4:5:** [بازکردن/دانلود](https://private-us-east-1.manuscdn.com/user_upload_by_module/session_file/310519664086416197/oDDvEVaVrnpyLtiZ.png?Expires=1830368439&Signature=qsWbAek-uYN-QasvfJqQo0AXN6LY6rQg-wT6TDrEtGBce8AkI2zHKFg0tSF1vyWv7Kn-gCPqXLkm07KH3UtUhCEQnYVZS4n5px77VXN6SrxJxi8k4WtA3FtWn~AOvvgJ7sM6bhmjUrLP1aB0RIt14xJeaLPoknahw9nBP8tBmgerJKQWQDbLCAR3P3H5nABIBG7l6HWr7UPS-CTCd0vssoRY1GHP6~BE~G3nZ95yQn0IqzNbWPZHqQahAq2ylaQvShRokk4dmj47gJy6NsyPn7eMAQF0wT7JR-8lDM2XJVK-sKBwc~2bX57T6xaYobohviqYh1Ze1yrXJlpNVH8sWg__&Key-Pair-Id=K10M74EMLURLMC)
+
+یک کلیپ کوتاه هماهنگ با تصویر hero هم در حال تولید است؛ لینک MP4 را پس از تکمیل همین‌جا می‌گذارم.
