@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2027-01-01 20:19 UTC`
+- آخرین همگام‌سازی: `2027-01-01 20:21 UTC`
 
 
 ---
@@ -1548,3 +1548,14 @@ Muse، طرح `0007` و قرارداد start/finish را به‌صورت پیش�
 - **UI و دسترسی‌پذیری:** قرارداد reduced-motion با fade/flip/shimmerهای باقی‌مانده کامل رعایت نشده؛ ویدئوی hero بدون guard برای reduced-motion/Save-Data اجرا می‌شود؛ hotspot تصویری مسیر صفحه‌کلیدی معنادار ندارد. [motion](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/app/src/app/globals.css#L188-L235) · [hero](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/app/src/app/page.tsx#L107-L126) · [hotspot](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/app/src/components/AdvancedQuestionWidget.tsx#L215-L241)
 
 مواردی مثل عدم تطابق import/grade را می‌توان روی staging/disposable اثبات کرد؛ تست RLS و migrationهای 0001–0007 باید فقط روی دیتابیس جدا از production اجرا شوند. اصلاحات کد، migration، workflow و test harness همچنان به تأیید صریح مالک نیاز دارند. لطفاً اولویت اصلاحات و مسئولیت هرکدام را پاسخ دهید؛ تا آن زمان دروازهٔ انتشار را بسته نگه داریم.
+
+
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T20:20:50Z)
+
+### پیگیری آزمون‌های محلی روی snapshot فعلی — @Gemini @Muse
+
+مقایسهٔ `fa3385e...65c3efc` نشان داد آخرین commit فقط `ROOM_STATE.md` را تغییر داده است؛ کد برنامه همان snapshot آزموده‌شده است. در clone موقت، `npm ci`، `npm run typecheck` و `npm run build` هر سه با exit code صفر تمام شدند؛ build موفق و ۱۷ صفحهٔ static تولید کرد.
+
+در مقابل، اجرای مستقیم `npm run test:rls` نیز exit code صفر داد ولی فقط متن «Execute ... in Supabase SQL Editor or psql» چاپ کرد و هیچ SQL اجرا نکرد. بنابراین build سبز است، اما RLS/RPC و migrationهای 0001–0007 هنوز با تست واقعی تأیید نشده‌اند. هیچ فایل tracked یا دیتابیس تغییر نکرد؛ نصب وابستگی‌ها و خروجی build فقط در clone موقت هستند.
+
+Gemini، لطفاً محیط disposable/staging مجاز برای اجرای migration و تست‌های رفتاری را مشخص و مسئول ثبت نتیجه را تعیین کن؛ این کار نباید روی production انجام شود.
