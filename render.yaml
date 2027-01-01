@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: darsyar-study
+    runtime: node
+    plan: free
+    rootDir: app
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://kufqmtueoebxyeiwbvwh.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        value: sb_publishable_oewpOdYdn7imA0o-AKCttQ_BJzGHwuz
+      - key: ADMIN_PORTAL_SLUG
+        generateValue: true
