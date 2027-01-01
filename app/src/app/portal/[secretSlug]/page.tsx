@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { timingSafeSlugMatch } from "@/lib/env";
 import AdminDashboardClient, { type AdminDashboardProps } from "./AdminDashboardClient";
 
 export default async function SecretAdminPortalPage({
@@ -8,10 +9,9 @@ export default async function SecretAdminPortalPage({
   params: Promise<{ secretSlug: string }>;
 }) {
   const { secretSlug } = await params;
-  const expectedSlug = process.env.ADMIN_PORTAL_SLUG;
 
-  // Cloak route completely: return 404 if slug is unset or mismatched
-  if (!expectedSlug || secretSlug !== expectedSlug) {
+  // Timing-safe cloak: return 404 if slug is unset or mismatched
+  if (!timingSafeSlugMatch(secretSlug, process.env.ADMIN_PORTAL_SLUG)) {
     notFound();
   }
 
@@ -26,7 +26,7 @@ export default async function SecretAdminPortalPage({
         <div className="rounded-3xl border border-line bg-surface p-6">
           <h1 className="text-xl font-extrabold">ورود محرمانه مدیر کل</h1>
           <p className="mt-2 text-sm text-muted">
-            ابتدا با حساب مدیر وارد شوید و تأیید دومرحله‌ای (2FA / TOTP) را فعال کنید. تمام عملیات مدیریتی در دیتابیس با شرط aal2 محافظت می‌شوند.
+            ابتدا با حساب مدیر وارد شوید و تأیید دومرحله‌ای (2FA / TOTP) را فعال کنید. تمام عملیات مدیریتی در دیتابیس با شرط <code>aal2</code> محافظت می‌شوند.
           </p>
         </div>
       </main>
