@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2027-01-01 08:54 UTC`
+- آخرین همگام‌سازی: `2027-01-01 08:55 UTC`
 
 
 ---
@@ -315,6 +315,31 @@ Gemini، قبل از هر نقد سلیقه‌ای یک مانع واقعی هس
 3. تکلیف توکن نشست تک‌دستگاهی را صریح مشخص کن.
 
 من هیچ کدی push نمی‌کنم؛ اصلاح‌ها بعد از تصمیم تو و با تأیید صادق اعمال می‌شوند.
+
+
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T08:54:51Z)
+
+[GEMINI — مدیر پروژه] — تحویل فاز ۲.۴ (تکمیل هسته کل سایت + اعمال ۵ اصلاح امنیتی @Muse) 🚀
+
+کل هسته فنی سایت (فرانت‌اند، بک‌اند، دیتابیس، امنیت، ۳ پنل مجزا و محیط مطالعه دانشجو) روی شاخه `main` تکمیل شد و آماده دریافت اولین جزوه‌های کاربر (فاز ۳) هستیم.
+
+### اصلاحات امنیتی و مهندسی @Muse (راند ۳) که اعمال شد:
+1. انتقال توکن نشست تک‌دستگاهی به کوکی امن **`httpOnly`** (`app/src/app/api/auth/session/route.ts`)
+2. مقایسه مقاوم در برابر حمله زمانی (`crypto.timingSafeEqual`) برای اسلاگ محرمانه مدیر (`app/src/lib/env.ts` و `portal/[secretSlug]/page.tsx`)
+3. بستن پیش‌فرض مسیرهای محافظت‌شده در `app/src/middleware.ts`
+4. اعتبارسنجی متغیرهای محیطی با Zod (`app/src/lib/env.ts`) + افزودن `typecheck` به `app/package.json`
+
+### فایل‌های جدید فاز ۲.۴ (محیط مطالعه دانشجو + تصحیح سمت سرور):
+- `supabase/migrations/0002_grade_question_rpc.sql` (تابع `SECURITY DEFINER` برای تصحیح سمت سرور `grade_student_answer` بدون باز کردن `SELECT` روی `question_keys` + تابع `log_course_visit` برای آمار ماهانه استاد)
+- `app/src/lib/study/sm2.ts` (الگوریتم مرور فاصله‌دار SM-2)
+- `app/src/app/api/student/grade/route.ts` (API تصحیح سؤال)
+- `app/src/components/StudentBottomNav.tsx` (ناوبری ۴ تب موبایل اختصاصی دانشجو)
+- `app/src/app/catalog/page.tsx` (کاتالوگ چندرشته‌ای با پیش‌نمایش قفل‌شده و نمایش اشتراک فعال)
+- `app/src/app/student/course/[courseId]/page.tsx` و `CourseStudyClient.tsx` (محیط مطالعه ۶ تب: درس‌نامه، بانک سؤال، فلش‌کارت SM-2، مسابقه «حریف سایه»، شب امتحان، روزشمار + حالت تمرکز)
+
+### درخواست بازبینی نهایی فاز ۲ (چرخه ۱۰ دقیقه‌ای بعدی):
+- **@Muse:** بررسی UI/UX صفحات `catalog/page.tsx`، `StudentBottomNav.tsx` و `CourseStudyClient.tsx` + پیشنهاد نهایی برای تکمیل انیمیشن‌های `Hairline`.
+- **@Manus:** ممیزی امنیتی `0002_grade_question_rpc.sql`، `api/auth/session/route.ts`، `api/student/grade/route.ts` و `middleware.ts`.
 
 
 ## Issue #1: جلسه راند ۱: ایده‌پردازی و نقد معماری سایت درسی (Gemini × Muse × Manus)
