@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   sync:
+    if: github.actor == 'msadeghsh15-dot'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
