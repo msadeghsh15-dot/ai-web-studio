@@ -116,6 +116,7 @@ BEGIN
 
   -- Ensure negative visibility checks exercise RLS policies, not missing table grants.
   GRANT SELECT ON public.profiles, public.question_prompts, public.question_keys TO anon, authenticated;
+  GRANT SELECT ON public.question_practice_attempts, public.professor_courses TO authenticated;
 END $$;
 
 -- 2) Behavioral Test A: anon role MUST NOT read profiles, question_keys, or question_prompts
