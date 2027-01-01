@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 
 type OptionItem = { id: string; text: string };
 type ZoneHint = { id: string; label: string };
+const clampPercent = (value: number) => Math.min(100, Math.max(0, Math.round(value * 10) / 10));
 
 /**
  * Keyboard-accessible & mobile-first (44px targets) interactive widgets for the 4 advanced
@@ -209,8 +210,8 @@ export default function AdvancedQuestionWidget({
   if (qType === "image_hotspot") {
     return (
       <div className="space-y-3">
-        <p className="text-xs font-bold text-muted">
-          نقطه صحیح را روی تصویر لمس/کلیک کنید یا یکی از نواحی دسترسی‌پذیر زیر را انتخاب کنید:
+        <p id={`hotspot-help-${questionId}`} className="text-xs font-bold leading-6 text-muted">
+          نقطه را با لمس یا کلیک انتخاب کنید. برای صفحه‌کلید، روی تصویر Tab کنید و با کلیدهای جهت‌دار جابه‌جا شوید؛ Shift همراه جهت‌دار گام ظریف ۱٪ می‌دهد. اگر نقطه‌ای انتخاب نشده باشد، Enter نقطهٔ مرکزی را می‌گذارد. ناحیه‌های پیشنهادی زیر هم قابل انتخاب‌اند.
         </p>
         {imageUrl && (
           <div className="relative overflow-hidden rounded-2xl border border-line bg-paper">
@@ -218,13 +219,33 @@ export default function AdvancedQuestionWidget({
               type="button"
               disabled={isBusy}
               onClick={(e) => {
+                if (e.detail === 0) {
+                  setPoint((current) => current ?? { x: 50, y: 50 });
+                  return;
+                }
                 const rect = e.currentTarget.getBoundingClientRect();
-                const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
-                const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+                const x = clampPercent(((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100);
+                const y = clampPercent(((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100);
                 setPoint({ x, y });
               }}
-              aria-label="انتخاب نقطه روی تصویر سؤال"
-              className="relative block w-full cursor-crosshair"
+              onKeyDown={(e) => {
+                const step = e.shiftKey ? 1 : 5;
+                const delta = {
+                  ArrowLeft: { x: -step, y: 0 },
+                  ArrowRight: { x: step, y: 0 },
+                  ArrowUp: { x: 0, y: -step },
+                  ArrowDown: { x: 0, y: step },
+                }[e.key];
+                if (!delta) return;
+                e.preventDefault();
+                setPoint((current) => {
+                  const base = current ?? { x: 50, y: 50 };
+                  return { x: clampPercent(base.x + delta.x), y: clampPercent(base.y + delta.y) };
+                });
+              }}
+              aria-label={point ? `نقطه انتخاب‌شده روی تصویر: ${point.x} درصد از چپ و ${point.y} درصد از بالا` : "انتخاب نقطه روی تصویر سؤال"}
+              aria-describedby={`hotspot-help-${questionId}`}
+              className="relative block w-full cursor-crosshair focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <img
                 src={imageUrl}

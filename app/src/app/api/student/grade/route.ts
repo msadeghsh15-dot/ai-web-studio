@@ -10,7 +10,7 @@ const GradeRequestSchema = z
   .strict();
 
 function mapGradeError(codeOrMsg: string): { status: number; message: string } {
-  if (codeOrMsg.includes("ATTEMPT_LIMIT_EXCEEDED")) {
+  if (codeOrMsg.includes("RATE_LIMIT_EXCEEDED") || codeOrMsg.includes("ATTEMPT_LIMIT_EXCEEDED")) {
     return {
       status: 429,
       message: "سقف ۵ تلاش در ساعت برای این سؤال پر شده است. کمی بعد دوباره امتحان کنید.",
@@ -19,7 +19,7 @@ function mapGradeError(codeOrMsg: string): { status: number; message: string } {
   if (codeOrMsg.includes("SUBSCRIPTION_REQUIRED")) {
     return { status: 403, message: "برای پاسخ به این سؤال اشتراک فعال درس لازم است." };
   }
-  if (codeOrMsg.includes("INVALID_BOOLEAN_ANSWER") || codeOrMsg.includes("EMPTY_DESCRIPTIVE_ANSWER") || codeOrMsg.includes("INVALID_PAYLOAD")) {
+  if (codeOrMsg.includes("INVALID_BOOLEAN_ANSWER") || codeOrMsg.includes("EMPTY_MCQ_ANSWER") || codeOrMsg.includes("EMPTY_DESCRIPTIVE_ANSWER") || codeOrMsg.includes("INVALID_PAYLOAD")) {
     return { status: 400, message: "فرمت پاسخ ارسالی معتبر نیست." };
   }
   if (codeOrMsg.includes("UNSUPPORTED_QUESTION_TYPE")) {

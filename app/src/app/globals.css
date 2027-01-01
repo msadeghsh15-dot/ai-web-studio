@@ -190,8 +190,15 @@ body {
     animation: fadeOnlyGentle 180ms ease both;
   }
   .animate-float-slow,
-  .animate-celebrate {
+  .animate-celebrate,
+  .skeleton-block {
     animation: none !important;
+  }
+  .flip-card {
+    transition: none !important;
+  }
+  .skeleton-block {
+    background-position: 50% 0;
   }
 }
 
