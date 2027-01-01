@@ -13,6 +13,8 @@ import {
   Layers,
   Lock,
   MoonStar,
+  PlusCircle,
+  Save,
   Swords,
 } from "lucide-react";
 import MarkdownView from "@/components/MarkdownView";
@@ -51,6 +53,13 @@ type FlashcardReviewRow = {
   repetitions: number;
   next_review_at: string;
 };
+type UserNoteRow = { section_id: string; note_md: string };
+type UserFlashcardRow = {
+  id: string;
+  front_text: string;
+  back_text: string;
+  submitted_for_official: boolean;
+};
 type ExamNightItem = {
   id: string;
   kind: string;
@@ -88,6 +97,8 @@ export interface CourseStudyProps {
   questions: Question[];
   flashcards: Flashcard[];
   flashcardReviews: FlashcardReviewRow[];
+  userNotes: UserNoteRow[];
+  userFlashcards: UserFlashcardRow[];
   examNightItems: ExamNightItem[];
   shadowBenchmark: {
     attempt_count: number;
@@ -105,8 +116,10 @@ export default function CourseStudyClient({
   questions,
   flashcards,
   flashcardReviews,
+  userNotes,
+  userFlashcards: initialUserCards,
   examNightItems,
-  shadowBenchmark,
+  shadowBenchmark: initialBenchmark,
 }: CourseStudyProps) {
   const searchParams = useSearchParams();
   const queryTab = searchParams.get("tab") as TabKey | null;
@@ -124,7 +137,16 @@ export default function CourseStudyClient({
     }
   }, [queryTab]);
 
-  // Question grading state (server-side, anti-leak, with loading & error handling)
+  // Personal notes per study section (backed by user_notes)
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const n of userNotes) map[n.section_id] = n.note_md;
+    return map;
+  });
+  const [noteSavingId, setNoteSavingId] = useState<string | null>(null);
+  const [noteStatus, setNoteStatus] = useState<Record<string, string>>({});
+
+  // Question grading state
   const [gradeResult, setGradeResult] = useState<
     Record<
       string,
@@ -140,12 +162,10 @@ export default function CourseStudyClient({
   const [gradingId, setGradingId] = useState<string | null>(null);
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
 
-  // Real SM-2 Flashcard state synced with DB
+  // Real SM-2 Flashcards + Personal Flashcards
   const [reviewMap, setReviewMap] = useState<Record<string, FlashcardReviewRow>>(() => {
     const map: Record<string, FlashcardReviewRow> = {};
-    for (const r of flashcardReviews) {
-      map[r.flashcard_id] = r;
-    }
+    for (const r of flashcardReviews) map[r.flashcard_id] = r;
     return map;
   });
   const [cardIdx, setCardIdx] = useState(0);
@@ -153,15 +173,24 @@ export default function CourseStudyClient({
   const [cardSaving, setCardSaving] = useState(false);
   const [cardNotice, setCardNotice] = useState<string | null>(null);
 
-  // Real question-based Shadow Battle state (zero fake +10 buttons!)
+  const [personalCards, setPersonalCards] = useState<UserFlashcardRow[]>(initialUserCards);
+  const [newFront, setNewFront] = useState("");
+  const [newBack, setNewBack] = useState("");
+  const [submitOfficial, setSubmitOfficial] = useState(false);
+  const [personalCardSaving, setPersonalCardSaving] = useState(false);
+  const [personalCardMsg, setPersonalCardMsg] = useState<string | null>(null);
+
+  // Real question-based Shadow Battle with DB submission
   const autoGradableQuestions = useMemo(
     () => questions.filter((q) => ["mcq", "true_false", "fill_blank"].includes(q.q_type)),
     [questions]
   );
+  const [benchmark, setBenchmark] = useState(initialBenchmark);
   const [shadowIdx, setShadowIdx] = useState(0);
   const [shadowCorrect, setShadowCorrect] = useState(0);
   const [shadowAnswered, setShadowAnswered] = useState(0);
   const [shadowBusy, setShadowBusy] = useState(false);
+  const [shadowSaved, setShadowSaved] = useState(false);
   const [shadowError, setShadowError] = useState<string | null>(null);
 
   // Exam countdown persisted in localStorage per course
@@ -172,7 +201,7 @@ export default function CourseStudyClient({
       const saved = window.localStorage.getItem(storageKey);
       if (saved) setExamDate(saved);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [storageKey]);
 
@@ -193,7 +222,6 @@ export default function CourseStudyClient({
     (q) => !selectedChapter || q.chapter_id === selectedChapter
   );
 
-  // Sort due flashcards first based on real next_review_at
   const sortedFlashcards = useMemo(() => {
     const nowMs = Date.now();
     return [...flashcards].sort((a, b) => {
@@ -215,6 +243,31 @@ export default function CourseStudyClient({
       return !r || new Date(r.next_review_at).getTime() <= nowMs;
     }).length;
   }, [sortedFlashcards, reviewMap]);
+
+  async function saveSectionNote(sectionId: string) {
+    setNoteSavingId(sectionId);
+    setNoteStatus((p) => ({ ...p, [sectionId]: "" }));
+    try {
+      const res = await fetch("/api/student/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sectionId, noteMd: noteDrafts[sectionId] ?? "" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNoteStatus((p) => ({ ...p, [sectionId]: data.error ?? "خطا در ذخیره یادداشت." }));
+      } else {
+        setNoteStatus((p) => ({
+          ...p,
+          [sectionId]: data.deleted ? "یادداشت پاک شد." : "یادداشت شخصی ذخیره شد.",
+        }));
+      }
+    } catch {
+      setNoteStatus((p) => ({ ...p, [sectionId]: "ارتباط با سرور برقرار نشد." }));
+    } finally {
+      setNoteSavingId(null);
+    }
+  }
 
   async function submitGrade(questionId: string, submitted: Record<string, unknown>) {
     setGradingId(questionId);
@@ -296,6 +349,47 @@ export default function CourseStudyClient({
     }
   }
 
+  async function handleCreatePersonalCard(e: React.FormEvent) {
+    e.preventDefault();
+    if (personalCardSaving) return;
+    setPersonalCardSaving(true);
+    setPersonalCardMsg(null);
+    try {
+      const res = await fetch("/api/student/user-flashcards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseId,
+          frontText: newFront,
+          backText: newBack,
+          submitOfficial,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPersonalCardMsg(data.error ?? "ثبت فلش‌کارت شخصی با خطا مواجه شد.");
+      } else {
+        setPersonalCards((prev) => [
+          {
+            id: String(data.id ?? Date.now()),
+            front_text: newFront.trim(),
+            back_text: newBack.trim(),
+            submitted_for_official: submitOfficial,
+          },
+          ...prev,
+        ]);
+        setNewFront("");
+        setNewBack("");
+        setSubmitOfficial(false);
+        setPersonalCardMsg("فلش‌کارت شخصی شما ذخیره شد.");
+      }
+    } catch {
+      setPersonalCardMsg("ارتباط با سرور برقرار نشد.");
+    } finally {
+      setPersonalCardSaving(false);
+    }
+  }
+
   async function submitShadowAnswer(question: Question, submitted: Record<string, unknown>) {
     if (shadowBusy) return;
     setShadowBusy(true);
@@ -310,9 +404,31 @@ export default function CourseStudyClient({
       if (!res.ok) {
         setShadowError(data.error ?? "خطا در ثبت پاسخ.");
       } else {
-        if (data.is_correct) setShadowCorrect((c) => c + 1);
-        setShadowAnswered((a) => a + 1);
-        setShadowIdx((i) => i + 1);
+        const nextCorrect = shadowCorrect + (data.is_correct ? 1 : 0);
+        const nextAnswered = shadowAnswered + 1;
+        const nextIdx = shadowIdx + 1;
+        setShadowCorrect(nextCorrect);
+        setShadowAnswered(nextAnswered);
+        setShadowIdx(nextIdx);
+
+        // Persist final Shadow Battle score in DB once the round finishes
+        if (nextIdx >= autoGradableQuestions.length) {
+          const submitRes = await fetch("/api/student/shadow/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              courseId,
+              questionIds: autoGradableQuestions.map((q) => q.id),
+              correctCount: nextCorrect,
+              totalCount: nextAnswered,
+            }),
+          });
+          const submitData = await submitRes.json().catch(() => null);
+          if (submitRes.ok && submitData?.benchmark) {
+            setBenchmark(submitData.benchmark);
+            setShadowSaved(true);
+          }
+        }
       }
     } catch {
       setShadowError("ارتباط با سرور برقرار نشد.");
@@ -432,7 +548,7 @@ export default function CourseStudyClient({
         </div>
       )}
 
-      {/* TAB 1: STUDY SECTIONS */}
+      {/* TAB 1: STUDY SECTIONS + PERSONAL NOTES */}
       {tab === "study" && (
         <section className="space-y-4">
           {chapterSections.length === 0 ? (
@@ -458,13 +574,50 @@ export default function CourseStudyClient({
                     </span>
                   )}
                 </div>
+
+                {!focusMode && (
+                  <div className="space-y-2 rounded-2xl border border-line/70 bg-paper p-3">
+                    <label
+                      htmlFor={`note-${s.id}`}
+                      className="block text-xs font-bold text-muted"
+                    >
+                      یادداشت شخصی تو برای این بخش (فقط برای خودت قابل مشاهده است):
+                    </label>
+                    <textarea
+                      id={`note-${s.id}`}
+                      rows={2}
+                      value={noteDrafts[s.id] ?? ""}
+                      onChange={(e) =>
+                        setNoteDrafts((p) => ({ ...p, [s.id]: e.target.value }))
+                      }
+                      placeholder="نکته مهم یا خلاصه شخصی خودت را اینجا بنویس..."
+                      className="w-full rounded-xl border border-line bg-surface p-2.5 text-xs"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        disabled={noteSavingId === s.id}
+                        onClick={() => saveSectionNote(s.id)}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
+                      >
+                        <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                        {noteSavingId === s.id ? "در حال ذخیره..." : "ذخیره یادداشت"}
+                      </button>
+                      {noteStatus[s.id] && (
+                        <span role="status" aria-live="polite" className="text-xs font-bold text-brand">
+                          {noteStatus[s.id]}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </article>
             ))
           )}
         </section>
       )}
 
-      {/* TAB 2: QUESTION BANK (SERVER-SIDE ANTI-LEAK GRADING) */}
+      {/* TAB 2: QUESTION BANK */}
       {tab === "questions" && (
         <section className="space-y-4">
           {chapterQuestions.length === 0 ? (
@@ -609,85 +762,161 @@ export default function CourseStudyClient({
         </section>
       )}
 
-      {/* TAB 3: REAL DB-PERSISTED SM-2 FLASHCARDS */}
+      {/* TAB 3: REAL SM-2 FLASHCARDS + PERSONAL FLASHCARDS */}
       {tab === "flashcards" && (
-        <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
-          {sortedFlashcards.length === 0 ? (
-            <p className="text-sm text-muted">هنوز فلش‌کارتی برای این درس ثبت نشده است.</p>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <span>
-                  کارت {cardIdx + 1} از {sortedFlashcards.length} (سررسیدشده: {dueCount})
-                </span>
-                <span>منبع: {sortedFlashcards[cardIdx]?.source_ref}</span>
+        <div className="space-y-6">
+          <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+            <h2 className="text-base font-extrabold">فلش‌کارت‌های رسمی درس (مرور فاصله‌دار SM-2)</h2>
+            {sortedFlashcards.length === 0 ? (
+              <p className="text-sm text-muted">هنوز فلش‌کارت رسمی برای این درس ثبت نشده است.</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                  <span>
+                    کارت {cardIdx + 1} از {sortedFlashcards.length} (سررسیدشده: {dueCount})
+                  </span>
+                  <span>منبع: {sortedFlashcards[cardIdx]?.source_ref}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFlipped((f) => !f)}
+                  className="flex min-h-[180px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-paper p-6 text-center"
+                >
+                  <span className="mb-2 text-[11px] font-bold text-muted">
+                    {flipped ? "پشت کارت (پاسخ)" : "روی کارت (برای دیدن پاسخ لمس کن)"}
+                  </span>
+                  <p className="text-base font-bold leading-8">
+                    {flipped
+                      ? sortedFlashcards[cardIdx]?.back_text
+                      : sortedFlashcards[cardIdx]?.front_text}
+                  </p>
+                </button>
+                <div className="grid grid-cols-4 gap-2">
+                  <button
+                    type="button"
+                    disabled={cardSaving}
+                    onClick={() => rateFlashcard(1)}
+                    className="min-h-[44px] rounded-xl border border-line bg-paper text-xs font-bold disabled:opacity-60"
+                  >
+                    دوباره
+                  </button>
+                  <button
+                    type="button"
+                    disabled={cardSaving}
+                    onClick={() => rateFlashcard(3)}
+                    className="min-h-[44px] rounded-xl border border-line bg-paper text-xs font-bold disabled:opacity-60"
+                  >
+                    سخت
+                  </button>
+                  <button
+                    type="button"
+                    disabled={cardSaving}
+                    onClick={() => rateFlashcard(4)}
+                    className="min-h-[44px] rounded-xl bg-brand/15 text-xs font-bold text-brand disabled:opacity-60"
+                  >
+                    خوب
+                  </button>
+                  <button
+                    type="button"
+                    disabled={cardSaving}
+                    onClick={() => rateFlashcard(5)}
+                    className="min-h-[44px] rounded-xl bg-brand text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
+                  >
+                    آسان
+                  </button>
+                </div>
+                {cardNotice && (
+                  <p role="status" aria-live="polite" className="text-xs font-bold text-brand">
+                    {cardNotice}
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+            <h2 className="flex items-center gap-1.5 text-base font-extrabold">
+              <PlusCircle className="h-4 w-4 text-brand" aria-hidden="true" />
+              فلش‌کارت‌های شخصی من ({personalCards.length})
+            </h2>
+            <form onSubmit={handleCreatePersonalCard} className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="uf-front" className="mb-1 block text-xs font-bold text-muted">
+                    روی کارت (سؤال / مفهوم):
+                  </label>
+                  <input
+                    id="uf-front"
+                    type="text"
+                    required
+                    minLength={2}
+                    value={newFront}
+                    onChange={(e) => setNewFront(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="uf-back" className="mb-1 block text-xs font-bold text-muted">
+                    پشت کارت (پاسخ کوتاه):
+                  </label>
+                  <input
+                    id="uf-back"
+                    type="text"
+                    required
+                    minLength={2}
+                    value={newBack}
+                    onChange={(e) => setNewBack(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 text-sm"
+                  />
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setFlipped((f) => !f)}
-                className="flex min-h-[180px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-paper p-6 text-center"
-              >
-                <span className="mb-2 text-[11px] font-bold text-muted">
-                  {flipped ? "پشت کارت (پاسخ)" : "روی کارت (برای دیدن پاسخ لمس کن)"}
-                </span>
-                <p className="text-base font-bold leading-8">
-                  {flipped
-                    ? sortedFlashcards[cardIdx]?.back_text
-                    : sortedFlashcards[cardIdx]?.front_text}
-                </p>
-              </button>
-              <div className="grid grid-cols-4 gap-2">
+              <label className="inline-flex items-center gap-2 text-xs text-muted">
+                <input
+                  type="checkbox"
+                  checked={submitOfficial}
+                  onChange={(e) => setSubmitOfficial(e.target.checked)}
+                  className="h-4 w-4"
+                />
+                پیشنهاد برای افزودن به فلش‌کارت‌های رسمی درس (پس از بررسی مدیر)
+              </label>
+              <div className="flex items-center gap-3">
                 <button
-                  type="button"
-                  disabled={cardSaving}
-                  onClick={() => rateFlashcard(1)}
-                  className="min-h-[44px] rounded-xl border border-line bg-paper text-xs font-bold disabled:opacity-60"
+                  type="submit"
+                  disabled={personalCardSaving}
+                  className="min-h-[44px] rounded-xl bg-brand px-4 text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
                 >
-                  دوباره
+                  {personalCardSaving ? "در حال ثبت..." : "افزودن فلش‌کارت شخصی"}
                 </button>
-                <button
-                  type="button"
-                  disabled={cardSaving}
-                  onClick={() => rateFlashcard(3)}
-                  className="min-h-[44px] rounded-xl border border-line bg-paper text-xs font-bold disabled:opacity-60"
-                >
-                  سخت
-                </button>
-                <button
-                  type="button"
-                  disabled={cardSaving}
-                  onClick={() => rateFlashcard(4)}
-                  className="min-h-[44px] rounded-xl bg-brand/15 text-xs font-bold text-brand disabled:opacity-60"
-                >
-                  خوب
-                </button>
-                <button
-                  type="button"
-                  disabled={cardSaving}
-                  onClick={() => rateFlashcard(5)}
-                  className="min-h-[44px] rounded-xl bg-brand text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
-                >
-                  آسان
-                </button>
+                {personalCardMsg && (
+                  <span role="status" aria-live="polite" className="text-xs font-bold text-brand">
+                    {personalCardMsg}
+                  </span>
+                )}
               </div>
-              {cardNotice && (
-                <p role="status" aria-live="polite" className="text-xs font-bold text-brand">
-                  {cardNotice}
-                </p>
-              )}
-            </>
-          )}
-        </section>
+            </form>
+
+            {personalCards.length > 0 && (
+              <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                {personalCards.map((c) => (
+                  <div key={c.id} className="rounded-2xl border border-line bg-paper p-3 text-xs">
+                    <p className="font-bold text-ink">{c.front_text}</p>
+                    <p className="mt-1 text-muted">{c.back_text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
-      {/* TAB 4: REAL QUESTION-BASED SHADOW BATTLE */}
+      {/* TAB 4: REAL SHADOW BATTLE WITH SERVER-VERIFIED PERSISTENCE */}
       {tab === "shadow" && (
         <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold">مسابقه «حریف سایه» (بر پایه سؤالات واقعی درس)</h2>
             <span className="text-xs font-bold text-muted">
-              {shadowBenchmark.attempt_count > 0
-                ? `میانگین ثبت‌شده کلاس: ${shadowBenchmark.avg_score_percent}% | رکورد برتر: ${shadowBenchmark.top_score_percent}%`
+              {benchmark.attempt_count > 0
+                ? `میانگین ثبت‌شده کلاس (${benchmark.attempt_count} دور): ${benchmark.avg_score_percent}% | رکورد برتر: ${benchmark.top_score_percent}%`
                 : "هنوز رکوردی برای این درس ثبت نشده — اولین رکورد واقعی را بساز"}
             </span>
           </div>
@@ -701,9 +930,14 @@ export default function CourseStudyClient({
               <p className="text-base font-extrabold">
                 پایان دور! امتیاز واقعی تو: {shadowCorrect} از {shadowAnswered} ({shadowPercent}%)
               </p>
-              {shadowBenchmark.attempt_count > 0 && (
+              {shadowSaved && (
+                <p role="status" aria-live="polite" className="text-xs font-bold text-brand">
+                  رکورد تو پس از راستی‌آزمایی سمت سرور در دیتابیس ثبت و میانگین کلاس به‌روزرسانی شد.
+                </p>
+              )}
+              {benchmark.attempt_count > 0 && (
                 <p className="text-sm text-muted">
-                  {shadowPercent >= shadowBenchmark.avg_score_percent
+                  {shadowPercent >= benchmark.avg_score_percent
                     ? "عملکردت بالاتر یا هم‌سطح میانگین ثبت‌شده کلاس است!"
                     : "کمی تمرین بیشتر روی فصل‌ها نمره‌ات را از میانگین کلاس جلو می‌اندازد."}
                 </p>
@@ -714,6 +948,7 @@ export default function CourseStudyClient({
                   setShadowIdx(0);
                   setShadowCorrect(0);
                   setShadowAnswered(0);
+                  setShadowSaved(false);
                 }}
                 className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white dark:text-paper"
               >
@@ -828,7 +1063,7 @@ export default function CourseStudyClient({
         </section>
       )}
 
-      {/* TAB 6: EXAM COUNTDOWN (PERSISTED + HONEST PAST-DATE WARNING) */}
+      {/* TAB 6: EXAM COUNTDOWN */}
       {tab === "planner" && (
         <section className="space-y-4 rounded-3xl border border-line bg-surface p-6">
           <h2 className="text-lg font-extrabold">روزشمار امتحان</h2>

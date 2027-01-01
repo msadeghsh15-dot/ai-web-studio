@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { timingSafeSlugMatch } from "@/lib/env";
 import AdminDashboardClient, { type AdminDashboardProps } from "./AdminDashboardClient";
+import AdminMfaChallenge from "./AdminMfaChallenge";
 
 const PAGE_SIZE = 25;
 
@@ -65,34 +66,8 @@ export default async function SecretAdminPortalPage({
 
   if (currentAal !== "aal2") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4">
-        <div className="space-y-4 rounded-3xl border border-amber/40 bg-surface p-6">
-          <h1 className="text-xl font-extrabold text-amber">
-            تأیید دومرحله‌ای (2FA / aal2) الزامی است
-          </h1>
-          <p className="text-sm leading-7 text-ink">
-            حساب شما با نقش <strong>مدیر کل</strong> شناسایی شد، اما سطح احراز هویت نشست فعلی{" "}
-            <code dir="ltr">{currentAal}</code> است. برای جلوگیری از افشای داده‌ها، تا زمان تکمیل چالش TOTP (سطح{" "}
-            <code dir="ltr">aal2</code>) هیچ‌یک از جدول‌های اشتراک، درخواست‌ها و پیش‌نویس‌ها بارگذاری نمی‌شوند.
-          </p>
-          <p className="text-xs text-muted">
-            پس از فعال‌سازی یا وارد کردن کد ۶ رقمی TOTP در Supabase Auth، صفحه را بازخوانی کنید.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/portal/${encodeURIComponent(secretSlug)}`}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white dark:text-paper"
-            >
-              بررسی مجدد سطح aal2
-            </Link>
-            <Link
-              href="/catalog"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-paper px-4 text-sm font-bold text-ink"
-            >
-              بازگشت به کاتالوگ
-            </Link>
-          </div>
-        </div>
+      <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 py-10">
+        <AdminMfaChallenge currentAal={currentAal} />
       </main>
     );
   }
