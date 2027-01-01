@@ -181,22 +181,31 @@ export default function CourseStudyClient({
   const [personalCardSaving, setPersonalCardSaving] = useState(false);
   const [personalCardMsg, setPersonalCardMsg] = useState<string | null>(null);
 
-  // Real question-based Shadow Battle with DB submission
+  // Server-issued Shadow Battle session (0008 migration)
   const autoGradableQuestions = useMemo(
-    () => questions.filter((q) => ["mcq", "true_false", "fill_blank"].includes(q.q_type)),
+    () =>
+      questions.filter((q) =>
+        ["mcq", "true_false", "fill_blank", "matching", "ordering", "image_hotspot", "image"].includes(
+          q.q_type
+        )
+      ),
     [questions]
   );
   const [benchmark, setBenchmark] = useState(initialBenchmark);
+  const [shadowSessionId, setShadowSessionId] = useState<string | null>(null);
+  const [shadowQuestionIds, setShadowQuestionIds] = useState<string[]>([]);
+  const [shadowStarting, setShadowStarting] = useState(false);
   const [shadowIdx, setShadowIdx] = useState(0);
   const [shadowCorrect, setShadowCorrect] = useState(0);
   const [shadowAnswered, setShadowAnswered] = useState(0);
   const [shadowBusy, setShadowBusy] = useState(false);
   const [shadowSaved, setShadowSaved] = useState(false);
-  const [shadowSessionKey, setShadowSessionKey] = useState<string>(() =>
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : "00000000-0000-4000-8000-000000000001"
-  );
+
+  const shadowQuestions = useMemo(() => {
+    if (shadowQuestionIds.length === 0) return [];
+    const byId = new Map(questions.map((q) => [q.id, q]));
+    return shadowQuestionIds.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q));
+  }, [questions, shadowQuestionIds]);
   const [savedNotes, setSavedNotes] = useState<Record<string, string>>(() => {
     const map: Record<string, string> = {};
     for (const n of userNotes) map[n.section_id] = n.note_md;
@@ -402,8 +411,36 @@ export default function CourseStudyClient({
     }
   }
 
+  async function startShadowRound() {
+    if (shadowStarting) return;
+    setShadowStarting(true);
+    setShadowError(null);
+    setShadowSaved(false);
+    try {
+      const res = await fetch("/api/student/shadow/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.session_id || !Array.isArray(data.question_ids)) {
+        setShadowError(data.error ?? "شروع نشست مسابقه با خطا مواجه شد.");
+        return;
+      }
+      setShadowSessionId(String(data.session_id));
+      setShadowQuestionIds(data.question_ids.map(String));
+      setShadowIdx(0);
+      setShadowCorrect(0);
+      setShadowAnswered(0);
+    } catch {
+      setShadowError("ارتباط با سرور برقرار نشد.");
+    } finally {
+      setShadowStarting(false);
+    }
+  }
+
   async function submitShadowAnswer(question: Question, submitted: Record<string, unknown>) {
-    if (shadowBusy) return;
+    if (shadowBusy || !shadowSessionId) return;
     setShadowBusy(true);
     setShadowError(null);
     try {
@@ -423,21 +460,19 @@ export default function CourseStudyClient({
         setShadowAnswered(nextAnswered);
         setShadowIdx(nextIdx);
 
-        // Persist final Shadow Battle score in DB once the round finishes
-        if (nextIdx >= autoGradableQuestions.length) {
+        // Finalize server-issued Shadow Battle session once all assigned questions are answered
+        if (nextIdx >= shadowQuestions.length) {
           const submitRes = await fetch("/api/student/shadow/submit", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              courseId,
-              questionIds: autoGradableQuestions.map((q) => q.id),
-              sessionKey: shadowSessionKey,
-            }),
+            body: JSON.stringify({ sessionId: shadowSessionId }),
           });
           const submitData = await submitRes.json().catch(() => null);
           if (submitRes.ok && submitData?.benchmark) {
             setBenchmark(submitData.benchmark);
             setShadowSaved(true);
+          } else if (!submitRes.ok) {
+            setShadowError(submitData?.error ?? "ثبت رکورد مسابقه با خطا مواجه شد.");
           }
         }
       }
@@ -488,7 +523,7 @@ export default function CourseStudyClient({
     { key: "planner", label: "روزشمار", icon: CalendarClock },
   ];
 
-  const activeShadowQ = autoGradableQuestions[shadowIdx];
+  const activeShadowQ = shadowQuestions[shadowIdx];
   const shadowPercent =
     shadowAnswered > 0 ? Math.round((shadowCorrect / shadowAnswered) * 100) : 0;
 
@@ -978,8 +1013,40 @@ export default function CourseStudyClient({
 
           {autoGradableQuestions.length === 0 ? (
             <p className="text-sm text-muted">
-              برای شروع حریف سایه باید حداقل یک سؤال چهارگزینه‌ای، درست/غلط یا جای‌خالی منتشرشده در این درس وجود داشته باشد.
+              برای شروع حریف سایه باید حداقل یک سؤال قابل تصحیح خودکار منتشرشده در این درس وجود داشته باشد.
             </p>
+          ) : !shadowSessionId ? (
+            <div className="space-y-3 rounded-2xl border border-line bg-paper p-5">
+              <p className="text-sm leading-7 text-muted">
+                در هر دور، سرور تا ۱۰ سؤال تصادفی از این درس را قفل می‌کند و پس از پایان پاسخ‌ها، نمره واقعی تو را با میانگین ثبت‌شده کلاس می‌سنجد.
+              </p>
+              <button
+                type="button"
+                disabled={shadowStarting}
+                onClick={startShadowRound}
+                className="btn-luxury-primary min-h-[44px] rounded-xl px-5 text-sm font-bold disabled:opacity-60"
+              >
+                {shadowStarting ? "در حال دریافت سؤالات از سرور..." : "شروع دور جدید حریف سایه"}
+              </button>
+              {(activeShadowQ.q_type === "image" ||
+                activeShadowQ.q_type === "matching" ||
+                activeShadowQ.q_type === "ordering" ||
+                activeShadowQ.q_type === "image_hotspot") && (
+                <AdvancedQuestionWidget
+                  questionId={activeShadowQ.id}
+                  qType={activeShadowQ.q_type}
+                  promptPayload={activeShadowQ.prompt_payload}
+                  isBusy={shadowBusy}
+                  onSubmit={(submitted) => submitShadowAnswer(activeShadowQ, submitted)}
+                />
+              )}
+
+              {shadowError && (
+                <p role="alert" aria-live="polite" className="text-xs font-bold text-amber">
+                  {shadowError}
+                </p>
+              )}
+            </div>
           ) : !activeShadowQ ? (
             <div className="animate-celebrate space-y-3 rounded-2xl border border-brand/30 bg-paper p-5">
               <p className="text-base font-extrabold">
@@ -988,6 +1055,11 @@ export default function CourseStudyClient({
               {shadowSaved && (
                 <p role="status" aria-live="polite" className="text-xs font-bold text-brand">
                   رکورد تو پس از راستی‌آزمایی سمت سرور در دیتابیس ثبت و میانگین کلاس به‌روزرسانی شد.
+                </p>
+              )}
+              {shadowError && (
+                <p role="alert" aria-live="polite" className="text-xs font-bold text-amber">
+                  {shadowError}
                 </p>
               )}
               {benchmark.attempt_count > 0 && (
@@ -999,27 +1071,18 @@ export default function CourseStudyClient({
               )}
               <button
                 type="button"
-                onClick={() => {
-                  setShadowIdx(0);
-                  setShadowCorrect(0);
-                  setShadowAnswered(0);
-                  setShadowSaved(false);
-                  setShadowSessionKey(
-                    typeof crypto !== "undefined" && "randomUUID" in crypto
-                      ? crypto.randomUUID()
-                      : `${Date.now()}-0000-4000-8000-000000000001`
-                  );
-                }}
-                className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white dark:text-paper"
+                disabled={shadowStarting}
+                onClick={startShadowRound}
+                className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white disabled:opacity-60 dark:text-paper"
               >
-                شروع دور جدید
+                {shadowStarting ? "در حال شروع دور جدید..." : "شروع دور جدید"}
               </button>
             </div>
           ) : (
             <div className="space-y-4 rounded-2xl border border-line bg-paper p-5">
               <div className="flex items-center justify-between text-xs text-muted">
                 <span>
-                  سؤال {shadowIdx + 1} از {autoGradableQuestions.length}
+                  سؤال {shadowIdx + 1} از {shadowQuestions.length}
                 </span>
                 <span>پاسخ‌های درست تا الان: {shadowCorrect}</span>
               </div>

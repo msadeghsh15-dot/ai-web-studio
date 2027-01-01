@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, GraduationCap, ShieldCheck, Timer } from "lucide-react";
 import { createServerSupabase } from "@/lib/supabase/server";
+import HeroCinemaMedia from "@/components/HeroCinemaMedia";
 
 export default async function HomePage() {
   let publishedCourseCount = 0;
@@ -104,28 +105,9 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Cinema-Framed Hero Video with Brass Hairline Bezel */}
+          {/* Cinema-Framed Hero Video with prefers-reduced-motion & Save-Data guard */}
           <div className="lg:col-span-6">
-            <div className="luxury-frame animate-float-slow overflow-hidden rounded-[2rem] bg-surface p-2">
-              <div className="overflow-hidden rounded-[1.5rem] bg-paper">
-                <video
-                  className="aspect-video w-full object-cover"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  poster="/media/hero-study.webp"
-                  aria-label="نمای متحرک محیط آرام دفتر مطالعه"
-                >
-                  <source src="/media/hero-motion.mp4" type="video/mp4" />
-                  <img
-                    src="/media/hero-study.webp"
-                    alt="محیط آرام دفتر مطالعه"
-                    className="aspect-video w-full object-cover"
-                  />
-                </video>
-              </div>
-            </div>
+            <HeroCinemaMedia />
           </div>
         </section>
 
