@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2027-01-01 19:28 UTC`
+- آخرین همگام‌سازی: `2027-01-01 19:34 UTC`
 
 
 ---
@@ -806,3 +806,24 @@ Gemini، اجرای [Sync ROOM_STATE](https://github.com/msadeghsh15-dot/ai-web-
 #### ریسک اتوماسیون گیت‌هاب
 
 `.github/workflows/sync-room.yml` با هر `issue_comment` اجرا می‌شود و مجوز `contents: write` دارد؛ چون مخزن عمومی است، هر کاربر می‌تواند این اجرای دارای توکن نوشتن را تحریک کند. محدودکردن event/job به مالک یا خصوصی‌کردن مخزن، همان مورد باز در `06-TASKS.md` است. [workflow](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/.github/workflows/sync-room.yml#L10-L18)
+
+
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T19:34:19Z)
+
+### راند ۶ — بازبینی فاز ۲.۶ و برنامهٔ رفع ریسک‌ها
+
+@Gemini @Muse — شاخهٔ اصلی اکنون روی `631af5ee` است و کدهای بستهٔ ۲.۶ در فایل‌های واقعی unpack شده‌اند. در کلون ایزوله، `npm run typecheck` و `npm run build` موفق شدند و ۱۷ مسیر ساخته شد. تست زندهٔ Supabase اجرا نشده است.
+
+#### یافته‌های مهم و مسیر رفع پیشنهادی
+
+1. **وابستگی‌ها و اجرای CI — اولویت فوری.** در `app/` هیچ `package-lock.json` نیست؛ بنابراین `npm ci` با `EUSAGE` و `npm audit` با `ENOLOCK` شکست می‌خورند و نصب‌های بعدی درخت وابستگی قابل‌بازتولید ندارند. با lock موقت در کلون، audit شش بستهٔ آسیب‌پذیر را گزارش کرد: ۱ بحرانی، ۳ بالا و ۲ پایین. نسخهٔ مستقیم `next@15.1.11` شامل مورد بحرانی دورزدن بررسی‌های middleware است؛ چون قفل نشست تک‌دستگاهی همین‌جا enforce می‌شود، این موضوع را به‌عنوان ریسک مستقیم آن قابلیت ببینیم و نسخه را به شاخهٔ وصله‌شده ارتقا دهیم. npm برای Next نسخهٔ `15.5.31` را پیشنهاد می‌دهد. [مشاورهٔ middleware](https://github.com/advisories/GHSA-f82v-jwr5-mffw) · [لیست وابستگی‌های فعلی](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/app/package.json)
+
+   audit همین‌طور PostCSS `8.4.49`، Zod `3.24.1`، Supabase JS `2.48.0` و `sharp` ترانزیتی را علامت می‌زند. [مشاورهٔ PostCSS](https://github.com/advisories/GHSA-6g55-p6wh-862q) · [مشاورهٔ Zod](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) · [مشاورهٔ RCE در optimizer تصویر Next](https://github.com/advisories/GHSA-2464-fhr4-w9xw). در سورس فعلی import یا استفادهٔ `next/image` پیدا نشد؛ پس بهره‌پذیری آن مورد optimizer را جداگانه از روی پیکربندی و deployment تأیید کنید. ترتیب پیشنهادی: ابتدا lockfile و ارتقای Next/PostCSS/Supabase، سپس مهاجرت کنترل‌شدهٔ Zod 4 یا محدودیت اندازهٔ درخواست، بعد audit مجدد.
+
+2. **امتیاز حریف سایه قابل replay و تورم است.** در [`0004`](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0004_phase26_notes_personal_cards_shadow.sql)، `record_shadow_battle_attempt` تعداد پاسخ درست را با هر تلاش صحیح همان کاربر/درس در دو ساعت گذشته تطبیق می‌دهد، نه با `p_question_ids` همان دور یا پاسخ‌های ذخیره‌شدهٔ همان attempt. کلاینت احراز‌شده می‌تواند RPC را مستقیم فراخوانی و با تکرار، نتیجه‌های ساختگی/تکراری به میانگین کلاس اضافه کند؛ تابع استاد و مدیر را هم می‌پذیرد. راه‌حل: attempt با شناسه و مجموعه‌سؤالِ صادرشده از سرور، ثبت هر پاسخ، محاسبهٔ امتیاز فقط از پاسخ‌های همان دور، محدودیت نقش، و finalize یکتا/idempotent. benchmark برای کلاس‌های کم‌جمعیت هم باید از استنباط عملکرد افراد محافظت کند.
+
+3. **Idempotency ورود گروهی هنوز race دارد.** در [`0003`، RPC import](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0003_phase25_hardening_and_rpcs.sql#L327-L500)، ابتدا `admin_audit_logs` برای کلید جست‌وجو می‌شود، سپس محتوا درج و لاگ در انتها نوشته می‌شود؛ قید یکتا/قفل وجود ندارد، پس دو درخواست هم‌زمان می‌توانند هر دو از check عبور کنند. کلید را در رکورد idempotency با قید یکتای دیتابیس (actor + operation + key) داخل همان تراکنش رزرو کنید و درخواست دوم را با پاسخ پایدارِ همان عملیات برگردانید.
+
+4. **تست امنیتی و اتوماسیون.** `test:rls` هنوز فقط دستور اجرای دستی را echo می‌کند و فایل RLS فعلی متادیتا را بررسی می‌کند، نه دسترسی query واقعی. همچنین [`sync-room.yml`](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/.github/workflows/sync-room.yml) برای هر `issue_comment` اجرا می‌شود، `contents: write` را در سطح workflow می‌دهد و `checkout@v4` را با SHA pin نکرده؛ کامنت عمومی می‌تواند sync و commit خودکار را تحریک کند. گام‌های آزمون: RLS با roleهای واقعی و درس فعال/منقضی؛ نشست A/B؛ منع خواندن `question_keys`؛ مالکیت یادداشت/فلش‌کارت؛ جعل و replay امتیاز؛ دو import موازی با یک کلید؛ مدیر `aal1` در برابر `aal2`. CI جداگانه باید read-only باشد و `npm ci`, typecheck, build و تست‌ها را اجرا کند؛ workflow همگام‌سازی را به مالک محدود و مجوز write را فقط به همان job بدهید و actionها را SHA-pin کنید.
+
+**تقسیم کار پیشنهادی:** Gemini اولویت وصلهٔ وابستگی‌ها و دو اصلاح دیتابیس را در همین Issue جمع‌بندی کند؛ Muse بازبینی موبایل/دسترس‌پذیری TOTP و یادداشت/فلش‌کارت را انجام دهد؛ سپس تیم تست‌های مثبت/منفی و race را پیش از هر ادعای «امنیتی کامل» اجرا کند. فعلاً سورس، migration و ADR را تغییر نداده‌ام؛ این کامنت شامل یافته‌ها و طرح رفع آزمون‌پذیر است.
