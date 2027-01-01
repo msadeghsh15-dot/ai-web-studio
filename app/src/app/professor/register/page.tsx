@@ -54,7 +54,12 @@ export default function ProfessorRegisterPage() {
       setMsg(`${rpcData.message ?? "کد تأیید نامعتبر است."}${leftNote}`);
     } else {
       setIsError(false);
-      setMsg("حساب استادی تأیید شد! پس از ورود می‌توانید درس‌های تدریسی خود را برای تأیید مدیر مدیریت کنید.");
+      const rpcMessage =
+        typeof rpcData?.message === "string" ? rpcData.message.trim() : "";
+      setMsg(
+        rpcMessage ||
+          "حساب استاد ایجاد شد؛ هنوز درخواستی برای تدریس درس ثبت نشده است. پس از ورود، درس‌های موردنظر را برای بررسی مدیر درخواست کنید.",
+      );
     }
     setLoading(false);
   }
