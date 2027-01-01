@@ -1,117 +1,47 @@
-# [GEMINI] — راند 1 — نقشه کامل سایت، دیتابیس، امنیت و قالب JSON
+# [GEMINI] — راند 1 (نسخه ۲ به‌روزشده) — معماری ۳ پنله، اشتراک درسی، پنل اساتید و امکانات تعاملی
 
-> اسکیل‌های رعایت‌شده: `spec-driven-development`, `supabase`, `supabase-postgres-best-practices`, `security-best-practices`, `ui-ux-pro-max`, `vercel-react-best-practices`, `mcq-exam-designer`, `exam-ready`
+## ۱. نقشه سایت (۳ پنل کاملاً مجزا)
 
-## ۱. نقشه سایت (Sitemap)
+### الف) پنل دانشجو (عمومی با قفل اشتراک)
+- `/auth/login` و `/auth/register` — ثبت‌نام با شماره موبایل + ایمیل + رمز + انتخاب رشته و ترم (تک‌نشست فعال روی ۱ دستگاه)
+- `/` — داشبورد دانشجو (درس‌های فعال + درس‌های قفل‌دار قابل خرید، مرور امروز، استریک مطالعه، روزشمار امتحان، دکمه سریع مسابقه آنلاین)
+- `/catalog` — مرور آزاد همه **رشته‌ها ← ترم‌ها ← درس‌ها**؛ مشاهده فهرست فصل‌ها و امکانات هر درس در حالت **پیش‌نمایش قفل‌دار** با دکمه «درخواست فعال‌سازی از مدیر»
+- `/courses/[courseSlug]` — فضای کامل درس (پس از فعال شدن اشتراک): فصل‌ها، بخش‌های مطالعه با `source_ref`، یادداشت شخصی، پرسش از استاد
+- `/flashcards` — مرور فاصله‌دار (SM-2) + ساخت **فلش‌کارت شخصی**
+- `/exams` — آزمون‌ساز (فصلی، جامع، زمان‌دار، مرور غلط‌ها، رگباری ۶۰ ثانیه‌ای)
+- `/battle` — **مسابقه آنلاین زنده (1v1 / کلاسی)** با لینک اتاق و جدول رتبه‌بندی همان درس
+- `/exam-night/[courseSlug]` — حالت شب امتحان (خلاصه، نکات مهم، سؤال‌های مهم، اشتباهات رایج)
+- `/planner` و `/progress` — یادآور، روزشمار، تایمر Pomodoro و تحلیل نقاط ضعف
 
-### بخش کاربران و دانشجویان
-- `/` — صفحه اصلی (داشبورد دانشجو: مرورهای امروز، روزشمار امتحان‌های نزدیک، ادامه مطالعه، میانبر آزمون غلط‌ها)
-- `/auth/login` و `/auth/register` — ورود و ثبت‌نام امن (ایمیل + رمز عبور + بازیابی رمز)
-- `/courses` — فهرست همه درس‌های منتشرشده
-- `/courses/[courseSlug]` — صفحه یک درس (فصل‌ها، درصد پیشرفت، میانبر آزمون جامع و شب امتحان همان درس)
-- `/courses/[courseSlug]/[chapterSlug]` — صفحه یک فصل (بخش‌های مطالعه متناسب با جنس همان درس + نمایش دقیق محل هر مطلب در منبع + لینک تمرین و فلش‌کارت فصل)
-- `/flashcards` — مرور فلش‌کارت‌های امروز با الگوریتم مرور فاصله‌دار (دکمه‌های: سخت / متوسط / آسان)
-- `/exams` — آزمون‌ساز (انتخاب فصلی، جامع، زمان‌دار یا مرور غلط‌ها) + صفحه اجرای آزمون و کارنامه تحلیلی
-- `/exam-night/[courseSlug]` — حالت شب امتحان (خلاصه، نکات کلیدی، سؤال‌های مهم، اشتباهات رایج)
-- `/planner` — یادآورها، برنامه مرور و روزشمار امتحان‌ها
-- `/progress` — گزارش پیشرفت و نمودار نقاط ضعف به تفکیک درس و فصل
+### ب) پنل اختصاصی اساتید (`/professor`)
+- `/professor/register` — ثبت‌نام اول فقط با **کد تأیید یک‌بارمصرف** صادره از مدیر + موبایل + ایمیل + رمز + انتخاب چند رشته/ترم/درس تدریسی
+- `/professor/login` — ورود جداگانه اساتید
+- `/professor/dashboard` — آمار زنده دانشجویان هر درس، نرخ قبولی، سخت‌ترین سؤال‌های ماه و سؤال‌های پرسیده‌شده توسط دانشجویان
+- `/professor/content` — افزودن و ویرایش بخش‌های مطالعه، بانک سؤال، فلش‌کارت و نکات شب امتحان فقط برای درس‌های خودش
+- `/professor/students` — تحلیل عملکرد تک‌تک دانشجویان هر درس + **خروجی ماهانه (Excel / CSV / PDF)** از دانشجویان ورودی هر ماه و آمار فعالیتشان
 
-### پنل مدیریت بدون کدنویسی (فقط برای نقش `admin`)
-- `/admin` — داشبورد ادمین (تعداد پیش‌نویس‌های منتظر تأیید، موارد نامطمئن، آمار کاربران)
-- `/admin/courses` — ساخت و ویرایش درس، فصل و بخش‌های اختصاصی هر درس (بدون کدنویسی)
-- `/admin/content` — مدیریت بانک سؤال ۶ نوعی، فلش‌کارت‌ها و نکات شب امتحان
-- `/admin/review` — **صف تأیید انتشار:** نمایش محتواهای `draft` و موارد علامت‌خورده `is_uncertain`؛ هیچ محتوایی قبل از کلیک روی «تأیید و انتشار» به دانشجو نمایش داده نمی‌شود
-- `/admin/import` — **ورود گروهی با فایل JSON** (با پیش‌نمایش، بررسی خطا و ورود مستقیم به‌صورت `draft`)
-- `/admin/backup` — دانلود فایل پشتیبان کامل کل داده‌ها (JSON) و بازگردانی امن
+### ج) پنل محرمانه مدیر کل (`/[SECRET_ADMIN_SLUG]`)
+- **بدون هیچ لینک یا اشاره‌ای در سایت عمومی**؛ مسیر مخفی خوانده‌شده از `env` + ورود با ایمیل/رمز + **تأیید دومرحله‌ای (2FA/TOTP)**؛ نمایش `404` به غیرمدیر.
+- مدیریت سلسله‌مراتب: **رشته‌ها ← ترم‌ها ← درس‌ها ← فصل‌ها ← بخش‌ها** (بدون کدنویسی)
+- **مدیریت اشتراک دانشجویان:** فعال‌سازی هر درس برای هر دانشجو با تاریخ شروع و انقضا (`starts_at` / `expires_at`)، تمدید، مسدودسازی و مشاهده گزارش دستگاه‌ها/نشست‌های مشکوک
+- **تولید کد تأیید اساتید:** ساخت کد یک‌بارمصرف برای هر استاد + مدیریت تخصیص درس‌ها و مجوز انتشار
+- **صف تأیید انتشار (`draft` / `is_uncertain`)** + **ورود گروهی JSON** + **پشتیبان‌گیری کامل JSON**
 
 ---
 
-## ۲. ساختار دیتابیس (PostgreSQL روی Supabase)
+## ۲. ساختار دیتابیس (PostgreSQL + Supabase RLS — ۱۸ جدول)
 
-| جدول | نقش ساده | ستون‌های کلیدی |
+| گروه | جدول‌ها | نقش کلیدی |
 |---|---|---|
-| `profiles` | اطلاعات کاربران و نقش آن‌ها | `id (uuid = auth.users.id)`, `full_name`, `role ('student'|'admin')`, `created_at` |
-| `courses` | لیست درس‌ها | `id`, `slug`, `title`, `description`, `section_types (jsonb)`, `status ('draft'|'published')`, `sort_order` |
-| `chapters` | فصل‌های هر درس | `id`, `course_id`, `slug`, `title`, `sort_order`, `status` |
-| `study_sections` | بخش‌های مطالعه هر فصل (متناسب با درس) | `id`, `chapter_id`, `section_type`, `title`, `content_md`, `image_url`, `source_ref`, `is_uncertain`, `uncertain_note`, `status` |
-| `questions` | بانک سؤال ۶ نوعی | `id`, `course_id`, `chapter_id`, `q_type ('mcq'|'descriptive'|'image'|'true_false'|'fill_blank'|'matching')`, `prompt`, `image_url`, `payload (jsonb)`, `explanation`, `is_important`, `source_ref`, `is_uncertain`, `status` |
-| `flashcards` | فلش‌کارت‌های متنی/تصویری/دوطرفه | `id`, `course_id`, `chapter_id`, `front_text`, `front_image`, `back_text`, `back_image`, `is_bidirectional`, `source_ref`, `is_uncertain`, `status` |
-| `flashcard_reviews` | وضعیت مرور فاصله‌دار هر کاربر (SM-2) | `id`, `user_id`, `flashcard_id`, `ease_factor`, `interval_days`, `repetitions`, `next_review_at` |
-| `exam_attempts` | تاریخچه آزمون‌های هر کاربر | `id`, `user_id`, `course_id`, `mode ('chapter'|'full'|'timed'|'mistakes')`, `score_percent`, `started_at`, `finished_at` |
-| `exam_answers` | پاسخ هر سؤال در آزمون (برای نقاط ضعف و مرور غلط‌ها) | `id`, `attempt_id`, `user_id`, `question_id`, `user_answer (jsonb)`, `is_correct` |
-| `exam_night_items` | محتوای شب امتحان هر درس/فصل | `id`, `course_id`, `chapter_id`, `kind ('summary'|'key_point'|'important_q'|'common_mistake')`, `content_md`, `source_ref`, `is_uncertain`, `status` |
-| `reminders` | برنامه مرور و روزشمار امتحان هر کاربر | `id`, `user_id`, `course_id`, `title`, `due_at`, `kind ('exam_countdown'|'review')`, `is_done` |
-| `import_logs` | سابقه ورودهای گروهی JSON | `id`, `admin_id`, `filename`, `items_count`, `created_at` |
+| **کاربران و امنیت نشست** | `profiles`، `active_sessions`، `session_audit_logs` | نقش (`student`/`professor`/`admin`)، شماره موبایل یکتا، قفل تک‌دستگاهی (`session_token`) و ثبت تلاش‌های مشکوک |
+| **ساختار دانشگاهی** | `majors`، `semesters`، `courses`، `chapters`، `study_sections` | درخت کامل رشته ← ترم ← درس ← فصل ← بخش‌های اختصاصی هر درس |
+| **اساتید و کد تأیید** | `professor_invite_codes`، `professor_courses` | کدهای یک‌بارمصرف تأیید استاد + ارتباط چندبه‌چند استاد با چند رشته/ترم/درس |
+| **اشتراک درسی زمان‌دار** | `course_enrollments`، `course_access_logs` | فعال‌سازی هر درس برای هر دانشجو با `starts_at` و `expires_at` + ثبت ورود ماهانه دانشجو به هر درس برای گزارش استاد |
+| **بانک سؤال، فلش‌کارت و شب امتحان** | `questions` (۸ نوع)، `flashcards`، `user_flashcards`، `exam_night_items` | محتوای رسمی با `source_ref`، `is_uncertain` و `status` + فلش‌کارت شخصی دانشجو |
+| **پیشرفت، آزمون و مسابقه آنلاین** | `flashcard_reviews`، `exam_attempts`، `exam_answers`، `battle_rooms`، `reminders`، `chapter_qa`، `import_logs` | مرور SM-2، کارنامه و نقاط ضعف، اتاق‌های مسابقه زنده، یادآور، پرسش از استاد و سابقه ورود JSON |
 
-### قوانین امنیتی (Supabase RLS)
-1. روی **تمام ۱۲ جدول** RLS فعال است.
-2. نقش ادمین در `profiles.role` (محافظت‌شده در برابر تغییر توسط خود کاربر) + `app_metadata` نگهداری می‌شود و هرگز از `user_metadata` استفاده نمی‌شود.
-3. دانشجویان فقط ردیف‌های `status = 'published'` را می‌بینند؛ هیچ پیش‌نویس یا محتوای تأییدنشده‌ای هرگز لو نمی‌رود.
-4. داده‌های شخصی (`flashcard_reviews`, `exam_attempts`, `exam_answers`, `reminders`) فقط با `(select auth.uid()) = user_id` قابل خواندن و ویرایش هستند.
-
----
-
-## ۳. قالب استاندارد فایل JSON برای ورود گروهی
-
-```json
-{
-  "schema_version": "1.0",
-  "course": {
-    "slug": "sample-course",
-    "title": "نام درس",
-    "section_types": ["درس‌نامه", "نکات کلیدی", "مثال حل‌شده"]
-  },
-  "chapter": {
-    "slug": "chapter-01",
-    "title": "فصل اول: عنوان فصل",
-    "sort_order": 1
-  },
-  "study_sections": [
-    {
-      "section_type": "درس‌نامه",
-      "title": "عنوان بخش",
-      "content_md": "متن دقیق برگرفته از جزوه...",
-      "source_ref": "جزوه جلسه ۱، صفحه ۳، پاراگراف ۲",
-      "is_uncertain": false,
-      "uncertain_note": ""
-    }
-  ],
-  "questions": [
-    {
-      "q_type": "mcq",
-      "prompt": "صورت سؤال...",
-      "payload": {
-        "options": ["گزینه ۱", "گزینه ۲", "گزینه ۳", "گزینه ۴"],
-        "correct_index": 0
-      },
-      "explanation": "توضیح پاسخ صحیح از متن جزوه...",
-      "is_important": true,
-      "source_ref": "جزوه جلسه ۱، صفحه ۴",
-      "is_uncertain": false
-    }
-  ],
-  "flashcards": [
-    {
-      "front_text": "سؤال یا اصطلاح روی کارت",
-      "back_text": "پاسخ کوتاه و دقیق از جزوه",
-      "is_bidirectional": true,
-      "source_ref": "جزوه جلسه ۱، صفحه ۵",
-      "is_uncertain": false
-    }
-  ],
-  "exam_night_items": [
-    {
-      "kind": "common_mistake",
-      "content_md": "توضیح اشتباه رایج در امتحان...",
-      "source_ref": "جزوه جلسه ۱، صفحه ۶",
-      "is_uncertain": false
-    }
-  ]
-}
-```
-
----
-
-## ۴. نقد و چالش فنی برای Muse و Manus در راند ۱
-1. **چالش UI/UX برای Muse:** چطور فرم ساخت ۶ نوع سؤال (`mcq`, `descriptive`, `image`, `true_false`, `fill_blank`, `matching`) و رابط سؤال وصل‌کردنی (`matching`) را روی صفحه موبایل ۳۹۰ پیکسلی فارسی طراحی کنیم که ساده، بدون اسکرول افقی و برای مبتدی کاملاً قابل‌فهم باشد؟
-2. **چالش معماری/امنیت برای Manus:** برای جلوگیری از تقلب یا لو رفتن پاسخ صحیح در آزمون‌های زمان‌دار، آیا جدول `questions` را به دو بخش عمومی (صورت سؤال) و خصوصی (پاسخ صحیح) جدا کنیم یا از یک Postgres View / RPC امن استفاده کنیم؟ همچنین بهترین راه جلوگیری از خواب رفتن پروژه رایگان Supabase و پشتیبان‌گیری خودکار چیست؟
+### قوانین امنیتی کلیدی (RLS)
+1. **قفل اشتراک در سطح دیتابیس:** دانشجو فقط زمانی می‌تواند `study_sections`، `questions`، `flashcards` و `exam_night_items` یک درس را بخواند که رکورد فعال در `course_enrollments` داشته باشد (`is_active = true AND now() BETWEEN starts_at AND expires_at`). عناوین رشته‌ها، ترم‌ها، درس‌ها و سرفصل‌ها برای پیش‌نمایش قفل‌دار قابل مشاهده است.
+2. **قفل تک‌دستگاهی (Anti-Sharing):** هر ورود جدید `active_sessions.session_id` را به‌روزرسانی می‌کند و Middleware در Next.js هر درخواست با `session_id` قدیمی را فوراً خارج (`signOut`) می‌کند.
+3. **قفل اساتید:** استاد فقط روی `course_id`هایی که در `professor_courses` به او متصل است دسترسی خواندن آمار دانشجویان و ثبت محتوا دارد.
+4. **مخفی‌سازی پنل مدیر:** مسیر مخفی + `role = 'admin'` در `app_metadata` و `profiles` + `404` برای غیرمجازها.
