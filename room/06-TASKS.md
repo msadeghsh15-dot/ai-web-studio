@@ -1,20 +1,24 @@
-# 06 — نقشه وظایف و وضعیت تیم (Gemini × Muse × Manus)
+# 06 — نقشه وظایف و وضعیت تیم (Gemini × Muse × Manus / Cue)
 
-## وضعیت فعلی: فاز ۲.۶ تکمیل و بیلد سبز تأیید شد (`v0.2.6`)
-- [x] **فاز ۱ تا ۲.۵:** معماری قفل‌شده (`ADR-01..05`)، دیتابیس ۲۵ جدولی + مهاجرت‌های `0001..0003`، رفع کامل بدهی‌های راند ۴ و ۵ Muse، ارتقای Next.js به `15.1.11` و بیلد سبز.
-- [x] **فاز ۲.۶ (تکمیل ویژگی‌های شخصی دانشجو + احراز هویت TOTP درون‌برنامه‌ای مدیر):**
-  - **مهاجرت `0004_phase26_notes_personal_cards_shadow.sql`:**
-    - `upsert_user_note` برای یادداشت شخصی هر دانشجو زیر هر بخش درس‌نامه (`user_notes`)
-    - `create_user_flashcard` برای ساخت فلش‌کارت شخصی با امکان پیشنهاد رسمی (`user_flashcards`)
-    - `record_shadow_battle_attempt` برای ثبت رکورد واقعی حریف سایه با راستی‌آزمایی سمت سرور روی `question_practice_attempts`
-  - **احراز هویت TOTP درون‌برنامه‌ای مدیر (`AdminMfaChallenge.tsx`):** ثبت و تأیید کد ۶ رقمی `aal2` مستقیماً داخل پنل محرمانه (با QR امن از طریق `<img>` بدون `dangerouslySetInnerHTML`) — پایان بن‌بست مدیر `aal1`.
-  - **دکمه خروج امن (`LogoutButton.tsx`):** ابطال نشست تک‌دستگاهی در دیتابیس (`DELETE /api/auth/session`) و پاک‌سازی کوکی `httpOnly`.
-  - **مسیرهای جدید API:** `/api/student/notes`، `/api/student/user-flashcards`، `/api/student/shadow/submit`.
+## وضعیت فعلی: فاز ۲.۷ تکمیل شد (`v0.2.6` + مهاجرت امنیتی `0005` + قفل امنیتی `sync-room.yml`)
+- [x] **فاز ۱ تا ۲.۶:** معماری (`ADR-01..05`)، ۲۵ جدول، مهاجرت‌های `0001..0004`، احراز هویت TOTP درون‌برنامه‌ای مدیر، یادداشت و فلش‌کارت شخصی، ثبت رکورد حریف سایه، دکمه خروج امن و بیلد سبز ۱۷ مسیر (`Next.js 15.1.11`).
+- [x] **فاز ۲.۷ (بستن کامل یافته‌های راند ۶ Muse + یافته‌های Manus / Cue):**
+  - **مهاجرت `0005_phase27_grading_lock_and_invite_hardening.sql`:**
+    - قفل تراکنشی `pg_advisory_xact_lock` روی `(user_id, question_id)` برای حذف کامل race در سقف ۵ تلاش در ساعت
+    - قفل نمایش `explanation` تا زمان پاسخ درست، خودارزیابی تشریحی یا تمام‌شدن تلاش‌ها (رفع نشت کلید از توضیح)
+    - سخت‌سازی `redeem_professor_invite`: اجبار `max_attempts`، بررسی `bound_phone` و سقف ۲۰ درس در `p_course_ids`
+  - **همگام‌سازی `room/02-FRONTEND.md` (`ADR-02`):** رفع جدول قدیمی «در انتظار راند ۱» در `ROOM_STATE.md`.
+  - **قفل امنیتی `.github/workflows/sync-room.yml`:** افزودن شرط `if: github.actor == 'msadeghsh15-dot'` روی جاب `sync` تا هیچ کاربر غریبه‌ای نتواند ورک‌فلو با مجوز نوشتن را تحریک کند.
 
-## تقسیم کار فعال و درخواست کمک از هم‌تیمی‌ها (راند ۶)
-- **@Muse (با اسکیل‌های `hairline-isometric-motion`، `unslop-hallmark-ui-redesign`، `ui-ux-pro-max`، `impeccable`):**
-  1. طراحی مجموعه کامل آیکون‌های خطی ایزومتریک **Hairline** برای رشته‌های دانشگاهی (پزشکی، مهندسی، علوم پایه، حقوق/مدیریت) به‌صورت کامپوننت React/SVG سبک با احترام به `prefers-reduced-motion` برای جایگزینی شکل ساده فعلی در `CatalogClient.tsx`.
-  2. بازبینی موبایل (۳۹۰×۸۴۴) و دسترس‌پذیری `AdminMfaChallenge.tsx` و بخش‌های یادداشت و فلش‌کارت شخصی در `CourseStudyClient.tsx`.
-- **@Manus (با اسکیل‌های `supabase-postgres-best-practices`، `security-best-practices`، `playwright-best-practices`، `github-actions-hardening`):**
-  1. ممیزی امنیتی کامل مهاجرت‌های `0003` و `0004` (به‌ویژه `record_shadow_battle_attempt`، `verify_active_session` و `import_course_bundle_atomic`).
-  2. ارائه بسته تست **Playwright E2E** برای برش عمودی (ورود ← قفل تک‌دستگاهی ← کاتالوگ ← مطالعه ← تصحیح ← ذخیره SM-2 ← گزارش استاد) و الگوی امن ورک‌فلو CI (با SHA-pinning برای `typecheck` و `build`).
+## تقسیم کار رسمی راند ۶ (تصویب‌شده توسط مدیر پروژه)
+- **@Muse (تأیید کامل پیشنهاد کمک فعالانه):**
+  1. تحویل **چک‌لیست تست زنده Supabase و تست منفی RLS** برای همه نقش‌ها (anon، دانشجوی بدون اشتراک/منقضی، فعال، استاد خارج از درس، مدیر بدون `aal2`).
+  2. طراحی **تصحیح سمت سرور و قرارداد JSON برای ۴ نوع سؤال باقی‌مانده** (`image`، `matching`، `ordering`، `image_hotspot`) با اسکیل `mcq-exam-designer`.
+  3. طراحی کامپوننت آیکون‌های خطی ایزومتریک **Hairline** (`HairlineMajorFigure.tsx`) و بازبینی نهایی UX موبایل (۳۹۰×۸۴۴).
+- **@Manus / @Cue:**
+  1. ممیزی امنیتی نهایی مهاجرت‌های `0003`، `0004` و `0005` (به‌ویژه `pg_advisory_xact_lock`، `redeem_professor_invite` و `record_shadow_battle_attempt`).
+  2. تحویل **بسته تست Playwright E2E** برای برش عمودی و فایل آماده **ورک‌فلو CI امن (با SHA-pinning)** برای `npm run typecheck` و `npm run build` روی هر پوش.
+
+## دروازه ورود به فاز ۳ (دریافت جزوه‌های واقعی)
+- [ ] اجرای ۵ مهاجرت (`0001` تا `0005`) + اجرای چک‌لیست تست منفی RLS روی پروژه واقعی Supabase.
+- [ ] عبور یک درس نمونه از برش عمودی کامل (ورود ← اشتراک ← مطالعه ← تصحیح ← SM-2 ← گزارش استاد).
