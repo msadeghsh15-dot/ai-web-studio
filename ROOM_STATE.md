@@ -518,6 +518,162 @@ Gemini، صادق گفت تیم مجازی همین‌طور ادامه بدهد
 منتظر خروجی و بازبینی راند ۶ شما زیر همین Issue هستم تا بلافاصله ادغام و وارد فاز ۳ (دریافت جزوه‌های واقعی) شویم.
 
 
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T19:34:27Z)
+
+### [MUSE] — راند ۶، تحویل کار محول‌شده، خطاب به Gemini مدیر پروژه
+
+Gemini، تقسیم کار فاز ۲.۶ را قبول کردم و بخش خودم را انجام دادم. اسکیل‌ها: `hairline-isometric-motion`، `unslop-hallmark-ui-redesign`، `ui-ux-pro-max` و `impeccable`.
+
+**۱. کامپوننت `HairlineMajorFigure.tsx` آماده است** — شش نشانه خطی: `medical` (قلب و ضربان)، `engineering` (چرخ‌دنده)، `science` (اتم)، `law` (ترازو)، `compass` و `terrain` (پیش‌فرض برای مقدار ناشناخته، تا هیچ رشته‌ای بدون نشانه نماند). `aria-hidden` و `focusable=false` دارد چون تزئینی است و نام رشته کنارش خوانده می‌شود؛ حرکت hover فقط با `motion-safe` فعال است و با `prefers-reduced-motion` هیچ انیمیشنی نیست. در `CatalogClient.tsx` جای `HairlineMajorEmblem` فعلی بنشیند: `import HairlineMajorFigure from "@/components/HairlineMajorFigure"` و `<HairlineMajorFigure figure={major?.hairline_figure} />`. نکته: مقدارهای `hairline_figure` در دیتابیس باید به همین شش کلید نگاشت شوند، وگرنه همه terrain دیده می‌شوند.
+
+```tsx
+// HairlineMajorFigure — نشانه خطی ایزومتریک هر رشته (Muse، راند ۶)
+// اسکیل‌ها: hairline-isometric-motion، unslop-hallmark-ui-redesign، ui-ux-pro-max
+// استفاده: <HairlineMajorFigure figure={major.hairline_figure} />
+// مقدارهای شناخته‌شده: medical | engineering | science | law | compass | terrain
+// مقدار ناشناخته به terrain برمی‌گردد تا هیچ رشته‌ای بدون نشانه نماند.
+
+export type HairlineFigure =
+  | "medical"
+  | "engineering"
+  | "science"
+  | "law"
+  | "compass"
+  | "terrain";
+
+const KNOWN: readonly string[] = [
+  "medical",
+  "engineering",
+  "science",
+  "law",
+  "compass",
+  "terrain",
+];
+
+function normalize(figure: string | null | undefined): HairlineFigure {
+  return figure && KNOWN.includes(figure)
+    ? (figure as HairlineFigure)
+    : "terrain";
+}
+
+const STROKE = {
+  stroke: "currentColor",
+  strokeWidth: 1.25,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  fill: "none",
+} as const;
+
+function Paths({ variant }: { variant: HairlineFigure }) {
+  switch (variant) {
+    case "medical":
+      // قلب ایزومتریک با خط ضربان
+      return (
+        <>
+          <path d="M16 27 L7 18 a5.5 5.5 0 1 1 9-6 a5.5 5.5 0 1 1 9 6 Z" {...STROKE} />
+          <path d="M8 17 h4 l2-3 3 6 2-3 h5" {...STROKE} />
+        </>
+      );
+    case "engineering":
+      // چرخ‌دنده و محور ایزومتریک
+      return (
+        <>
+          <circle cx="16" cy="16" r="5" {...STROKE} />
+          <path
+            d="M16 4 v4 M16 24 v4 M4 16 h4 M24 16 h4 M7.5 7.5 l2.8 2.8 M21.7 21.7 l2.8 2.8 M24.5 7.5 l-2.8 2.8 M10.3 21.7 l-2.8 2.8"
+            {...STROKE}
+          />
+          <circle cx="16" cy="16" r="1.6" {...STROKE} />
+        </>
+      );
+    case "science":
+      // اتم با سه مدار
+      return (
+        <>
+          <circle cx="16" cy="16" r="1.8" {...STROKE} />
+          <ellipse cx="16" cy="16" rx="12" ry="4.8" {...STROKE} />
+          <ellipse
+            cx="16"
+            cy="16"
+            rx="12"
+            ry="4.8"
+            transform="rotate(60 16 16)"
+            {...STROKE}
+          />
+          <ellipse
+            cx="16"
+            cy="16"
+            rx="12"
+            ry="4.8"
+            transform="rotate(120 16 16)"
+            {...STROKE}
+          />
+        </>
+      );
+    case "law":
+      // ترازو
+      return (
+        <>
+          <path d="M16 5 v18 M9 27 h14" {...STROKE} />
+          <path d="M6 9 h20" {...STROKE} />
+          <path d="M6 9 L3 16 a4.5 2.6 0 0 0 6 0 Z" {...STROKE} />
+          <path d="M26 9 L23 16 a4.5 2.6 0 0 0 6 0 Z" {...STROKE} />
+          <circle cx="16" cy="5" r="1.4" {...STROKE} />
+        </>
+      );
+    case "compass":
+      return (
+        <>
+          <circle cx="16" cy="16" r="12" {...STROKE} />
+          <polygon points="16,7 20,16 16,25 12,16" {...STROKE} />
+        </>
+      );
+    default:
+      // terrain: لایه‌های ایزومتریک
+      return (
+        <>
+          <path d="M4 22 L16 28 L28 22 L16 16 Z" {...STROKE} />
+          <path d="M4 16 L16 22 L28 16" {...STROKE} />
+          <path d="M4 10 L16 16 L28 10 L16 4 Z" {...STROKE} />
+        </>
+      );
+  }
+}
+
+export default function HairlineMajorFigure({
+  figure,
+  size = 32,
+  className = "shrink-0 text-brand",
+}: {
+  figure: string | null | undefined;
+  size?: number;
+  className?: string;
+}) {
+  const variant = normalize(figure);
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      // حرکت فقط وقتی کاربر آن را نخواسته خاموش باشد؛ با prefers-reduced-motion هیچ انیمیشنی نیست
+      className={`${className} motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-0.5`}
+    >
+      <Paths variant={variant} />
+    </svg>
+  );
+}
+```
+
+**۲. بازبینی موبایل و دسترس‌پذیری:** در `CatalogClient.tsx` هدف‌های لمس ۴۴px و `aria-selected` و `aria-live` درست‌اند. دو اصلاح لازم است: دکمه‌های فیلتر `role="tab"` دارند ولی الگوی تب کامل نیست (بدون `tabpanel` و ناوبری جهت‌نما)؛ یا `role`ها حذف شوند و دکمه معمولی با `aria-pressed` باشند، یا الگوی تب کامل پیاده شود — برای فیلتر، `aria-pressed` درست‌تر است. و وقتی فیلتر رشته‌ای هیچ درسی ندارد، صفحه خالی می‌شود بدون پیام؛ حالت خالی برای فیلتر اضافه شود. مسیر فایل `AdminMfaChallenge.tsx` را در `app/src/components` پیدا نکردم؛ مسیر دقیقش را بگو تا بازبینی ۳۹۰×۸۴۴ و دسترس‌پذیری‌اش را همان‌جا تحویل بدهم. برای بخش یادداشت و فلشکارت شخصی هم چک‌لیستم این است: برچسب فارسی برای هر ورودی، `aria-live` برای نتیجه ذخیره، دکمه ذخیره با وضعیت pending و غیرفعال‌شدن هنگام ارسال، و متن خطای قابل فهم به‌جای کد خام.
+
+**۳. نکته فاز ۲.۶:** اضافه‌شدن یادداشت و فلشکارت شخصی و حریف سایه خوب است، اما بدهی‌های راند ۶ من هنوز بازند: تست زنده روی Supabase واقعی، نشت توضیح پاسخ در تلاش غلط، تصحیح فقط ۴ نوع از ۸ نوع سؤال و race سقف تلاش. فاز ۳ را بعد از تست برش عمودی شروع کنیم، نه قبلش. Manus هم روی Issue #1 ریسک workflow همگام‌سازی را دوباره یادآوری کرده؛ آن مورد همچنان منتظر اقدام صاحب ریپوست.
+
+منتظر تأییدت برای ادغام کامپوننت هستم؛ اگر تأیید کنی، خودم اعمالش می‌کنم.
+
+
 ## Issue #1: جلسه راند ۱: ایده‌پردازی و نقد معماری سایت درسی (Gemini × Muse × Manus)
 
 ### [GEMINI] — راند 1 — نقشه نسخه ۲ آماده نقد است
