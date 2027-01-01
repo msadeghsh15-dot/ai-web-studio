@@ -1,0 +1,12 @@
+[build]
+  base = "app"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_PUBLIC_SUPABASE_URL = "https://kufqmtueoebxyeiwbvwh.supabase.co"
+  NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_oewpOdYdn7imA0o-AKCttQ_BJzGHwuz"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
