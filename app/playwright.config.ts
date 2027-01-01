@@ -20,7 +20,11 @@ export default defineConfig({
     },
     {
       name: "mobile-390x844",
-      use: { ...devices["iPhone 14"], viewport: { width: 390, height: 844 } },
+      use: {
+        ...devices["iPhone 14"],
+        defaultBrowserType: "chromium",
+        viewport: { width: 390, height: 844 },
+      },
     },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL

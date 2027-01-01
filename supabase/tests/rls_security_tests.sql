@@ -96,19 +96,31 @@ END $$;
 SET LOCAL ROLE anon;
 DO $$
 DECLARE
-  v_cnt int;
+  v_cnt int := 0;
 BEGIN
-  SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
+  BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_cnt := 0; -- Defense-in-depth: revoked privilege also blocks access
+  END;
   IF v_cnt > 0 THEN
     RAISE EXCEPTION 'SECURITY_FAIL: anon can read question_keys (% rows)', v_cnt;
   END IF;
 
-  SELECT COUNT(*) INTO v_cnt FROM public.profiles;
+  BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM public.profiles;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_cnt := 0;
+  END;
   IF v_cnt > 0 THEN
     RAISE EXCEPTION 'SECURITY_FAIL: anon can read profiles (% rows)', v_cnt;
   END IF;
 
-  SELECT COUNT(*) INTO v_cnt FROM public.question_prompts WHERE id = '88888888-8888-4888-8888-888888888888';
+  BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM public.question_prompts WHERE id = '88888888-8888-4888-8888-888888888888';
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_cnt := 0;
+  END;
   IF v_cnt > 0 THEN
     RAISE EXCEPTION 'SECURITY_FAIL: anon can read locked question_prompts';
   END IF;
@@ -120,9 +132,13 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","aal":"aal1"}', true);
 DO $$
 DECLARE
-  v_cnt int;
+  v_cnt int := 0;
 BEGIN
-  SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
+  BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_cnt := 0;
+  END;
   IF v_cnt > 0 THEN
     RAISE EXCEPTION 'SECURITY_FAIL: unenrolled student can read question_keys';
   END IF;
@@ -135,22 +151,39 @@ END $$;
 RESET ROLE;
 
 -- 4) Behavioral Test C: enrolled student CAN read published question_prompts, CANNOT read question_keys,
---    and explanation MUST be hidden on first wrong attempt!
+--    empty MCQ answer MUST be rejected with EMPTY_ANSWER, and explanation MUST be hidden on first wrong attempt!
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","aal":"aal1"}', true);
 DO $$
 DECLARE
-  v_cnt int;
+  v_cnt int := 0;
   v_grade jsonb;
+  v_empty_blocked boolean := false;
 BEGIN
   SELECT COUNT(*) INTO v_cnt FROM public.question_prompts WHERE id = '88888888-8888-4888-8888-888888888888';
   IF v_cnt <> 1 THEN
     RAISE EXCEPTION 'CONTRACT_FAIL: enrolled student should see published question_prompt (got %)', v_cnt;
   END IF;
 
-  SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
+  BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM public.question_keys;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_cnt := 0;
+  END;
   IF v_cnt > 0 THEN
     RAISE EXCEPTION 'SECURITY_FAIL: enrolled student can directly SELECT question_keys!';
+  END IF;
+
+  -- Empty MCQ answer MUST raise EMPTY_ANSWER without consuming attempts
+  BEGIN
+    PERFORM public.grade_student_answer('88888888-8888-4888-8888-888888888888', '{}'::jsonb);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%EMPTY_ANSWER%' THEN
+      v_empty_blocked := true;
+    END IF;
+  END;
+  IF NOT v_empty_blocked THEN
+    RAISE EXCEPTION 'CONTRACT_FAIL: empty MCQ answer was not blocked with EMPTY_ANSWER!';
   END IF;
 
   -- Wrong answer on attempt #1 MUST NOT leak explanation
