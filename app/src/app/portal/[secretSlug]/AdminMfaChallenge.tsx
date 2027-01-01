@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 /**
  * Interactive in-app TOTP (2FA / aal2) enrollment & verification component for Admin Portal.
- * Closes Muse Round 4 dead-end: an aal1 admin can enroll or verify TOTP directly here
- * before any admin database tables are fetched.
+ * Includes Muse Round 7 accessibility & security polish:
+ * - Cleans up stale unverified TOTP factors before enrolling a new one
+ * - Hides manual TOTP secret behind an explicit reveal toggle
+ * - Allows pasting spaced 6-digit codes ("123 456") via maxLength=9
+ * - Uses AA-compliant text-ink heading and aria-live status announcements
  */
 export default function AdminMfaChallenge({ currentAal }: { currentAal: string }) {
   const router = useRouter();
@@ -19,6 +22,7 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
     qrCode: string;
     secret: string;
   } | null>(null);
+  const [showSecret, setShowSecret] = useState(false);
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
@@ -34,8 +38,16 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
         setIsError(true);
         setStatus("خطا در بررسی وضعیت تأیید دومرحله‌ای.");
       } else {
-        const totp = data?.totp?.find((f) => f.status === "verified");
-        setVerifiedFactorId(totp?.id ?? null);
+        const verified = data?.totp?.find((f) => f.status === "verified");
+        setVerifiedFactorId(verified?.id ?? null);
+
+        // Clean up any stale unverified TOTP factors so enrollment never hits factor limits
+        const unverified = (data?.all ?? []).filter(
+          (f) => f.factor_type === "totp" && f.status === "unverified"
+        );
+        for (const stale of unverified) {
+          await supabase.auth.mfa.unenroll({ factorId: stale.id }).catch(() => null);
+        }
       }
       setLoading(false);
     }
@@ -63,6 +75,7 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
         qrCode: data.totp.qr_code,
         secret: data.totp.secret,
       });
+      setShowSecret(false);
     }
     setSubmitting(false);
   }
@@ -80,7 +93,7 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
     }
 
     setSubmitting(true);
-    setStatus(null);
+    setStatus("در حال بررسی کد ۶ رقمی...");
     setIsError(false);
 
     const supabase = createClient();
@@ -101,10 +114,10 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
   }
 
   return (
-    <div className="space-y-4 rounded-3xl border border-amber/40 bg-surface p-6">
-      <div className="flex items-center gap-2 text-amber">
-        <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-        <h1 className="text-xl font-extrabold">تأیید دومرحله‌ای مدیر (2FA / aal2)</h1>
+    <div className="animate-fade-up space-y-4 rounded-3xl border border-amber/40 bg-surface p-6 shadow-sm">
+      <div className="flex items-center gap-2">
+        <ShieldCheck className="h-5 w-5 shrink-0 text-amber" aria-hidden="true" />
+        <h1 className="text-xl font-extrabold text-ink">تأیید دومرحله‌ای مدیر (2FA / aal2)</h1>
       </div>
 
       <p className="text-sm leading-7 text-ink">
@@ -112,7 +125,9 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
       </p>
 
       {loading ? (
-        <p className="text-xs text-muted">در حال بررسی وضعیت 2FA حساب...</p>
+        <p role="status" aria-live="polite" className="text-xs text-muted">
+          در حال بررسی وضعیت 2FA حساب...
+        </p>
       ) : !verifiedFactorId && !enrollData ? (
         <div className="space-y-3">
           <p className="text-xs text-muted">
@@ -130,19 +145,42 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
       ) : (
         <form onSubmit={handleVerify} className="space-y-4">
           {enrollData && (
-            <div className="space-y-2 rounded-2xl border border-line bg-paper p-4 text-center">
+            <div className="space-y-3 rounded-2xl border border-line bg-paper p-4 text-center">
               <p className="text-xs font-bold text-ink">
                 این کد QR را در Google Authenticator اسکن کنید:
               </p>
-              {/* Rendered via safe <img> data URI, never dangerouslySetInnerHTML */}
               <img
                 src={enrollData.qrCode}
                 alt="کد QR تأیید دومرحله‌ای TOTP"
                 className="mx-auto h-44 w-44 rounded-xl bg-white p-2"
               />
-              <p className="text-[11px] text-muted">
-                کلید دستی: <code dir="ltr" className="select-all font-mono">{enrollData.secret}</code>
-              </p>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowSecret((v) => !v)}
+                  aria-expanded={showSecret}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-muted hover:text-ink"
+                >
+                  {showSecret ? (
+                    <>
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      پنهان‌کردن کلید دستی
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                      نمایش کلید دستی (مراقب اشتراک‌گذاری صفحه باشید)
+                    </>
+                  )}
+                </button>
+                {showSecret && (
+                  <p className="mt-2 rounded-lg bg-surface p-2 text-[11px] text-ink">
+                    <code dir="ltr" className="select-all font-mono">
+                      {enrollData.secret}
+                    </code>
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -156,11 +194,11 @@ export default function AdminMfaChallenge({ currentAal }: { currentAal: string }
               inputMode="numeric"
               autoComplete="one-time-code"
               dir="ltr"
-              maxLength={6}
+              maxLength={9}
               required
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="123456"
+              placeholder="123 456"
               className="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 text-center font-mono text-lg tracking-widest"
             />
           </div>

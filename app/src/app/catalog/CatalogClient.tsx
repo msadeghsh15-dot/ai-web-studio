@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Clock, Lock, Unlock } from "lucide-react";
+import MajorVisualBadge from "@/components/MajorVisualBadge";
 import { requestCourseActivationAction } from "./actions";
 
 export type CatalogMajor = {
@@ -26,34 +27,6 @@ export type CatalogCourse = {
   price_label: string;
 };
 
-function HairlineMajorEmblem({ figure }: { figure: string }) {
-  // Minimal Hairline-inspired isometric line emblem per major (no generic Lucide card icons)
-  const variant = figure || "terrain";
-  return (
-    <svg
-      width="32"
-      height="32"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0 text-brand"
-    >
-      {variant === "compass" ? (
-        <>
-          <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.25" />
-          <polygon points="16,7 20,16 16,25 12,16" stroke="currentColor" strokeWidth="1.25" />
-        </>
-      ) : (
-        <>
-          <path d="M4 22 L16 28 L28 22 L16 16 Z" stroke="currentColor" strokeWidth="1.25" />
-          <path d="M4 16 L16 22 L28 16" stroke="currentColor" strokeWidth="1.25" />
-          <path d="M4 10 L16 16 L28 10 L16 4 Z" stroke="currentColor" strokeWidth="1.25" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 export default function CatalogClient({
   isLoggedIn,
   majors,
@@ -74,12 +47,18 @@ export default function CatalogClient({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const semesterById = new Map(semesters.map((s) => [s.id, s]));
   const majorById = new Map(majors.map((m) => [m.id, m]));
 
   const filteredSemesters = semesters.filter(
     (s) => selectedMajorId === "all" || s.major_id === selectedMajorId
   );
+
+  const visibleSemesterGroups = filteredSemesters
+    .map((sem) => ({
+      sem,
+      semCourses: courses.filter((c) => c.semester_id === sem.id),
+    }))
+    .filter((group) => group.semCourses.length > 0);
 
   function handleRequestActivation(courseId: string) {
     setFeedback(null);
@@ -95,16 +74,19 @@ export default function CatalogClient({
   return (
     <div className="space-y-6">
       {majors.length > 0 && (
-        <div role="tablist" aria-label="فیلتر رشته تحصیلی" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="فیلتر رشته تحصیلی"
+          className="animate-fade-up flex flex-wrap gap-2"
+        >
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedMajorId === "all"}
+            aria-pressed={selectedMajorId === "all"}
             onClick={() => setSelectedMajorId("all")}
-            className={`min-h-[44px] rounded-full border px-4 text-xs font-bold ${
+            className={`min-h-[44px] rounded-full border px-4 text-xs font-bold motion-safe:transition-all ${
               selectedMajorId === "all"
-                ? "border-brand bg-brand text-white dark:text-paper"
-                : "border-line bg-surface text-muted hover:text-ink"
+                ? "border-brand bg-brand text-white shadow-sm dark:text-paper"
+                : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
             }`}
           >
             همه رشته‌ها
@@ -113,13 +95,12 @@ export default function CatalogClient({
             <button
               key={m.id}
               type="button"
-              role="tab"
-              aria-selected={selectedMajorId === m.id}
+              aria-pressed={selectedMajorId === m.id}
               onClick={() => setSelectedMajorId(m.id)}
-              className={`min-h-[44px] rounded-full border px-4 text-xs font-bold ${
+              className={`min-h-[44px] rounded-full border px-4 text-xs font-bold motion-safe:transition-all ${
                 selectedMajorId === m.id
-                  ? "border-brand bg-brand text-white dark:text-paper"
-                  : "border-line bg-surface text-muted hover:text-ink"
+                  ? "border-brand bg-brand text-white shadow-sm dark:text-paper"
+                  : "border-line bg-surface text-muted hover:border-brand/40 hover:text-ink"
               }`}
             >
               {m.title}
@@ -132,27 +113,55 @@ export default function CatalogClient({
         <p
           role="status"
           aria-live="polite"
-          className="rounded-2xl border border-brand/30 bg-surface p-4 text-sm font-bold text-brand"
+          className="animate-fade-up rounded-2xl border border-brand/30 bg-surface p-4 text-sm font-bold text-brand"
         >
           {feedback}
         </p>
       )}
 
-      {courses.length === 0 ? (
-        <div className="rounded-3xl border border-line bg-surface p-8 text-center text-sm text-muted">
-          هنوز درسی منتشر نشده است. به محض افزودن و تأیید اولین درس در پنل مدیر، اینجا نمایش داده می‌شود.
+      {visibleSemesterGroups.length === 0 ? (
+        <div className="animate-fade-up flex flex-col items-center gap-4 rounded-3xl border border-line bg-surface p-8 text-center">
+          <img
+            src="/media/empty-desk.webp"
+            alt="میز مطالعه آماده و آرام"
+            width={240}
+            height={180}
+            loading="lazy"
+            className="h-40 w-auto rounded-2xl border border-line/60 object-cover shadow-sm"
+          />
+          <div className="max-w-md space-y-1.5">
+            <h2 className="text-base font-extrabold text-ink">
+              {courses.length === 0
+                ? "هنوز درسی منتشر نشده است"
+                : "برای این رشته هنوز درسی منتشر نشده است"}
+            </h2>
+            <p className="text-sm text-muted">
+              {courses.length === 0
+                ? "به محض افزودن و تأیید اولین درس در پنل مدیر، درس‌ها اینجا نمایش داده می‌شوند."
+                : "می‌توانید فیلتر را روی «همه رشته‌ها» بگذارید تا سایر درس‌های منتشرشده را ببینید."}
+            </p>
+          </div>
+          {selectedMajorId !== "all" && (
+            <button
+              type="button"
+              onClick={() => setSelectedMajorId("all")}
+              className="min-h-[44px] rounded-xl bg-brand px-5 text-xs font-bold text-white dark:text-paper"
+            >
+              نمایش همه رشته‌ها
+            </button>
+          )}
         </div>
       ) : (
         <div className="space-y-8">
-          {filteredSemesters.map((sem) => {
-            const semCourses = courses.filter((c) => c.semester_id === sem.id);
-            if (semCourses.length === 0) return null;
+          {visibleSemesterGroups.map(({ sem, semCourses }, groupIdx) => {
             const major = majorById.get(sem.major_id);
+            const staggerClass =
+              groupIdx === 0 ? "stagger-1" : groupIdx === 1 ? "stagger-2" : "stagger-3";
 
             return (
-              <section key={sem.id} className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <HairlineMajorEmblem figure={major?.hairline_figure ?? "terrain"} />
+              <section key={sem.id} className={`animate-fade-up ${staggerClass} space-y-3`}>
+                <div className="flex items-center gap-3">
+                  <MajorVisualBadge figure={major?.hairline_figure} size={48} />
                   <div>
                     <p className="text-xs font-bold text-muted">
                       {major?.title ?? "رشته"} ← ترم {sem.term_number}
@@ -170,7 +179,7 @@ export default function CatalogClient({
                     return (
                       <article
                         key={course.id}
-                        className="flex flex-col justify-between rounded-3xl border border-line bg-surface p-5"
+                        className="card-interactive flex flex-col justify-between rounded-3xl border border-line bg-surface p-5"
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -202,7 +211,7 @@ export default function CatalogClient({
                           {isUnlocked ? (
                             <Link
                               href={`/student/course/${course.id}`}
-                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white dark:text-paper"
+                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white motion-safe:transition-opacity hover:opacity-95 dark:text-paper"
                             >
                               ورود به محیط مطالعه درس
                             </Link>
@@ -210,7 +219,7 @@ export default function CatalogClient({
                             <>
                               <Link
                                 href={`/student/course/${course.id}`}
-                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-line bg-paper px-3 text-xs font-bold text-ink"
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-line bg-paper px-3 text-xs font-bold text-ink motion-safe:transition-colors hover:border-brand/40"
                               >
                                 مشاهده سرفصل‌ها
                               </Link>
@@ -218,7 +227,7 @@ export default function CatalogClient({
                                 type="button"
                                 disabled={isPending || isRequested}
                                 onClick={() => handleRequestActivation(course.id)}
-                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-brand px-3 text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-brand px-3 text-xs font-bold text-white motion-safe:transition-opacity hover:opacity-95 disabled:opacity-60 dark:text-paper"
                               >
                                 {isRequested ? "درخواست ثبت شده" : "درخواست فعال‌سازی"}
                               </button>
@@ -226,7 +235,7 @@ export default function CatalogClient({
                           ) : (
                             <Link
                               href="/auth/register"
-                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-line bg-paper px-4 text-sm font-bold text-ink"
+                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-line bg-paper px-4 text-sm font-bold text-ink motion-safe:transition-colors hover:border-brand/40"
                             >
                               ثبت‌نام برای درخواست فعال‌سازی
                             </Link>

@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Serve pre-optimized static WebP assets directly; disables Next.js Image Optimizer attack surface
+    unoptimized: true,
   },
 };
 

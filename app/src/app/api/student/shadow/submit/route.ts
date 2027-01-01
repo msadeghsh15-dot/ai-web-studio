@@ -6,8 +6,7 @@ const SubmitShadowSchema = z
   .object({
     courseId: z.string().uuid(),
     questionIds: z.array(z.string().uuid()).min(1).max(100),
-    correctCount: z.number().int().min(0).max(100),
-    totalCount: z.number().int().min(1).max(100),
+    sessionKey: z.string().uuid(),
   })
   .strict();
 
@@ -30,13 +29,18 @@ export async function POST(req: NextRequest) {
   const { data, error } = await supabase.rpc("record_shadow_battle_attempt", {
     p_course_id: parsed.data.courseId,
     p_question_ids: parsed.data.questionIds,
-    p_correct_count: parsed.data.correctCount,
-    p_total_count: parsed.data.totalCount,
+    p_session_key: parsed.data.sessionKey,
   });
 
   if (error) {
     console.error("[student/shadow/submit] RPC error:", error.code);
-    return NextResponse.json({ error: "ثبت رکورد مسابقه با خطا مواجه شد." }, { status: 400 });
+    const msg =
+      error.message?.includes("SHADOW_COOLDOWN_ACTIVE")
+        ? "لطفاً ۲ دقیقه پیش از ثبت دور بعدی حریف سایه صبر کنید."
+        : error.message?.includes("STUDENT_ROLE_REQUIRED")
+          ? "ثبت رکورد کلاس فقط برای حساب دانشجویان فعال است."
+          : "ثبت رکورد مسابقه با خطا مواجه شد.";
+    return NextResponse.json({ error: msg }, { status: 400 });
   }
 
   return NextResponse.json(data);

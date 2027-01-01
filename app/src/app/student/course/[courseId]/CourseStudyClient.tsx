@@ -191,6 +191,16 @@ export default function CourseStudyClient({
   const [shadowAnswered, setShadowAnswered] = useState(0);
   const [shadowBusy, setShadowBusy] = useState(false);
   const [shadowSaved, setShadowSaved] = useState(false);
+  const [shadowSessionKey, setShadowSessionKey] = useState<string>(() =>
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : "00000000-0000-4000-8000-000000000001"
+  );
+  const [savedNotes, setSavedNotes] = useState<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const n of userNotes) map[n.section_id] = n.note_md;
+    return map;
+  });
   const [shadowError, setShadowError] = useState<string | null>(null);
 
   // Exam countdown persisted in localStorage per course
@@ -257,6 +267,7 @@ export default function CourseStudyClient({
       if (!res.ok) {
         setNoteStatus((p) => ({ ...p, [sectionId]: data.error ?? "خطا در ذخیره یادداشت." }));
       } else {
+        setSavedNotes((p) => ({ ...p, [sectionId]: noteDrafts[sectionId] ?? "" }));
         setNoteStatus((p) => ({
           ...p,
           [sectionId]: data.deleted ? "یادداشت پاک شد." : "یادداشت شخصی ذخیره شد.",
@@ -419,8 +430,7 @@ export default function CourseStudyClient({
             body: JSON.stringify({
               courseId,
               questionIds: autoGradableQuestions.map((q) => q.id),
-              correctCount: nextCorrect,
-              totalCount: nextAnswered,
+              sessionKey: shadowSessionKey,
             }),
           });
           const submitData = await submitRes.json().catch(() => null);
@@ -586,6 +596,7 @@ export default function CourseStudyClient({
                     <textarea
                       id={`note-${s.id}`}
                       rows={2}
+                      maxLength={5000}
                       value={noteDrafts[s.id] ?? ""}
                       onChange={(e) =>
                         setNoteDrafts((p) => ({ ...p, [s.id]: e.target.value }))
@@ -593,16 +604,25 @@ export default function CourseStudyClient({
                       placeholder="نکته مهم یا خلاصه شخصی خودت را اینجا بنویس..."
                       className="w-full rounded-xl border border-line bg-surface p-2.5 text-xs"
                     />
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        disabled={noteSavingId === s.id}
-                        onClick={() => saveSectionNote(s.id)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
-                      >
-                        <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                        {noteSavingId === s.id ? "در حال ذخیره..." : "ذخیره یادداشت"}
-                      </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={noteSavingId === s.id}
+                          onClick={() => saveSectionNote(s.id)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-bold text-white disabled:opacity-60 dark:text-paper"
+                        >
+                          <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                          {noteSavingId === s.id
+                            ? "در حال ذخیره..."
+                            : (noteDrafts[s.id] ?? "") !== (savedNotes[s.id] ?? "")
+                              ? "ذخیره تغییرات یادداشت *"
+                              : "ذخیره یادداشت"}
+                        </button>
+                        <span className="text-[11px] text-muted" dir="ltr">
+                          {(noteDrafts[s.id] ?? "").length}/5000
+                        </span>
+                      </div>
                       {noteStatus[s.id] && (
                         <span role="status" aria-live="polite" className="text-xs font-bold text-brand">
                           {noteStatus[s.id]}
@@ -780,16 +800,27 @@ export default function CourseStudyClient({
                 <button
                   type="button"
                   onClick={() => setFlipped((f) => !f)}
-                  className="flex min-h-[180px] w-full flex-col items-center justify-center rounded-2xl border border-line bg-paper p-6 text-center"
+                  aria-pressed={flipped}
+                  className="flip-scene block w-full text-center focus-visible:outline-none"
                 >
-                  <span className="mb-2 text-[11px] font-bold text-muted">
-                    {flipped ? "پشت کارت (پاسخ)" : "روی کارت (برای دیدن پاسخ لمس کن)"}
-                  </span>
-                  <p className="text-base font-bold leading-8">
-                    {flipped
-                      ? sortedFlashcards[cardIdx]?.back_text
-                      : sortedFlashcards[cardIdx]?.front_text}
-                  </p>
+                  <div className={`flip-card ${flipped ? "is-flipped" : ""}`}>
+                    <div className="flip-face rounded-2xl border border-line bg-paper p-6 shadow-sm">
+                      <span className="mb-2 text-[11px] font-bold text-muted">
+                        روی کارت (برای دیدن پاسخ لمس کن)
+                      </span>
+                      <p className="text-base font-bold leading-8">
+                        {sortedFlashcards[cardIdx]?.front_text}
+                      </p>
+                    </div>
+                    <div className="flip-face flip-face-back rounded-2xl border border-brand/40 bg-surface p-6 shadow-md">
+                      <span className="mb-2 text-[11px] font-bold text-brand">
+                        پشت کارت (پاسخ)
+                      </span>
+                      <p className="text-base font-bold leading-8">
+                        {sortedFlashcards[cardIdx]?.back_text}
+                      </p>
+                    </div>
+                  </div>
                 </button>
                 <div className="grid grid-cols-4 gap-2">
                   <button
@@ -850,6 +881,7 @@ export default function CourseStudyClient({
                     type="text"
                     required
                     minLength={2}
+                    maxLength={1000}
                     value={newFront}
                     onChange={(e) => setNewFront(e.target.value)}
                     className="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 text-sm"
@@ -864,6 +896,7 @@ export default function CourseStudyClient({
                     type="text"
                     required
                     minLength={2}
+                    maxLength={2000}
                     value={newBack}
                     onChange={(e) => setNewBack(e.target.value)}
                     className="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 text-sm"
@@ -898,7 +931,15 @@ export default function CourseStudyClient({
             {personalCards.length > 0 && (
               <div className="grid gap-3 pt-2 sm:grid-cols-2">
                 {personalCards.map((c) => (
-                  <div key={c.id} className="rounded-2xl border border-line bg-paper p-3 text-xs">
+                  <div key={c.id} className="card-interactive rounded-2xl border border-line bg-paper p-3 text-xs">
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">
+                        شخصی
+                      </span>
+                      {c.submitted_for_official && (
+                        <span className="text-[10px] font-bold text-progress">پیشنهاد رسمی</span>
+                      )}
+                    </div>
                     <p className="font-bold text-ink">{c.front_text}</p>
                     <p className="mt-1 text-muted">{c.back_text}</p>
                   </div>
@@ -926,7 +967,7 @@ export default function CourseStudyClient({
               برای شروع حریف سایه باید حداقل یک سؤال چهارگزینه‌ای، درست/غلط یا جای‌خالی منتشرشده در این درس وجود داشته باشد.
             </p>
           ) : !activeShadowQ ? (
-            <div className="space-y-3 rounded-2xl border border-brand/30 bg-paper p-5">
+            <div className="animate-celebrate space-y-3 rounded-2xl border border-brand/30 bg-paper p-5">
               <p className="text-base font-extrabold">
                 پایان دور! امتیاز واقعی تو: {shadowCorrect} از {shadowAnswered} ({shadowPercent}%)
               </p>
@@ -949,6 +990,11 @@ export default function CourseStudyClient({
                   setShadowCorrect(0);
                   setShadowAnswered(0);
                   setShadowSaved(false);
+                  setShadowSessionKey(
+                    typeof crypto !== "undefined" && "randomUUID" in crypto
+                      ? crypto.randomUUID()
+                      : `${Date.now()}-0000-4000-8000-000000000001`
+                  );
                 }}
                 className="min-h-[44px] rounded-xl bg-brand px-4 text-sm font-bold text-white dark:text-paper"
               >
