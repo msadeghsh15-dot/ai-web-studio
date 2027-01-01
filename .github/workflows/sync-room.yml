@@ -1,117 +1,81 @@
-name: Sync ROOM_STATE
+name: Sync Studio Bundle
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - 'room/**'
       - 'studio-bundle.txt'
-      - '.github/workflows/sync-room.yml'
-  issues:
-    types: [ opened, edited, reopened ]
-  issue_comment:
-    types: [ created, edited ]
-  workflow_dispatch:
 
-permissions:
-  contents: write
-  issues: read
+permissions: {}
+
+concurrency:
+  group: sync-room-bundle
+  cancel-in-progress: false
 
 jobs:
-  sync:
-    if: github.actor == 'msadeghsh15-dot'
+  unpack:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Unpack studio-bundle.txt if present
+      - name: Unpack studio-bundle.txt safely
         run: |
-          python3 - << 'UNPACK'
-          import base64, json, os
+          python3 - << 'PY'
+          import base64
+          import json
           from pathlib import Path
-          p = Path("studio-bundle.txt")
-          if p.exists():
-              data = json.loads(p.read_text(encoding="utf-8"))
-              if isinstance(data, dict):
-                  for rel, content in data.items():
-                      if not isinstance(rel, str) or not isinstance(content, str):
-                          continue
-                      if rel.startswith(".github/workflows/") or ".." in Path(rel).parts:
-                          continue
-                      target = Path(rel)
-                      target.parent.mkdir(parents=True, exist_ok=True)
-                      if content.startswith("base64:"):
-                          target.write_bytes(base64.b64decode(content[7:]))
-                      else:
-                          target.write_text(content, encoding="utf-8")
-              p.unlink()
-          UNPACK
 
-      - name: Build ROOM_STATE.md
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
+          bundle_path = Path("studio-bundle.txt")
+          if not bundle_path.exists():
+              raise SystemExit("studio-bundle.txt not found")
+
+          data = json.loads(bundle_path.read_text(encoding="utf-8"))
+          if not isinstance(data, dict):
+              raise SystemExit("Bundle root must be a JSON object")
+          if len(data) > 80:
+              raise SystemExit(f"Too many entries in bundle: {len(data)}")
+
+          root = Path(".").resolve()
+          max_bytes = 6 * 1024 * 1024
+
+          for rel, content in data.items():
+              if not isinstance(rel, str) or not isinstance(content, str):
+                  raise SystemExit("Invalid bundle entry type")
+              rel_path = Path(rel)
+              if rel_path.is_absolute() or ".." in rel_path.parts:
+                  raise SystemExit(f"Unsafe path rejected: {rel}")
+              if rel_path.parts and rel_path.parts[0] in {".git", ".github"}:
+                  raise SystemExit(f"Protected path rejected: {rel}")
+              target = (root / rel_path).resolve()
+              if root not in target.parents:
+                  raise SystemExit(f"Path traversal rejected: {rel}")
+              if target.is_symlink():
+                  raise SystemExit(f"Symlink target rejected: {rel}")
+
+              target.parent.mkdir(parents=True, exist_ok=True)
+              if content.startswith("base64:"):
+                  raw = base64.b64decode(content[7:], validate=True)
+                  if len(raw) > max_bytes:
+                      raise SystemExit(f"Binary entry too large: {rel}")
+                  target.write_bytes(raw)
+              else:
+                  raw = content.encode("utf-8")
+                  if len(raw) > max_bytes:
+                      raise SystemExit(f"Text entry too large: {rel}")
+                  target.write_bytes(raw)
+
+          bundle_path.unlink()
+          PY
+
+      - name: Commit unpacked files
         run: |
-          python3 - << 'PYEOF'
-          import glob, json, os, urllib.request
-          from datetime import datetime, timezone
-
-          parts = []
-          now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-          repo = os.environ.get("REPO", "")
-          parts.append(f"# ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی\n\n- مخزن: `{repo}`\n- آخرین همگام‌سازی: `{now}`\n")
-
-          for path in sorted(glob.glob("room/*.md")):
-              parts.append(f"\n---\n\n<!-- FILE: {path} -->\n")
-              with open(path, "r", encoding="utf-8") as f:
-                  parts.append(f.read().strip() + "\n")
-
-          token = os.environ.get("GH_TOKEN", "")
-          if repo and token:
-              headers = {
-                  "Authorization": f"Bearer {token}",
-                  "Accept": "application/vnd.github+json",
-                  "User-Agent": "ai-web-studio-sync"
-              }
-              try:
-                  req = urllib.request.Request(
-                      f"https://api.github.com/repos/{repo}/issues?state=open&per_page=10",
-                      headers=headers,
-                  )
-                  with urllib.request.urlopen(req, timeout=15) as resp:
-                      issues = json.loads(resp.read().decode("utf-8"))
-                  if issues:
-                      parts.append("\n---\n\n# جلسات فعال (GitHub Issues)\n")
-                      for issue in issues:
-                          if "pull_request" in issue:
-                              continue
-                          parts.append(f"\n## Issue #{issue['number']}: {issue['title']}\n")
-                          parts.append((issue.get("body") or "").strip() + "\n")
-                          c_url = issue.get("comments_url")
-                          if c_url and issue.get("comments", 0) > 0:
-                              creq = urllib.request.Request(c_url + "?per_page=30", headers=headers)
-                              with urllib.request.urlopen(creq, timeout=15) as cresp:
-                                  comments = json.loads(cresp.read().decode("utf-8"))
-                              for c in comments:
-                                  author = c.get("user", {}).get("login", "unknown")
-                                  parts.append(f"\n#### کامنت توسط `{author}` ({c.get('created_at', '')})\n")
-                                  parts.append((c.get("body") or "").strip() + "\n")
-              except Exception as e:
-                  parts.append(f"\n> نکته همگام‌سازی Issues: {e}\n")
-
-          with open("ROOM_STATE.md", "w", encoding="utf-8") as out:
-              out.write("\n".join(parts).strip() + "\n")
-          PYEOF
-
-      - name: Commit and push updates
-        run: |
-          git config user.name "AI Web Studio Bot"
-          git config user.email "actions@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "chore: unpack studio files and sync ROOM_STATE.md"
+            git commit -m "chore: unpack studio-bundle.txt via sync-room"
             git push
           fi
