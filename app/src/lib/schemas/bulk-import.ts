@@ -26,13 +26,39 @@ const McqOptionSchema = z
   })
   .strict();
 
+const MatchingItemSchema = z
+  .object({
+    id: z.string().trim().min(1).max(32),
+    text: z.string().trim().min(1).max(300),
+  })
+  .strict();
+
+const HotspotZoneSchema = z
+  .object({
+    id: z.string().trim().min(1).max(32).optional(),
+    label: z.string().trim().min(1).max(120).optional(),
+    x: z.number().min(0).max(100),
+    y: z.number().min(0).max(100),
+    radius: z.number().min(1).max(50).default(8),
+  })
+  .strict();
+
 /**
- * Supported auto-gradable & reviewable question types with strict per-type payload contracts
- * (Muse Round 4 + Round 5 fix: rejects empty options or mismatched keys at import time).
+ * Full 8-question-type schema contract (mcq, true_false, fill_blank, descriptive,
+ * image, matching, ordering, image_hotspot) with strict per-type validation.
  */
 const QuestionImportSchema = z
   .object({
-    q_type: z.enum(["mcq", "true_false", "fill_blank", "descriptive"]),
+    q_type: z.enum([
+      "mcq",
+      "true_false",
+      "fill_blank",
+      "descriptive",
+      "image",
+      "matching",
+      "ordering",
+      "image_hotspot",
+    ]),
     prompt: z.string().trim().min(3).max(4000),
     asset_path: z.string().trim().max(300).optional().nullable(),
     prompt_payload: z.record(z.unknown()).default({}),
@@ -100,6 +126,47 @@ const QuestionImportSchema = z
           code: z.ZodIssueCode.custom,
           path: ["correct_payload"],
           message: "در سؤال تشریحی باید model_answer یا answer مشخص شود.",
+        });
+      }
+    } else if (q.q_type === "image") {
+      const hasAsset = Boolean(q.asset_path || q.prompt_payload.image_url);
+      if (!hasAsset) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["asset_path"],
+          message: "سؤال تصویری باید asset_path یا prompt_payload.image_url داشته باشد.",
+        });
+      }
+    } else if (q.q_type === "matching") {
+      const leftRes = z.array(MatchingItemSchema).min(2).max(12).safeParse(q.prompt_payload.left);
+      const rightRes = z.array(MatchingItemSchema).min(2).max(12).safeParse(q.prompt_payload.right);
+      const pairsRes = z.record(z.string().min(1)).safeParse(q.correct_payload.pairs);
+      if (!leftRes.success || !rightRes.success || !pairsRes.success) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["prompt_payload"],
+          message: "سؤال تطبیقی باید آرایه‌های left و right و نقشه جفت‌های صحیح pairs داشته باشد.",
+        });
+      }
+    } else if (q.q_type === "ordering") {
+      const itemsRes = z.array(MatchingItemSchema).min(2).max(12).safeParse(q.prompt_payload.items);
+      const orderRes = z.array(z.string().min(1)).min(2).max(12).safeParse(q.correct_payload.order);
+      if (!itemsRes.success || !orderRes.success) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["prompt_payload"],
+          message: "سؤال مرتب‌سازی باید آرایه items و ترتیب صحیح order را شامل شود.",
+        });
+      }
+    } else if (q.q_type === "image_hotspot") {
+      const hasAsset = Boolean(q.asset_path || q.prompt_payload.image_url);
+      const zonesRes = z.array(HotspotZoneSchema).min(1).max(10).safeParse(q.correct_payload.zones);
+      const hasZoneId = typeof q.correct_payload.zone_id === "string" && q.correct_payload.zone_id.trim().length > 0;
+      if (!hasAsset || (!zonesRes.success && !hasZoneId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["correct_payload"],
+          message: "سؤال نقطه تصویری (Hotspot) باید تصویر و حداقل یک ناحیه صحیح (zones یا zone_id) داشته باشد.",
         });
       }
     }

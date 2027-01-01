@@ -2,55 +2,110 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Calm Study Notebook Palette (ADR-01 + Muse R3/R4 AA contrast & print fixes) */
+/* ============================================================
+   ADR-01 Bespoke Luxury Editorial Palette ("دفتر مطالعه")
+   Guided by impeccable + design-taste-frontend + animate skills
+   Warm limestone parchment + deep architectural forest + antique brass
+   ============================================================ */
 :root {
-  --bg-paper: #F7F3EC;
-  --bg-surface: #FFFDF8;
-  --text-ink: #1C2420;
-  --text-muted: #55635B;
-  --accent-brand: #14532D;
-  --accent-progress: #0F766E;
-  /* Darkened amber (#B45309) meets WCAG AA 4.5:1 contrast on #F7F3EC */
-  --accent-amber: #B45309;
-  --border-line: #E2DACD;
+  --bg-paper: #F5F1E8;
+  --bg-surface: #FFFDF9;
+  --bg-elevated: #FFFFFF;
+  --text-ink: #16201B;
+  --text-muted: #526058;
+  --accent-brand: #11472B;
+  --accent-progress: #0E6B63;
+  /* WCAG AA 4.5:1+ burnished antique brass on warm parchment */
+  --accent-amber: #A1560B;
+  --border-line: #E0D7C6;
+  --hairline-gold: rgba(161, 86, 11, 0.24);
+  --shadow-atelier: 0 22px 48px -28px rgba(17, 71, 43, 0.22), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  --shadow-card-hover: 0 24px 44px -22px rgba(17, 71, 43, 0.24);
+
+  /* Exact Emil Kowalski motion curves (animate skill) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 .dark {
-  --bg-paper: #101613;
-  --bg-surface: #18201B;
-  --text-ink: #E8EDE9;
-  --text-muted: #9BAFA4;
+  --bg-paper: #0C120F;
+  --bg-surface: #131B17;
+  --bg-elevated: #18231E;
+  --text-ink: #EFECE4;
+  --text-muted: #98ACA1;
   --accent-brand: #34D399;
   --accent-progress: #2DD4BF;
-  --accent-amber: #FBBF24;
-  --border-line: #28352E;
+  --accent-amber: #E2A94B;
+  --border-line: #24332B;
+  --hairline-gold: rgba(226, 169, 75, 0.28);
+  --shadow-atelier: 0 24px 56px -24px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --shadow-card-hover: 0 26px 48px -20px rgba(0, 0, 0, 0.65);
 }
 
 body {
   background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(17, 71, 43, 0.055), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 100% 25%, rgba(161, 86, 11, 0.045), transparent 60%);
   color: var(--text-ink);
   font-feature-settings: "ss01";
   line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Global keyboard accessibility focus ring (Muse R3 fix) */
+/* Architectural luxury surface panel */
+.luxury-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-atelier);
+}
+
+.luxury-frame {
+  border: 1px solid var(--hairline-gold);
+  box-shadow: 0 28px 60px -28px rgba(17, 71, 43, 0.34);
+}
+
+/* Tactile primary button — compositor-only transitions, no transition:all */
+.btn-luxury-primary {
+  background-color: var(--accent-brand);
+  color: #FFFDF9;
+  box-shadow: 0 10px 24px -12px rgba(17, 71, 43, 0.55), 0 1px 0 rgba(255, 255, 255, 0.16) inset;
+  transition: transform 150ms var(--ease-out), box-shadow 180ms var(--ease-out), opacity 150ms ease;
+}
+.dark .btn-luxury-primary {
+  color: var(--bg-paper);
+}
+.btn-luxury-primary:active {
+  transform: scale(0.985);
+}
+
+/* Global keyboard accessibility focus ring */
 :focus-visible {
   outline: 2px solid var(--accent-brand);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 /* ============================================================
-   ADR-01 Motion & Micro-Interaction System (prefers-reduced-motion safe)
+   Purposeful Motion System (animate skill — GPU-only transform & opacity)
    ============================================================ */
 @keyframes fadeUpSoft {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeOnlyGentle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -59,22 +114,22 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
   }
 }
 
 @keyframes celebratePop {
   0% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 0 rgba(20, 83, 45, 0.28);
+    box-shadow: 0 0 0 0 rgba(17, 71, 43, 0.28);
   }
   60% {
-    transform: scale(1.015);
-    box-shadow: 0 0 0 12px rgba(20, 83, 45, 0);
+    transform: scale(1.012);
+    box-shadow: 0 0 0 12px rgba(17, 71, 43, 0);
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(20, 83, 45, 0);
+    box-shadow: 0 0 0 0 rgba(17, 71, 43, 0);
   }
 }
 
@@ -89,35 +144,54 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .animate-fade-up {
-    animation: fadeUpSoft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeUpSoft 280ms var(--ease-out) both;
   }
   .stagger-1 {
-    animation-delay: 60ms;
+    animation-delay: 50ms;
   }
   .stagger-2 {
-    animation-delay: 120ms;
+    animation-delay: 100ms;
   }
   .stagger-3 {
-    animation-delay: 180ms;
+    animation-delay: 150ms;
   }
   .stagger-4 {
-    animation-delay: 240ms;
+    animation-delay: 200ms;
   }
   .animate-float-slow {
-    animation: floatGentle 6s ease-in-out infinite;
+    animation: floatGentle 7s var(--ease-in-out) infinite;
   }
   .animate-celebrate {
-    animation: celebratePop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: celebratePop 520ms var(--ease-out) both;
   }
+}
+
+/* Pointer-gated hover motion (animate skill: prevents sticky hover on touch devices) */
+@media (hover: hover) and (pointer: fine) {
   .card-interactive {
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 200ms ease;
+    transition: transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out),
+      border-color 180ms ease;
   }
   .card-interactive:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 28px -12px rgba(20, 83, 45, 0.16);
-    border-color: rgba(20, 83, 45, 0.35);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--hairline-gold);
+  }
+  .btn-luxury-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -12px rgba(17, 71, 43, 0.62);
+  }
+}
+
+/* Reduced motion: gentler opacity-only transitions instead of jarring teleport */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: fadeOnlyGentle 180ms ease both;
+  }
+  .animate-float-slow,
+  .animate-celebrate {
+    animation: none !important;
   }
 }
 
@@ -128,9 +202,9 @@ body {
 .flip-card {
   position: relative;
   width: 100%;
-  min-height: 196px;
+  min-height: 204px;
   transform-style: preserve-3d;
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 420ms var(--ease-out);
 }
 .flip-card.is-flipped {
   transform: rotateY(180deg);
@@ -161,15 +235,7 @@ body {
   animation: skeletonShimmer 1.6s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Dedicated print layout for Persian RTL professor reports (Muse R4 fix) */
+/* Dedicated print layout for Persian RTL professor reports */
 @media print {
   body {
     background: #ffffff !important;

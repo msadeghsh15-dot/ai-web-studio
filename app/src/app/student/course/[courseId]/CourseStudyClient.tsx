@@ -18,6 +18,7 @@ import {
   Swords,
 } from "lucide-react";
 import MarkdownView from "@/components/MarkdownView";
+import AdvancedQuestionWidget from "@/components/AdvancedQuestionWidget";
 
 type Chapter = { id: string; title: string; preview_summary: string | null };
 type Section = {
@@ -737,6 +738,19 @@ export default function CourseStudyClient({
                         </button>
                       </div>
                     </div>
+                  )}
+
+                  {(q.q_type === "image" ||
+                    q.q_type === "matching" ||
+                    q.q_type === "ordering" ||
+                    q.q_type === "image_hotspot") && (
+                    <AdvancedQuestionWidget
+                      questionId={q.id}
+                      qType={q.q_type}
+                      promptPayload={q.prompt_payload}
+                      isBusy={isBusy}
+                      onSubmit={(submitted) => submitGrade(q.id, submitted)}
+                    />
                   )}
 
                   {res && (
