@@ -3,8 +3,8 @@
 > **دستورالعمل مشترک برای Gemini، Muse و Manus:**
 > این پوشه شامل کتابخانه استاندارد اسکیل‌های فعال مدیر پروژه است. قبل از طراحی UI/UX، انیمیشن، کدنویسی فرانت‌اند/بک‌اند، ساخت ربات تلگرام، تست، امنیت یا تولید محتوای دانشجویی، ابتدا اسکیل‌های مرتبط در فهرست زیر را بررسی کنید و برای اسکیل‌هایی که فایل کامل `SKILL.md` دارند، مستقیماً فایل `SKILL.md` آن‌ها را بخوانید و دقیقاً طبق استاندارد همان اسکیل عمل کنید.
 
-- **تعداد کل اسکیل‌های فعال فهرست‌شده:** `98` اسکیل
-- **تعداد اسکیل‌های دارای فایل کامل `SKILL.md` در همین مخزن:** `30` اسکیل کلیدی (وب، طراحی، انیمیشن، بک‌اند، امنیت، تست، تلگرام و دانشجویی/آزمون)
+- **تعداد کل اسکیل‌های فعال فهرست‌شده:** `100` اسکیل
+- **تعداد اسکیل‌های دارای فایل کامل `SKILL.md` در همین مخزن:** `32` اسکیل کلیدی (وب، طراحی، انیمیشن، بک‌اند، امنیت، تست، تلگرام و دانشجویی/آزمون)
 - **لینک خام این فهرست برای خواندن مستقیم توسط Muse و Manus:** `https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/INDEX.md`
 
 ---
@@ -13,6 +13,8 @@
 
 | نام اسکیل | وضعیت فایل کامل | توضیح و زمان استفاده |
 | --- | --- | --- |
+| `unslop-hallmark-ui-redesign` | [`SKILL.md`](https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/unslop-hallmark-ui-redesign/SKILL.md) | Audit, redesign, and build non-generic web UIs using Unslop (9-pass redline), Hallmark (50-material themes & Floor/Reflex/Finish gates), Astryx (@astryxdesign/core), and 21st.dev components/MCP. |
+| `hairline-isometric-motion` | [`SKILL.md`](https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/hairline-isometric-motion/SKILL.md) | Pointer-reactive isometric line-art illustrations (@lucasmarkes/hairline, 33 figures, 6 CSS tokens) and custom zero-dependency HTML/SVG figures via hairline-create & hairline-adopt. |
 | `vibe-coding-stitch-motion` | [`SKILL.md`](https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/vibe-coding-stitch-motion/SKILL.md) | Convert Stitch designs/prototypes into production animated websites with 15-point audit, 10-step pipeline, tokens, and MotionSites-style Framer Motion/CSS micro-interactions. |
 | `impeccable` | [`SKILL.md`](https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/impeccable/SKILL.md) | Award-level frontend design director workflow: surface-mode calibration (Persuade, Operate, Read, Experience), heuristic UX critique, and targeted polish passes. |
 | `ui-ux-pro-max` | [`SKILL.md`](https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/ui-ux-pro-max/SKILL.md) | Comprehensive UI/UX design intelligence for web/mobile/desktop, RTL (Persian/Arabic), accessibility, responsive layout, typography, palettes, forms, and charts. |

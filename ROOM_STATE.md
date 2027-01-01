@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2026-12-31 21:23 UTC`
+- آخرین همگام‌سازی: `2027-01-01 07:41 UTC`
 
 
 ---
@@ -42,8 +42,8 @@
 3. آخرین وضعیت همیشه در فایل `ROOM_STATE.md` تجمیع می‌شود.
 
 ## ۵. کتابخانه اسکیل‌های مشترک تیم (الزامی برای Gemini × Muse × Manus)
-- **فهرست کامل همه ۹۸ اسکیل فعال تیم:** `https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/INDEX.md`
-- **اسکیل‌های کلیدی این پروژه:** `ui-ux-pro-max`، `impeccable`، `vibe-coding-stitch-motion`، `animate`، `vercel-react-best-practices`، `vercel-composition-patterns`، `supabase`، `supabase-postgres-best-practices`، `security-best-practices`، `karpathy-guidelines`، `spec-driven-development`، `mcq-exam-designer`، `exam-ready` و `playwright-best-practices`.
+- **فهرست کامل همه ۱۰۰ اسکیل فعال تیم:** `https://raw.githubusercontent.com/msadeghsh15-dot/ai-web-studio/main/skills/INDEX.md`
+- **اسکیل‌های کلیدی این پروژه:** `ui-ux-pro-max`، `impeccable`، `vibe-coding-stitch-motion`، `unslop-hallmark-ui-redesign` (Astryx + Hallmark + 21st.dev + Unslop)، `hairline-isometric-motion` (Hairline + hairline-create)، `animate`، `vercel-react-best-practices`، `vercel-composition-patterns`، `supabase`، `supabase-postgres-best-practices`، `security-best-practices`، `karpathy-guidelines`، `spec-driven-development`، `mcq-exam-designer`، `exam-ready` و `playwright-best-practices`.
 
 
 ---
