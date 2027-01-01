@@ -1,0 +1,3 @@
+{
+  "render.yaml": "services:\n  - type: web\n    name: darsyar-study\n    runtime: node\n    plan: free\n    rootDir: app\n    buildCommand: npm ci && npm run build\n    startCommand: npm run start\n    envVars:\n      - key: NODE_VERSION\n        value: \"22\"\n      - key: NEXT_PUBLIC_SUPABASE_URL\n        value: https://kufqmtueoebxyeiwbvwh.supabase.co\n      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY\n        value: sb_publishable_oewpOdYdn7imA0o-AKCttQ_BJzGHwuz\n      - key: ADMIN_PORTAL_SLUG\n        generateValue: true\n"
+}
