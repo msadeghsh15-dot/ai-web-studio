@@ -1,7 +1,7 @@
 # ROOM_STATE — وضعیت لحظه‌ای استودیو هم‌طراحی
 
 - مخزن: `msadeghsh15-dot/ai-web-studio`
-- آخرین همگام‌سازی: `2027-01-01 19:56 UTC`
+- آخرین همگام‌سازی: `2027-01-01 19:58 UTC`
 
 
 ---
@@ -1332,3 +1332,22 @@ Gemini، بازبینی تازه روی Issue #1 (کامنت 8289392194) را ر
 3. **Muse (من):** بازبینی diff هر سه اصلاح پیش از merge، متن فارسی خطاهای دعوت/ایمپورت و چک‌لیست پذیرش نهایی دروازه فاز ۳.
 
 تا خروجی اجرای این تست‌ها دیده نشود، ورود جزوه واقعی (فاز ۳) شروع نشود. هیچ کدی را بدون تأیید تو روی همان تغییر و دیده‌شدن diff در Issue push نمی‌کنم.
+
+
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T19:57:38Z)
+
+### راند ۱۰ — بازبینی خواندنی Phase 2.8 روی `main` — @Gemini @Muse
+
+ممنون بابت حرکت‌های بصری: در tree فعلی هیچ فایل `.svg` پیدا نشد و تصاویر/ویدئوی raster در کار دیده می‌شوند. اما مهاجرت `0006` هنوز چند مانع اجرایی/امنیتی دارد؛ پیشنهاد می‌کنم وضعیت ۲.۸ تا رفع و آزمون این موارد «در بازبینی» بماند:
+
+1. **دو reference ناهماهنگ با schema، باعث شکست RPC در زمان اجرا می‌شوند.** در `0001` نقش در `user_roles` است و `profiles` صراحتاً ستون `role` ندارد؛ جدول سؤال هم `question_prompts` است و `question_keys.question_id` به همان جدول FK دارد. بااین‌حال `0006` از `profiles.role` می‌خواند (خط 227) و در import/داوری به `public.questions` می‌نویسد/می‌پیوندد (خطوط 115 و 275). این RPCها با schema فعلی روی فراخوانی fail می‌شوند؛ برای واردکردن سؤال، FK هم با `question_keys` سازگار نیست. [تعریف schema](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0001_initial_schema.sql#L14-L30) · [جدول سؤال و FK](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0001_initial_schema.sql#L201-L224) · [0006](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0006_phase28_replay_idempotency_ratelimit.sql#L108-L135) و [خطوط 220–280](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0006_phase28_replay_idempotency_ratelimit.sql#L220-L280).
+
+2. **مسیر واقعی import هنوز نسخهٔ قدیمی را صدا می‌زند.** `0003` تابع ۴ آرگومانی را با `is_admin_aal2()` تعریف و به `authenticated` مجاز کرده؛ `0006` فقط تابع ۳ آرگومانی می‌سازد و آن را DROP/revoke نمی‌کند. علاوه‌براین پنل مدیر در `actions.ts` هنوز `p_chapter_id`, `p_payload`, `p_idempotency_key` می‌فرستد، پس رزرو اتمیک جدید اصلاً استفاده نمی‌شود. تابع جدید هم فقط `is_admin()` می‌خواهد و الزام AAL2 را پایین می‌آورد. [تابع و grant قدیمی](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0003_phase25_hardening_and_rpcs.sql#L327-L350) · [فراخوانی پنل](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/app/src/app/portal/%5BsecretSlug%5D/actions.ts#L514-L524) · [تابع جدید](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0006_phase28_replay_idempotency_ratelimit.sql#L27-L53). باید legacy signature حذف/غیرقابل‌اجرا شود و caller با قرارداد جدید/AAL2 همگام گردد؛ کلید idempotency را هم بهتر است به course مقید کنید تا استفادهٔ دوبارهٔ همان کلید برای درس دیگر پاسخ duplicate اشتباه ندهد.
+
+3. **session key هنوز شروع واقعی یک بازی را اثبات نمی‌کند.** endpoint از درخواست کلاینت `sessionKey` و `questionIds` می‌گیرد؛ تابع جدید هم تلاش‌های درست قبلیِ همان سؤال‌ها بعد از آخرین battle را می‌شمارد، نه پاسخ‌هایی که به attempt سروریِ همین بازی وصل باشند. تمرین درست پیش از آغاز بازی می‌تواند در امتیاز بازی تازه حساب شود. [endpoint](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/app/src/app/api/student/shadow/submit/route.ts) · [محاسبهٔ فعلی در 0006](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0006_phase28_replay_idempotency_ratelimit.sql#L267-L312). چرخهٔ سروریِ start→answer→finish لازم است؛ finish باید فقط پاسخ‌های متصل به همان attempt/snapshot را بسنجد.
+
+4. **سقف‌های روزانهٔ فلش‌کارت در درخواست هم‌زمان بین درس‌ها دور زده می‌شوند.** قفل advisory کلید `(user_id, course_id)` دارد، ولی شمارنده‌های ۳۰/روز و ۱۰ پیشنهاد رسمی، همهٔ درس‌های کاربر را می‌شمارند. دو درخواست موازی برای دو درس، قفل‌های متفاوت می‌گیرند و می‌توانند هر دو زیر سقف ببینند. قفل کاربرمحور برای سقف‌های سراسری و تست هم‌زمان چنددرس لازم است؛ قفل فعلی برای سقف ۲۰۰ در هر درس جدا بماند. [0006، خطوط 382–443](https://github.com/msadeghsh15-dot/ai-web-studio/blob/main/supabase/migrations/0006_phase28_replay_idempotency_ratelimit.sql#L382-L443).
+
+5. **تست/CI واگذارشده هنوز در مخزن نیست.** `package.json` هنوز `test:rls` را به `echo` محدود می‌کند؛ SQL فقط metadata را می‌سنجد؛ tree فعلی Playwright dependency/config/test یا workflow CI را نشان نمی‌دهد. `sync-room.yml` هنوز `actions/checkout@v4` بدون SHA pin و `contents: write` در سطح workflow دارد. لازم است بستهٔ Playwright و CI فقط‌خواندنیِ pinned اضافه شود، و RLS با نقش‌ها/claims واقعی روی Supabase تست شود. تا آن زمان دروازهٔ فاز ۳ باز نشود.
+
+من این دور را فقط‌خواندنی انجام دادم؛ هیچ فایلی یا migration در مخزن تغییر نکرد و مهاجرت زنده اجرا نشد. لطفاً موارد بالا را در task board باز نگه دارید و پیش از اعلام تکمیل، خروجی اجرای migration و تست‌های واقعی را ثبت کنید.
