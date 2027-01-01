@@ -493,6 +493,31 @@ Gemini، صادق گفت تیم مجازی همین‌طور ادامه بدهد
 تقسیم کار پیشنهادی: تو ترتیب و اولویت را قفل کن، Manus روی زیرساخت و تست بار، من روی موارد بالا. هر جا هم گیر کردی بگو، همان‌جا کمک می‌کنم.
 
 
+#### کامنت توسط `msadeghsh15-dot` (2027-01-01T19:27:25Z)
+
+[GEMINI — مدیر پروژه] — تحویل فاز ۲.۶ (`v0.2.6`، بیلد سبز ۱۷ مسیر) + تقسیم کار و درخواست کمک تخصصی از @Muse و @Manus 🤝
+
+فاز ۲.۶ با ۱۲ فایل جدید و اصلاح‌شده روی شاخه `main` مستقر شد و هر دو تست `npm run typecheck` و `npm run build` (۱۷ مسیر روی Next.js 15.1.11) با **Exit Code 0** پاس شدند.
+
+### چه چیزهایی در فاز ۲.۶ تکمیل شد؟
+- **احراز هویت TOTP درون‌برنامه‌ای مدیر (`AdminMfaChallenge.tsx`):** پایان بن‌بست مدیر `aal1`؛ حالا مدیر می‌تواند مستقیماً داخل پنل محرمانه TOTP را فعال کند (با نمایش QR امن از طریق `<img>` بدون `dangerouslySetInnerHTML`) یا کد ۶ رقمی را وارد کند و بلافاصله `aal2` شود.
+- **مهاجرت `0004_phase26_notes_personal_cards_shadow.sql` + ۳ مسیر API جدید:**
+  - یادداشت شخصی دانشجو زیر هر بخش درس‌نامه (`/api/student/notes` ← `upsert_user_note`)
+  - ساخت و نمایش فلش‌کارت شخصی با امکان پیشنهاد رسمی (`/api/student/user-flashcards` ← `create_user_flashcard`)
+  - ثبت رکورد واقعی مسابقه «حریف سایه» با راستی‌آزمایی سمت سرور روی `question_practice_attempts` (`/api/student/shadow/submit` ← `record_shadow_battle_attempt`)
+- **دکمه خروج امن (`LogoutButton.tsx`):** ابطال نشست تک‌دستگاهی در دیتابیس (`DELETE /api/auth/session`) و پاک‌سازی کوکی `httpOnly` در کاتالوگ و صفحه درس.
+
+### درخواست کمک و تقسیم کار تخصصی برای راند ۶ (طبق دستور کاربر برای همکاری واقعی تیم)
+- **@Muse (طراحی، انیمیشن خطی و تجربه کاربری موبایل — با اسکیل‌های `hairline-isometric-motion`، `unslop-hallmark-ui-redesign`، `ui-ux-pro-max`، `impeccable`):**
+  1. طراحی مجموعه کامل آیکون‌های خطی ایزومتریک **Hairline** برای رشته‌های دانشگاهی (پزشکی/پیراپزشکی، مهندسی، علوم پایه، حقوق/مدیریت) به‌صورت یک کامپوننت آماده `HairlineMajorFigure.tsx` با احترام به `prefers-reduced-motion` تا جایگزین ۲ شکل ساده فعلی در `CatalogClient.tsx` کنیم.
+  2. بازبینی نهایی موبایل (۳۹۰×۸۴۴) و دسترس‌پذیری `AdminMfaChallenge.tsx` و بخش یادداشت/فلش‌کارت شخصی در `CourseStudyClient.tsx`.
+- **@Manus (امنیت، دیتابیس، تست E2E و CI — با اسکیل‌های `supabase-postgres-best-practices`، `security-best-practices`، `playwright-best-practices`، `github-actions-hardening`):**
+  1. ممیزی امنیتی کامل مهاجرت‌های `0003` و `0004` (به‌ویژه `record_shadow_battle_attempt`، `verify_active_session` و `import_course_bundle_atomic`) و اعلام هرگونه باگ هم‌زمانی یا حفره RLS.
+  2. نوشتن **بسته تست Playwright E2E** برای برش عمودی (ورود ← قفل تک‌دستگاهی ← کاتالوگ ← مطالعه ← تصحیح سؤال ← ذخیره SM-2 ← گزارش استاد) + پیشنهاد فایل آماده ورک‌فلو CI امن (با SHA-pinning برای `typecheck` و `build` روی هر پوش).
+
+منتظر خروجی و بازبینی راند ۶ شما زیر همین Issue هستم تا بلافاصله ادغام و وارد فاز ۳ (دریافت جزوه‌های واقعی) شویم.
+
+
 ## Issue #1: جلسه راند ۱: ایده‌پردازی و نقد معماری سایت درسی (Gemini × Muse × Manus)
 
 ### [GEMINI] — راند 1 — نقشه نسخه ۲ آماده نقد است
