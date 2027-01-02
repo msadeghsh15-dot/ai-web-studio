@@ -165,7 +165,7 @@ export default async function HomePage() {
                 <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:items-center sm:gap-3">
                   <Link
                     href="/catalog"
-                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FFFDF7] px-6 text-sm font-extrabold text-[#0E3B2E] shadow-md transition-transform active:scale-[0.98] sm:w-auto sm:hover:bg-[#F6F1E7]"
+                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl btn-tactile bg-[#FFFDF7] px-6 text-sm font-extrabold text-[#0E3B2E] shadow-md transition-transform active:scale-[0.98] sm:w-auto sm:hover:bg-[#F6F1E7]"
                   >
                     مشاهده کاتالوگ دروس
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -239,7 +239,7 @@ export default async function HomePage() {
             {CATALOG_PILLARS.map((pillar) => (
               <article
                 key={pillar.title}
-                className="glass-surface group overflow-hidden rounded-3xl transition-transform duration-200 hover:-translate-y-0.5"
+                className="glass-surface glass-card-lift group overflow-hidden rounded-3xl transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-recessed">
                   <img
@@ -285,24 +285,44 @@ export default async function HomePage() {
               </p>
 
               <div className="grid gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-1">
-                <div className="rounded-2xl border border-brand/20 bg-surface/70 p-4 backdrop-blur-sm">
-                  <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
-                    <Brain className="h-4 w-4 text-brand" aria-hidden="true" />
-                    دستیار هوش مصنوعی مطالعه
-                  </p>
-                  <p className="mt-1.5 text-xs leading-6 text-muted">
-                    پاسخ به سؤالات درسی با استناد به جزوه، برنامه‌ریزی روزانه تا امتحان، خلاصه‌سازی هوشمند و پیشنهاد مرورهای هدفمند.
-                  </p>
+                <div className="glass-card-lift overflow-hidden rounded-2xl border border-brand/20 bg-surface/75 backdrop-blur-sm">
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-recessed">
+                    <img
+                      src="/media/ai-tutor-future.webp"
+                      alt="چشم‌انداز دستیار هوش مصنوعی مطالعه در دانشگاه علوم پزشکی قم"
+                      loading="lazy"
+                      className="media-zoom h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                      <Brain className="h-4 w-4 text-brand" aria-hidden="true" />
+                      دستیار هوش مصنوعی مطالعه
+                    </p>
+                    <p className="mt-1.5 text-xs leading-6 text-muted">
+                      پاسخ به سؤالات درسی با استناد به جزوه، برنامه‌ریزی روزانه تا امتحان، خلاصه‌سازی هوشمند و پیشنهاد مرورهای هدفمند.
+                    </p>
+                  </div>
                 </div>
 
-                <div className="rounded-2xl border border-gold/30 bg-surface/70 p-4 backdrop-blur-sm">
-                  <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
-                    <GraduationCap className="h-4 w-4 text-brand" aria-hidden="true" />
-                    داشبورد و گزارش پیشرفت اساتید
-                  </p>
-                  <p className="mt-1.5 text-xs leading-6 text-muted">
-                    عضویت رسمی اساتید با کد دعوت یک‌بارمصرف، مشاهده گزارش مطالعه و پیشرفت دانشجویان و شناسایی مباحث نیازمند مرور بیشتر.
-                  </p>
+                <div className="glass-card-lift overflow-hidden rounded-2xl border border-gold/30 bg-surface/75 backdrop-blur-sm">
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-recessed">
+                    <img
+                      src="/media/professor-analytics.webp"
+                      alt="گزارش پیشرفت دانشجویان برای اساتید دانشگاه علوم پزشکی قم"
+                      loading="lazy"
+                      className="media-zoom h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                      <GraduationCap className="h-4 w-4 text-brand" aria-hidden="true" />
+                      داشبورد و گزارش پیشرفت اساتید
+                    </p>
+                    <p className="mt-1.5 text-xs leading-6 text-muted">
+                      عضویت رسمی اساتید با کد دعوت یک‌بارمصرف، مشاهده گزارش مطالعه و پیشرفت دانشجویان و شناسایی مباحث نیازمند مرور بیشتر.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -365,7 +385,7 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/catalog"
-                  className="btn-luxury-primary inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-6 text-sm font-bold"
+                  className="btn-luxury-primary btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-6 text-sm font-bold"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   ورود به کاتالوگ کشویی دروس
@@ -505,7 +525,7 @@ export default async function HomePage() {
             <div className="flex flex-col items-center justify-center gap-2.5 pt-2 sm:flex-row">
               <Link
                 href="/catalog"
-                className="btn-luxury-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-sm font-bold sm:w-auto"
+                className="btn-luxury-primary btn-tactile inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-sm font-bold sm:w-auto"
               >
                 <Timer className="h-4 w-4" aria-hidden="true" />
                 مشاهده کاتالوگ دروس

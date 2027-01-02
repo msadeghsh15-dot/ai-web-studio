@@ -57,7 +57,7 @@ function LoginFormInner() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
+    <main className="ambient-emerald-mesh mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <div className="rounded-3xl border border-line bg-surface p-6 shadow-sm">
         <h1 className="text-2xl font-extrabold">ورود دانشجو</h1>
         <p className="mt-1 text-sm text-muted">با ایمیل و رمز عبور حساب خود وارد شوید.</p>

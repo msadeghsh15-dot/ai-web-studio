@@ -557,3 +557,94 @@ body {
     transition: opacity 140ms ease !important;
   }
 }
+
+/* ============================================================
+   Tactile Button Click, Shimmer & Auth Entrance Motion (Zero-SVG)
+   Follows Emil Kowalski animation rules: transform/opacity only,
+   cubic-bezier(0.23, 1, 0.32, 1), reduced-motion safe.
+   ============================================================ */
+@keyframes authGlassEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes subtleGlowSweep {
+  0% {
+    transform: translateX(120%);
+  }
+  100% {
+    transform: translateX(-120%);
+  }
+}
+
+.auth-glass-enter {
+  animation: authGlassEnter 360ms var(--ease-out) both;
+}
+
+.btn-tactile {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 130ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.btn-tactile:active {
+  transform: scale(0.968);
+}
+
+.btn-tactile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(120%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 10px 24px -14px rgb(15 61 49 / 0.42);
+  }
+  .btn-tactile:hover::after {
+    animation: subtleGlowSweep 680ms var(--ease-out) 1;
+  }
+  .glass-card-lift {
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out),
+      border-color 180ms ease;
+  }
+  .glass-card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 44px -26px rgb(15 61 49 / 0.34);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-glass-enter {
+    animation: fadeOnlyGentle 140ms ease both;
+  }
+  .btn-tactile,
+  .glass-card-lift {
+    transform: none !important;
+    transition: opacity 140ms ease !important;
+  }
+  .btn-tactile::after {
+    display: none !important;
+  }
+}
