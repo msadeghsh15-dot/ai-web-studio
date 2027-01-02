@@ -24,7 +24,7 @@ export default function InteractiveHeroPreview() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
         <div>
           <h2 id="interactive-preview-heading" className="text-xl font-extrabold text-ink">
-            تجربه زنده فلش‌کارت مستند به جزوه
+            تجربه زنده فلش‌کارت علوم پزشکی
           </h2>
           <p className="mt-1 text-sm text-muted">
             کارت نمونه زیر را لمس کنید تا پاسخ دقیق و زمان‌بندی مرور هوشمند SM-2 را ببینید.
@@ -32,7 +32,7 @@ export default function InteractiveHeroPreview() {
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-recessed px-3 py-1 text-xs font-bold text-ink">
           <BookMarked className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-          پیش‌نمایش تعاملی نمونه
+          نمونه بهداشت حرفه‌ای و ایمنی
         </span>
       </div>
 
@@ -58,20 +58,20 @@ export default function InteractiveHeroPreview() {
             {!flipped ? (
               <div className="mt-4 space-y-3">
                 <p className="text-base font-extrabold leading-8 text-ink sm:text-lg">
-                  تفاوت اصلی «اثر بازیابی فعال» (Active Recall) با روخوانی مکرر جزوه در تثبیت حافظه بلندمدت چیست؟
+                  تفاوت کاربردی «حد تماس مجاز میانگین وزنی-زمانی (TLV-TWA)» با «حد تماس کوتاه‌مدت (TLV-STEL)» در ارزیابی مواجهه شغلی چیست؟
                 </p>
                 <p className="text-xs text-muted">
-                  منبع نمونه: مبانی یادگیری مؤثر · فصل دوم · صفحه ۴۲
+                  پیش‌نمایش نمونه · بهداشت حرفه‌ای و ایمنی · ساختار ارجاع صفحه جزوه
                 </p>
               </div>
             ) : (
               <div className="mt-4 space-y-3">
                 <p className="text-sm leading-8 text-ink sm:text-base">
-                  در بازیابی فعال، مغز مجبور به بازسازی مسیر عصبی پاسخ بدون دیدن متن می‌شود؛ این تلاش کنترل‌شده در ترکیب با مرور فاصله‌دار SM-2 نرخ فراموشی شب امتحان را به‌شکل محسوسی کاهش می‌دهد.
+                  TLV-TWA میانگین غلظت مجاز در طول یک شیفت کاری استاندارد (۸ ساعت در روز و ۴۰ ساعت در هفته) است، در حالی که TLV-STEL حداکثر غلظت مجاز برای مواجهه کوتاه‌مدت ۱۵ دقیقه‌ای جهت پیشگیری از تحریک یا آسیب حاد است.
                 </p>
                 <p className="inline-flex items-center gap-1.5 rounded-xl border border-gold/45 bg-surface px-3 py-1.5 text-xs font-bold text-ink">
                   <BookMarked className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                  مستند به منبع نمونه: جزوه رسمی · صفحه ۴۲ · بند ۳
+                  نمونه نمایشی · پس از ورود جزوه اصلی، شماره صفحه دقیق درج می‌شود
                 </p>
               </div>
             )}

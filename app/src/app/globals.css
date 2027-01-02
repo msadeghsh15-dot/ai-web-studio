@@ -316,3 +316,61 @@ body {
     padding: 6px 8px !important;
   }
 }
+
+
+/* ============================================================
+   Sliding Drawers & Bottom Sheets (animate skill — iOS drawer curve)
+   GPU-only transform + opacity, symmetric exit, reduced-motion safe
+   ============================================================ */
+:root {
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.drawer-backdrop {
+  background-color: rgb(12 18 15 / 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 240ms var(--ease-out);
+}
+
+.drawer-panel-rtl {
+  transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.drawer-panel-rtl[data-state="closed"] {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+}
+
+.drawer-panel-rtl[data-state="open"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.drawer-sheet-bottom {
+  transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.drawer-sheet-bottom[data-state="closed"] {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+}
+
+.drawer-sheet-bottom[data-state="open"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel-rtl[data-state="closed"],
+  .drawer-sheet-bottom[data-state="closed"] {
+    transform: none;
+    opacity: 0;
+  }
+  .drawer-panel-rtl,
+  .drawer-sheet-bottom {
+    transition: opacity 160ms ease;
+  }
+}
