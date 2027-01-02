@@ -1,5 +1,5 @@
 -- ============================================================
--- Migration 0011: server-authoritative writes and explicit function ACLs
+-- Migration 0012: server-authoritative writes and explicit function ACLs
 --
 -- Students must not write exam scores/correctness or protected flashcard
 -- flags directly through PostgREST. These records are written by the existing

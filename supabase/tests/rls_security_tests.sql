@@ -282,9 +282,9 @@ BEGIN
     RAISE EXCEPTION 'SECURITY_FAIL: current role default ACL grants PUBLIC EXECUTE on future public functions';
   END IF;
 
-  EXECUTE 'CREATE FUNCTION public.__migration_0011_default_acl_probe() RETURNS integer LANGUAGE sql AS ''SELECT 1''';
-  v_probe_allowed := has_function_privilege('anon', 'public.__migration_0011_default_acl_probe()', 'EXECUTE');
-  EXECUTE 'DROP FUNCTION public.__migration_0011_default_acl_probe()';
+  EXECUTE 'CREATE FUNCTION public.__migration_0012_default_acl_probe() RETURNS integer LANGUAGE sql AS ''SELECT 1''';
+  v_probe_allowed := has_function_privilege('anon', 'public.__migration_0012_default_acl_probe()', 'EXECUTE');
+  EXECUTE 'DROP FUNCTION public.__migration_0012_default_acl_probe()';
   IF v_probe_allowed THEN
     RAISE EXCEPTION 'SECURITY_FAIL: a newly-created public function inherits anon/PUBLIC EXECUTE';
   END IF;
