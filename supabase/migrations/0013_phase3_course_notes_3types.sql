@@ -36,15 +36,9 @@ CREATE POLICY "enrolled_read_published_course_notes"
   USING (
     status = 'published'
     AND (
-      public.is_admin(auth.uid())
-      OR public.has_active_enrollment(auth.uid(), course_id)
-      OR EXISTS (
-        SELECT 1
-        FROM public.professor_courses pc
-        WHERE pc.professor_id = auth.uid()
-          AND pc.course_id = course_notes.course_id
-          AND pc.approval_status = 'approved'
-      )
+      public.is_admin()
+      OR public.has_active_enrollment(course_id)
+      OR public.is_professor_of(course_id)
     )
   );
 
@@ -53,5 +47,5 @@ CREATE POLICY "admin_manage_course_notes"
   ON public.course_notes
   FOR ALL
   TO authenticated
-  USING (public.is_admin(auth.uid()))
-  WITH CHECK (public.is_admin(auth.uid()));
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
