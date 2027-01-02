@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
+import NotesUploadPanel, { type UploadCourseOption } from "@/components/NotesUploadPanel";
 import ProfessorDashboardClient from "./ProfessorDashboardClient";
 
 export default async function ProfessorHomePage() {
@@ -22,16 +23,27 @@ export default async function ProfessorHomePage() {
     redirect("/professor/login");
   }
 
-  const [{ data: profile }, { data: assignments }] = await Promise.all([
+  const isAdmin = roleRow?.role === "admin";
+
+  const [{ data: profile }, { data: assignments }, { data: allPublishedCourses }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase
       .from("professor_courses")
-      .select("course_id, approval_status, courses(id, title, section_types)")
+      .select("course_id, approval_status, courses(id, title, instructor_name, section_types)")
       .eq("professor_id", user.id),
+    isAdmin
+      ? supabase
+          .from("courses")
+          .select("id, title, instructor_name")
+          .eq("status", "published")
+          .order("sort_order")
+          .order("title")
+      : Promise.resolve({ data: [] as UploadCourseOption[] }),
   ]);
 
   const approvedCourses: Array<{ id: string; title: string; section_types: string[] }> = [];
   const pendingCourses: Array<{ id: string; title: string }> = [];
+  const professorUploadCourses: UploadCourseOption[] = [];
 
   for (const row of assignments ?? []) {
     const course = Array.isArray(row.courses) ? row.courses[0] : row.courses;
@@ -42,10 +54,23 @@ export default async function ProfessorHomePage() {
         title: course.title,
         section_types: Array.isArray(course.section_types) ? course.section_types : [],
       });
+      professorUploadCourses.push({
+        id: course.id,
+        title: course.title,
+        instructor_name: course.instructor_name ?? undefined,
+      });
     } else if (row.approval_status === "pending") {
       pendingCourses.push({ id: course.id, title: course.title });
     }
   }
+
+  const uploadCourses: UploadCourseOption[] = isAdmin
+    ? (allPublishedCourses ?? []).map((c) => ({
+        id: c.id,
+        title: c.title,
+        instructor_name: c.instructor_name ?? undefined,
+      }))
+    : professorUploadCourses;
 
   const approvedIds = approvedCourses.map((c) => c.id);
   const { data: chapters } = approvedIds.length
@@ -63,9 +88,11 @@ export default async function ProfessorHomePage() {
           پنل اساتید — خوش آمدید {profile?.full_name ?? "استاد گرامی"}
         </h1>
         <p className="mt-1 text-sm text-muted">
-          افزودن محتوا و سؤال برای دروس تأییدشده، بررسی فعالیت ماهانه دانشجویان و دریافت خروجی Excel و PDF فارسی.
+          آپلود مستقیم جزوات PDF با تمام تصاویر و نمودارها، افزودن سؤال برای دروس تأییدشده و بررسی فعالیت دانشجویان.
         </p>
       </header>
+
+      <NotesUploadPanel courses={uploadCourses} />
 
       <ProfessorDashboardClient
         professorName={profile?.full_name ?? "استاد"}
