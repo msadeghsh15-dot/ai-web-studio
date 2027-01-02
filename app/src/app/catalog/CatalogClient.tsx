@@ -2,7 +2,15 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, ChevronLeft, Clock, Lock, Unlock } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronLeft,
+  Clock,
+  GraduationCap,
+  Lock,
+  Unlock,
+} from "lucide-react";
 import MajorVisualBadge from "@/components/MajorVisualBadge";
 import SlideDrawer from "@/components/SlideDrawer";
 import { requestCourseActivationAction } from "./actions";
@@ -24,6 +32,7 @@ export type CatalogCourse = {
   id: string;
   semester_id: string;
   title: string;
+  instructor_name: string;
   description: string;
   price_label: string;
 };
@@ -48,9 +57,7 @@ export default function CatalogClient({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // Collapsible semester drawer state (all open by default, user can collapse any semester on mobile)
   const [collapsedSemesters, setCollapsedSemesters] = useState<Set<string>>(new Set());
-  // Bottom-sheet course detail drawer
   const [activeCourse, setActiveCourse] = useState<CatalogCourse | null>(null);
 
   const majorById = new Map(majors.map((m) => [m.id, m]));
@@ -162,7 +169,7 @@ export default function CatalogClient({
             </h2>
             <p className="text-sm leading-7 text-muted">
               {courses.length === 0
-                ? "به‌زودی درس‌های جدید دانشگاه علوم پزشکی همراه با جزوه، فلش‌کارت و آزمون استاندارد در این کتابخانه قرار می‌گیرند."
+                ? "به‌زودی درس‌های دانشگاه علوم پزشکی همراه با نام استاد، جزوه، فلش‌کارت و آزمون استاندارد در این کتابخانه قرار می‌گیرند."
                 : "می‌توانید فیلتر را روی «همه رشته‌ها» بگذارید تا سایر درس‌های منتشرشده را ببینید."}
             </p>
           </div>
@@ -259,7 +266,7 @@ export default function CatalogClient({
                           key={course.id}
                           type="button"
                           onClick={() => setActiveCourse(course)}
-                          className="card-interactive flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-right transition-colors hover:bg-recessed/70 sm:border sm:border-line sm:bg-paper/60 sm:p-4"
+                          className="card-interactive flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-right transition-colors hover:bg-recessed/70 sm:border sm:border-line sm:bg-paper/60 sm:p-4"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold/40 bg-recessed text-xs font-extrabold text-brand">
@@ -269,7 +276,13 @@ export default function CatalogClient({
                               <h3 className="truncate text-sm font-extrabold text-ink sm:text-base">
                                 {course.title}
                               </h3>
-                              <div className="mt-1 flex flex-wrap items-center gap-2">
+                              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                {course.instructor_name && (
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
+                                    <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                    {course.instructor_name}
+                                  </span>
+                                )}
                                 {isUnlocked ? (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-progress">
                                     <Unlock className="h-3 w-3" aria-hidden="true" /> فعال
@@ -281,11 +294,6 @@ export default function CatalogClient({
                                 ) : (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-muted">
                                     <Lock className="h-3 w-3" aria-hidden="true" /> قفل‌شده
-                                  </span>
-                                )}
-                                {course.price_label && (
-                                  <span className="text-[11px] font-bold text-brand">
-                                    · {course.price_label}
                                   </span>
                                 )}
                               </div>
@@ -322,6 +330,13 @@ export default function CatalogClient({
         {activeCourse && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
+              {activeCourse.instructor_name && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-recessed px-3 py-1 text-xs font-extrabold text-brand">
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                  {activeCourse.instructor_name}
+                </span>
+              )}
+
               {activeCourseUnlocked && activeCourseExpiresAt ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-progress/15 px-3 py-1 text-xs font-bold text-progress">
                   <Unlock className="h-3.5 w-3.5" aria-hidden="true" />

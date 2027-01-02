@@ -26,7 +26,7 @@ export default async function CatalogPage() {
       .order("term_number"),
     supabase
       .from("courses")
-      .select("id, semester_id, title, description, price_label")
+      .select("id, semester_id, title, instructor_name, description, price_label")
       .eq("status", "published")
       .order("sort_order"),
     user
@@ -45,7 +45,11 @@ export default async function CatalogPage() {
       : Promise.resolve({ data: [] }),
   ]);
 
-  const courses = coursesRes.data ?? [];
+  const courses = (coursesRes.data ?? []).map((c) => ({
+    ...c,
+    instructor_name: c.instructor_name ?? "",
+  }));
+
   const now = Date.now();
   const activeExpiresByCourse: Record<string, string> = {};
   for (const en of enrollmentsRes.data ?? []) {
@@ -71,11 +75,11 @@ export default async function CatalogPage() {
 
       <main id="main-content" className="mx-auto max-w-6xl space-y-6 px-4 pb-8 pt-6 md:px-6">
         <header className="luxury-panel rounded-[1.75rem] p-5 sm:p-7">
-          <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">کاتالوگ دروس و رشته‌ها</h1>
+          <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">کاتالوگ دروس علوم پزشکی</h1>
           <p className="mt-2 max-w-2xl text-sm leading-7 text-muted sm:text-base">
             {courses.length > 0
-              ? "ساختار رشته ← ترم ← درس را بررسی کنید و برای فعال‌سازی هر درس دانشگاهی درخواست بفرستید."
-              : "ساختار کتابخانه دانشگاهی دفتر مطالعه بر پایه رشته ← ترم ← درس؛ با انتشار درس‌های جدید، فهرست همین‌جا نمایش داده می‌شود."}
+              ? "رشته، ترم و نام استاد هر درس را ببینید؛ با لمس هر درس، پنل جزئیات و درخواست فعال‌سازی از پایین باز می‌شود."
+              : "ساختار کتابخانه دانشگاه علوم پزشکی بر پایه رشته ← ترم ← درس و استاد؛ با انتشار درس‌های جدید، فهرست همین‌جا نمایش داده می‌شود."}
           </p>
         </header>
 

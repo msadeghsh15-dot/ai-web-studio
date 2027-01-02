@@ -56,7 +56,7 @@ export default async function HomePage() {
                 </h1>
 
                 <p className="max-w-xl text-base leading-[1.9] text-[#EDF2EC]/90">
-                  شروع با رشته مهندسی بهداشت حرفه‌ای و ایمنی (ترم ۳ · ۸ درس)؛ همراه با پنل‌های کشویی سریع، فلش‌کارت SM-2 و آزمون مستند به جزوه.
+                  شروع با رشته مهندسی بهداشت حرفه‌ای و ایمنی (ترم ۳ · ۹ درس)؛ همراه با پنل‌های کشویی سریع، فلش‌کارت SM-2 و آزمون مستند به جزوه.
                 </p>
 
                 <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:items-center sm:gap-3">
@@ -94,7 +94,7 @@ export default async function HomePage() {
               </div>
               <div>
                 <p className="text-lg font-extrabold text-[#D9B36A]">
-                  {(8).toLocaleString("fa-IR")} درس
+                  {(9).toLocaleString("fa-IR")} درس
                 </p>
                 <p className="text-xs text-[#A7B3A8]">هدف ترم ۳</p>
               </div>
@@ -125,7 +125,7 @@ export default async function HomePage() {
                   گام نخست · دانشگاه علوم پزشکی
                 </span>
                 <span className="inline-flex items-center rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-muted">
-                  ترم ۳ · ۸ درس تخصصی
+                  ترم ۳ · ۹ درس تخصصی
                 </span>
               </div>
 
@@ -134,7 +134,7 @@ export default async function HomePage() {
               </h2>
 
               <p className="text-sm leading-7 text-muted sm:text-base">
-                چیدمان کاتالوگ و محیط مطالعه به‌صورت اختصاصی با پنل‌های کشویی (منوی کشویی کناری، آکاردئون ترم و شیت جزئیات درس از پایین) طراحی شده تا مرور ۸ درس ترم ۳ روی گوشی موبایل با یک دست سریع و بی‌دردسر باشد.
+                چیدمان کاتالوگ و محیط مطالعه به‌صورت اختصاصی با پنل‌های کشویی (منوی کشویی کناری، آکاردئون ترم و شیت جزئیات درس از پایین) طراحی شده تا مرور ۹ درس ترم ۳ روی گوشی موبایل با یک دست سریع و بی‌دردسر باشد.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">

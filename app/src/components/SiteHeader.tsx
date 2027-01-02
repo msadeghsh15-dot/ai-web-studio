@@ -109,7 +109,7 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
               مهندسی بهداشت حرفه‌ای و ایمنی
             </p>
             <p className="mt-1 text-xs text-muted">
-              ترم ۳ · ساختار ۸ درس تخصصی
+              ترم ۳ · ساختار ۹ درس تخصصی
             </p>
             <Link
               href="/catalog"
