@@ -4,7 +4,7 @@
 
 /* ============================================================
    ADR-01 Royal Quiet Library Palette ("کتابخانه سلطنتی آرام")
-   Muse Rounds 27–28 + impeccable + unslop + design-taste + ui-ux-pro-max + animate
+   Muse Rounds 27–34 + Cue Audits + impeccable + ui-ux-pro-max + animate
    ============================================================ */
 :root {
   --bg-paper: #F6F1E7;
@@ -29,6 +29,7 @@
   /* Emil Kowalski motion curves (animate skill) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -152,15 +153,6 @@ body {
   }
 }
 
-@keyframes fadeOnlyGentle {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px);
@@ -198,7 +190,6 @@ body {
   .animate-fade-up {
     animation: fadeUpSoft 260ms var(--ease-out) both;
   }
-  /* 40ms stagger steps per Muse Round 27 */
   .stagger-1 {
     animation-delay: 40ms;
   }
@@ -236,13 +227,53 @@ body {
   }
 }
 
+/* Sliding Drawers & Bottom Sheets (Muse R34 + Cue R34 fixes: no permanent will-change, reduced-motion backdrop) */
+.drawer-backdrop {
+  background-color: rgb(12 18 15 / 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 240ms var(--ease-out);
+}
+
+.drawer-panel-rtl,
+.drawer-sheet-bottom {
+  transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
+}
+
+.drawer-panel-rtl[data-state="open"],
+.drawer-sheet-bottom[data-state="open"] {
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.drawer-panel-rtl[data-state="closed"] {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+}
+
+.drawer-sheet-bottom[data-state="closed"] {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
-    animation: fadeOnlyGentle 160ms ease both;
-  }
+  .animate-fade-up,
   .animate-float-slow,
-  .animate-celebrate {
+  .animate-celebrate,
+  .skeleton-block {
     animation: none !important;
+  }
+  .drawer-backdrop,
+  .drawer-panel-rtl,
+  .drawer-sheet-bottom,
+  .flip-card {
+    transition: none !important;
+  }
+  .drawer-panel-rtl[data-state="closed"],
+  .drawer-sheet-bottom[data-state="closed"] {
+    transform: none;
+    opacity: 0;
   }
 }
 
@@ -314,63 +345,5 @@ body {
   td {
     border: 1px solid #cbd5e1 !important;
     padding: 6px 8px !important;
-  }
-}
-
-
-/* ============================================================
-   Sliding Drawers & Bottom Sheets (animate skill — iOS drawer curve)
-   GPU-only transform + opacity, symmetric exit, reduced-motion safe
-   ============================================================ */
-:root {
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.drawer-backdrop {
-  background-color: rgb(12 18 15 / 0.56);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  transition: opacity 240ms var(--ease-out);
-}
-
-.drawer-panel-rtl {
-  transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
-  will-change: transform, opacity;
-}
-
-.drawer-panel-rtl[data-state="closed"] {
-  transform: translate3d(100%, 0, 0);
-  opacity: 0;
-}
-
-.drawer-panel-rtl[data-state="open"] {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-}
-
-.drawer-sheet-bottom {
-  transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
-  will-change: transform, opacity;
-}
-
-.drawer-sheet-bottom[data-state="closed"] {
-  transform: translate3d(0, 100%, 0);
-  opacity: 0;
-}
-
-.drawer-sheet-bottom[data-state="open"] {
-  transform: translate3d(0, 0, 0);
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drawer-panel-rtl[data-state="closed"],
-  .drawer-sheet-bottom[data-state="closed"] {
-    transform: none;
-    opacity: 0;
-  }
-  .drawer-panel-rtl,
-  .drawer-sheet-bottom {
-    transition: opacity 160ms ease;
   }
 }

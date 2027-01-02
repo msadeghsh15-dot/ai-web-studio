@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -22,6 +22,7 @@ interface SiteHeaderProps {
 
 export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const navDrawerId = useId();
 
   return (
     <>
@@ -33,6 +34,7 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
               onClick={() => setDrawerOpen(true)}
               aria-label="باز کردن منوی کشویی دروس و صفحات"
               aria-expanded={drawerOpen}
+              aria-controls={navDrawerId}
               className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-recessed text-ink transition-colors hover:border-brand/40"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
@@ -92,6 +94,7 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
 
       {/* RTL Right-Side Sliding Navigation & Medical Sciences Track Drawer */}
       <SlideDrawer
+        id={navDrawerId}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         title="دفتر مطالعه علوم پزشکی"
@@ -99,7 +102,6 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
         side="right"
       >
         <div className="space-y-5">
-          {/* Active Academic Track Card */}
           <div className="rounded-3xl border border-gold/45 bg-recessed p-4">
             <div className="flex items-center gap-2 text-xs font-bold text-brand">
               <Layers className="h-4 w-4" aria-hidden="true" />
@@ -121,7 +123,6 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
             </Link>
           </div>
 
-          {/* Primary Navigation Links */}
           <nav aria-label="فهرست پنل کشویی" className="space-y-1.5">
             <Link
               href="/"

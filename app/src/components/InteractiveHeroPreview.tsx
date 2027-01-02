@@ -1,13 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { BookMarked, CheckCircle2, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, BookMarked, CheckCircle2, RotateCcw } from "lucide-react";
 
 const RATINGS = [
-  { id: "again", label: "مرور دوباره", interval: "۱۰ دقیقه بعد", tone: "border-line bg-recessed text-ink" },
-  { id: "hard", label: "سخت", interval: "۱ روز بعد", tone: "border-line bg-surface text-ink" },
-  { id: "good", label: "خوب", interval: "۴ روز بعد", tone: "border-gold/55 bg-recessed text-brand" },
-  { id: "easy", label: "عالی", interval: "۷ روز بعد", tone: "border-brand/40 bg-brand text-white dark:text-[#0C120F]" },
+  {
+    id: "again",
+    label: "مرور دوباره",
+    interval: "۱۰ دقیقه بعد",
+    summary: "این مفهوم نیاز به یک دور مرور کوتاه دیگر دارد تا در حافظه تثبیت شود.",
+    tone: "border-line bg-recessed text-ink",
+  },
+  {
+    id: "hard",
+    label: "سخت",
+    interval: "۱ روز بعد",
+    summary: "تفاوت دو حد تماس را شناختید؛ مرور فردا سرعت یادآوری را بالاتر می‌برد.",
+    tone: "border-line bg-surface text-ink",
+  },
+  {
+    id: "good",
+    label: "خوب",
+    interval: "۴ روز بعد",
+    summary: "تسلط خوبی دارید؛ فاصله ۴ روزه بهترین نقطه برای جلوگیری از فراموشی است.",
+    tone: "border-gold/55 bg-recessed text-brand",
+  },
+  {
+    id: "easy",
+    label: "عالی",
+    interval: "۷ روز بعد",
+    summary: "این مبحث به‌خوبی تثبیت شده و مرور بعدی با فاصله بلندتر انجام می‌شود.",
+    tone: "border-brand/40 bg-brand text-white dark:text-[#0C120F]",
+  },
 ] as const;
 
 export default function InteractiveHeroPreview() {
@@ -27,12 +52,12 @@ export default function InteractiveHeroPreview() {
             تجربه زنده فلش‌کارت علوم پزشکی
           </h2>
           <p className="mt-1 text-sm text-muted">
-            کارت نمونه زیر را لمس کنید تا پاسخ دقیق و زمان‌بندی مرور هوشمند SM-2 را ببینید.
+            کارت نمونه زیر را لمس کنید (یا با صفحه‌کلید انتخاب کنید) تا پاسخ و الگوی مرور هوشمند SM-2 را ببینید.
           </p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-recessed px-3 py-1 text-xs font-bold text-ink">
           <BookMarked className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-          نمونه بهداشت حرفه‌ای و ایمنی
+          پیش‌نمایش نمایشی · بهداشت حرفه‌ای
         </span>
       </div>
 
@@ -48,7 +73,7 @@ export default function InteractiveHeroPreview() {
             className="card-interactive group block w-full rounded-3xl border border-line bg-paper p-6 text-right shadow-sm transition-transform"
           >
             <div className="flex items-center justify-between gap-2 text-xs font-bold text-muted">
-              <span>{flipped ? "پاسخ مستند از جزوه" : "پرسش کلیدی امتحان"}</span>
+              <span>{flipped ? "پاسخ نمونه" : "پرسش کلیدی نمونه"}</span>
               <span className="inline-flex items-center gap-1 text-brand">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 {flipped ? "بازگشت به پرسش" : "لمس برای نمایش پاسخ"}
@@ -61,7 +86,7 @@ export default function InteractiveHeroPreview() {
                   تفاوت کاربردی «حد تماس مجاز میانگین وزنی-زمانی (TLV-TWA)» با «حد تماس کوتاه‌مدت (TLV-STEL)» در ارزیابی مواجهه شغلی چیست؟
                 </p>
                 <p className="text-xs text-muted">
-                  پیش‌نمایش نمونه · بهداشت حرفه‌ای و ایمنی · ساختار ارجاع صفحه جزوه
+                  پیش‌نمایش نمایشی · مهندسی بهداشت حرفه‌ای و ایمنی · الگوی ارجاع صفحه جزوه
                 </p>
               </div>
             ) : (
@@ -71,7 +96,7 @@ export default function InteractiveHeroPreview() {
                 </p>
                 <p className="inline-flex items-center gap-1.5 rounded-xl border border-gold/45 bg-surface px-3 py-1.5 text-xs font-bold text-ink">
                   <BookMarked className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                  نمونه نمایشی · پس از ورود جزوه اصلی، شماره صفحه دقیق درج می‌شود
+                  در درس‌های واقعی، شماره صفحه دقیق جزوه هر استاد همین‌جا درج می‌شود
                 </p>
               </div>
             )}
@@ -80,7 +105,7 @@ export default function InteractiveHeroPreview() {
 
         <div className="space-y-3 lg:col-span-5">
           <p className="text-xs font-bold text-muted">
-            تسلط خود را بسنجید تا نوبت مرور بعدی تنظیم شود:
+            سطح تسلط را انتخاب کنید تا زمان‌بندی پیشنهادی SM-2 نمایش داده شود:
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             {RATINGS.map((item) => {
@@ -94,7 +119,7 @@ export default function InteractiveHeroPreview() {
                     setSelectedRating(item.id);
                   }}
                   aria-pressed={isSelected}
-                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl border px-3 py-2 text-center transition-all ${
+                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-2xl border px-3 py-2 text-center transition-colors ${
                     item.tone
                   } ${isSelected ? "ring-2 ring-gold ring-offset-2 ring-offset-surface" : ""}`}
                 >
@@ -106,17 +131,27 @@ export default function InteractiveHeroPreview() {
           </div>
 
           {activeRating ? (
-            <p
+            <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 rounded-2xl border border-gold/40 bg-recessed px-3.5 py-2.5 text-xs font-bold text-ink"
+              className="space-y-2 rounded-2xl border border-gold/40 bg-recessed p-3.5 text-xs text-ink"
             >
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-progress" aria-hidden="true" />
-              مرور بعدی این کارت برای {activeRating.interval} برنامه‌ریزی شد.
-            </p>
+              <p className="flex items-center gap-2 font-extrabold">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-progress" aria-hidden="true" />
+                الگوی پیشنهادی مرور بعدی: {activeRating.interval} (نمایشی؛ بدون ذخیره در حالت مهمان)
+              </p>
+              <p className="leading-6 text-muted">{activeRating.summary}</p>
+              <Link
+                href="/catalog"
+                className="inline-flex min-h-[36px] items-center gap-1 font-bold text-brand hover:underline"
+              >
+                گام بعدی: مشاهده ۹ درس ترم ۳
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           ) : (
             <p className="text-xs leading-6 text-muted">
-              پس از ورود دانشجو، هر پاسخ و زمان مرور به‌صورت امن در حساب شخصی شما ذخیره می‌شود.
+              این بخش صرفاً پیش‌نمایش نمایشی است و در حالت مهمان ذخیره نمی‌شود؛ پس از ورود دانشجو، صف مرور SM-2 در حساب شما ثبت می‌شود.
             </p>
           )}
         </div>

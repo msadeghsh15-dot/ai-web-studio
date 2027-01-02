@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -9,7 +9,9 @@ import {
   Clock,
   GraduationCap,
   Lock,
+  Search,
   Unlock,
+  X,
 } from "lucide-react";
 import MajorVisualBadge from "@/components/MajorVisualBadge";
 import SlideDrawer from "@/components/SlideDrawer";
@@ -53,15 +55,20 @@ export default function CatalogClient({
   pendingRequestCourseIds: string[];
 }) {
   const [selectedMajorId, setSelectedMajorId] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [pendingSet, setPendingSet] = useState<Set<string>>(new Set(pendingRequestCourseIds));
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const [collapsedSemesters, setCollapsedSemesters] = useState<Set<string>>(new Set());
   const [activeCourse, setActiveCourse] = useState<CatalogCourse | null>(null);
+  const courseSheetId = useId();
+  const searchInputId = useId();
 
   const majorById = new Map(majors.map((m) => [m.id, m]));
   const semesterById = new Map(semesters.map((s) => [s.id, s]));
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredSemesters = semesters.filter(
     (s) => selectedMajorId === "all" || s.major_id === selectedMajorId
@@ -70,7 +77,14 @@ export default function CatalogClient({
   const visibleSemesterGroups = filteredSemesters
     .map((sem) => ({
       sem,
-      semCourses: courses.filter((c) => c.semester_id === sem.id),
+      semCourses: courses.filter((c) => {
+        if (c.semester_id !== sem.id) return false;
+        if (!normalizedQuery) return true;
+        return (
+          c.title.toLowerCase().includes(normalizedQuery) ||
+          c.instructor_name.toLowerCase().includes(normalizedQuery)
+        );
+      }),
     }))
     .filter((group) => group.semCourses.length > 0);
 
@@ -105,6 +119,39 @@ export default function CatalogClient({
 
   return (
     <div className="space-y-5">
+      {/* Instant RTL Search by Course Name or Professor (Cue Quizlet/Coursera pattern) */}
+      {courses.length > 0 && (
+        <div className="animate-fade-up">
+          <label htmlFor={searchInputId} className="sr-only">
+            جست‌وجو در نام درس یا نام استاد
+          </label>
+          <div className="relative flex items-center">
+            <Search
+              className="pointer-events-none absolute right-4 h-4 w-4 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              id={searchInputId}
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="جست‌وجو با نام درس یا نام استاد (مثلاً: خندان، آناتومی، سیالات)..."
+              className="min-h-[48px] w-full rounded-2xl border border-line bg-surface pl-12 pr-11 text-sm text-ink placeholder:text-muted focus:border-brand"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="پاک کردن جست‌وجو"
+                className="absolute left-2 inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted hover:bg-recessed hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {majors.length > 1 && (
         <div
           role="group"
@@ -163,18 +210,30 @@ export default function CatalogClient({
           />
           <div className="max-w-md space-y-2">
             <h2 className="text-lg font-extrabold text-ink">
-              {courses.length === 0
-                ? "فهرست دروس این ترم در حال آماده‌سازی است"
-                : "برای این رشته هنوز درسی منتشر نشده است"}
+              {normalizedQuery
+                ? `درسی با عبارت «${searchQuery.trim()}» پیدا نشد`
+                : courses.length === 0
+                  ? "فهرست دروس این ترم در حال آماده‌سازی است"
+                  : "برای این رشته هنوز درسی منتشر نشده است"}
             </h2>
             <p className="text-sm leading-7 text-muted">
-              {courses.length === 0
-                ? "به‌زودی درس‌های دانشگاه علوم پزشکی همراه با نام استاد، جزوه، فلش‌کارت و آزمون استاندارد در این کتابخانه قرار می‌گیرند."
-                : "می‌توانید فیلتر را روی «همه رشته‌ها» بگذارید تا سایر درس‌های منتشرشده را ببینید."}
+              {normalizedQuery
+                ? "می‌توانید جست‌وجو را پاک کنید تا همه دروس ترم نمایش داده شوند."
+                : courses.length === 0
+                  ? "به‌زودی درس‌های دانشگاه علوم پزشکی همراه با نام استاد، جزوه، فلش‌کارت و آزمون استاندارد در این کتابخانه قرار می‌گیرند."
+                  : "می‌توانید فیلتر را روی «همه رشته‌ها» بگذارید تا سایر درس‌های منتشرشده را ببینید."}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {selectedMajorId !== "all" ? (
+            {normalizedQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="btn-luxury-primary inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-bold"
+              >
+                نمایش همه دروس
+              </button>
+            ) : selectedMajorId !== "all" ? (
               <button
                 type="button"
                 onClick={() => setSelectedMajorId("all")}
@@ -260,12 +319,15 @@ export default function CatalogClient({
                       const expiresAt = activeExpiresByCourse[course.id];
                       const isUnlocked = Boolean(expiresAt);
                       const isRequested = pendingSet.has(course.id);
+                      const isCourseSelected = activeCourse?.id === course.id;
 
                       return (
                         <button
                           key={course.id}
                           type="button"
                           onClick={() => setActiveCourse(course)}
+                          aria-expanded={isCourseSelected}
+                          aria-controls={courseSheetId}
                           className="card-interactive flex min-h-[68px] w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-right transition-colors hover:bg-recessed/70 sm:border sm:border-line sm:bg-paper/60 sm:p-4"
                         >
                           <div className="flex min-w-0 items-center gap-3">
@@ -317,6 +379,7 @@ export default function CatalogClient({
 
       {/* Course Detail Bottom-Sheet Drawer (One-Thumb Mobile UX) */}
       <SlideDrawer
+        id={courseSheetId}
         open={Boolean(activeCourse)}
         onClose={() => setActiveCourse(null)}
         title={activeCourse?.title ?? ""}

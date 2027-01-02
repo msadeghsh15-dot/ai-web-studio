@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
 interface SlideDrawerProps {
+  id?: string;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -12,12 +13,18 @@ interface SlideDrawerProps {
   children: React.ReactNode;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * SlideDrawer — Accessible RTL side drawer & mobile bottom sheet.
- * Uses GPU-only transform + opacity with --ease-drawer (animate skill),
- * Escape-to-close, backdrop dismiss, and body scroll lock.
+ * Implements Muse Round 34 & Cue Round 34 accessibility fixes:
+ * - inert attribute when closed (removes hidden links/buttons from Tab order)
+ * - initial focus management, Tab/Shift+Tab focus trap, and focus restoration to trigger
+ * - unique panel id for aria-controls, aria-hidden backdrop, Escape dismiss, scroll lock
  */
 export default function SlideDrawer({
+  id,
   open,
   onClose,
   title,
@@ -25,24 +32,76 @@ export default function SlideDrawer({
   side = "right",
   children,
 }: SlideDrawerProps) {
-  const titleId = useId();
+  const autoTitleId = useId();
+  const autoPanelId = useId();
+  const panelId = id ?? autoPanelId;
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  // Manage inert attribute safely across React 18/19 and all browsers
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (open) {
+      el.removeAttribute("inert");
+    } else {
+      el.setAttribute("inert", "");
+    }
+  }, [open]);
+
+  // Focus trap, Escape dismiss, scroll lock, and focus restoration
   useEffect(() => {
     if (!open) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // Move focus inside dialog on open
+    const focusTimer = window.requestAnimationFrame(() => {
+      closeBtnRef.current?.focus();
+    });
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((node) => node.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (event.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      // Restore focus to the triggering element on close
+      previousFocusRef.current?.focus();
     };
   }, [open, onClose]);
 
@@ -50,20 +109,24 @@ export default function SlideDrawer({
 
   return (
     <div
+      ref={containerRef}
       aria-hidden={!open}
       className={`no-print fixed inset-0 z-50 ${open ? "pointer-events-auto" : "pointer-events-none"}`}
     >
-      {/* Backdrop */}
+      {/* Decorative backdrop — mouse/touch dismiss only; keyboard uses Escape or close button */}
       <div
+        aria-hidden="true"
         onClick={onClose}
         className={`drawer-backdrop absolute inset-0 ${open ? "opacity-100" : "opacity-0"}`}
       />
 
-      {/* Drawer surface */}
+      {/* Drawer dialog surface */}
       <div
+        ref={dialogRef}
+        id={panelId}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={autoTitleId}
         data-state={open ? "open" : "closed"}
         className={
           isBottom
@@ -78,12 +141,13 @@ export default function SlideDrawer({
 
         <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-extrabold leading-snug text-ink">
+            <h2 id={autoTitleId} className="text-lg font-extrabold leading-snug text-ink">
               {title}
             </h2>
             {subtitle && <p className="mt-1 text-xs leading-6 text-muted">{subtitle}</p>}
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="بستن پنل"
