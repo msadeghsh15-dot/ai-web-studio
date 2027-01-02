@@ -8,7 +8,7 @@ import {
   Loader2,
   ZoomIn,
   ZoomOut,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import { base64ToUint8, loadOfflineNoteEncrypted } from "@/lib/offlineNotesVault";
 
 interface ProtectedPdfCanvasViewerProps {

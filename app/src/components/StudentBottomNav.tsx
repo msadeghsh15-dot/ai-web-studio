@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BookOpen, Compass, Home, Layers, Trophy, User } from "lucide-react";
+import { BookOpen, Compass, Home, Layers, Trophy, User } from "@/components/AppIcon";
 
 type NavItem = {
   href: string;

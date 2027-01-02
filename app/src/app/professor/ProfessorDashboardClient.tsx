@@ -8,7 +8,7 @@ import {
   FilePlus2,
   HelpCircle,
   Printer,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import {
   professorAddQuestionAction,
   professorAddSectionAction,

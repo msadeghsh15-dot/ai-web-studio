@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, GraduationCap, Layers, ShieldCheck, Timer } from "lucide-react";
+import { ArrowLeft, BookOpen, GraduationCap, Layers, ShieldCheck, Timer } from "@/components/AppIcon";
 import { createServerSupabase } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 import PublicBottomNav from "@/components/PublicBottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import HeroCinemaMedia from "@/components/HeroCinemaMedia";
 import InteractiveHeroPreview from "@/components/InteractiveHeroPreview";
+import AccordionSection from "@/components/AccordionSection";
 
 export default async function HomePage() {
   let publishedCourseCount = 0;
@@ -26,7 +27,7 @@ export default async function HomePage() {
   const hasLiveCatalog = publishedMajorCount > 0 || publishedCourseCount > 0;
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-paper text-ink ambient-emerald-mesh">
       <SiteHeader currentPath="/" />
 
       <main
@@ -105,7 +106,7 @@ export default async function HomePage() {
         {/* SECTION 2: ACTIVE MEDICAL SCIENCES LAUNCH TRACK (OHSE TERM 3) */}
         <section
           aria-labelledby="launch-track-heading"
-          className="animate-fade-up stagger-1 luxury-panel overflow-hidden rounded-[1.75rem]"
+          className="animate-fade-up stagger-1 glass-surface overflow-hidden rounded-[1.75rem]"
         >
           <div className="grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-12">
             <div className="overflow-hidden rounded-3xl border border-line bg-recessed lg:col-span-4">
@@ -163,7 +164,7 @@ export default async function HomePage() {
         {/* SECTION 4: EDITORIAL ARCHITECTURAL GUARANTEES */}
         <section
           aria-labelledby="editorial-craft-heading"
-          className="animate-fade-up stagger-2 luxury-panel overflow-hidden rounded-[1.75rem]"
+          className="animate-fade-up stagger-2 glass-surface overflow-hidden rounded-[1.75rem]"
         >
           <div className="grid items-stretch lg:grid-cols-12">
             <div className="relative bg-recessed lg:col-span-5">
@@ -188,42 +189,54 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="mt-6 divide-y divide-gold/30 border-y border-gold/30">
-                <div className="flex items-start gap-3.5 py-4">
-                  <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-progress" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-ink">
-                      استناد شفاف به شماره صفحه جزوه
-                    </h3>
-                    <p className="mt-1 text-sm leading-7 text-muted">
-                      زیر هر پاراگراف درس‌نامه، سؤال و فلش‌کارت، شماره صفحه دقیق رفرنس درج می‌شود تا مطمئن بخوانید.
-                    </p>
-                  </div>
-                </div>
+              <div className="mt-6 space-y-2.5">
+                <AccordionSection
+                  title="استناد شفاف به شماره صفحه جزوه"
+                  subtitle="مرجع دقیق زیر هر درس‌نامه، سؤال و فلش‌کارت"
+                  badge="مستند"
+                  badgeTone="emerald"
+                  defaultOpen={true}
+                >
+                  <p className="text-sm leading-7 text-muted">
+                    زیر هر پاراگراف درس‌نامه، سؤال و فلش‌کارت، شماره صفحه دقیق رفرنس درج می‌شود تا مطمئن بخوانید و در زمان امتحان سریع به منبع اصلی برگردید.
+                  </p>
+                </AccordionSection>
 
-                <div className="flex items-start gap-3.5 py-4">
-                  <Timer className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-ink">
-                      مرور فاصله‌دار SM-2 و تصحیح امن سمت سرور
-                    </h3>
-                    <p className="mt-1 text-sm leading-7 text-muted">
-                      برنامه‌ریزی خودکار مرور فلش‌کارت‌ها، یادداشت شخصی برای هر بخش و آزمون‌های استاندارد ۸گانه.
-                    </p>
-                  </div>
-                </div>
+                <AccordionSection
+                  title="جزوات PDF محافظت‌شده با مطالعه آفلاین رمزنگاری‌شده"
+                  subtitle="نمایش روی Canvas همراه با واترمارک پویا و ضد دانلود"
+                  badge="امن"
+                  badgeTone="amber"
+                  defaultOpen={false}
+                >
+                  <p className="text-sm leading-7 text-muted">
+                    تمامی جزوات استاد، دست‌نویس و خلاصه‌های هوشمند فقط داخل مرورگر به‌صورت محافظت‌شده نمایش داده می‌شوند و نسخه آفلاین آن با کلید AES-GCM رمزنگاری می‌گردد.
+                  </p>
+                </AccordionSection>
 
-                <div className="flex items-start gap-3.5 py-4">
-                  <GraduationCap className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-ink">
-                      فضای اختصاصی اساتید علوم پزشکی
-                    </h3>
-                    <p className="mt-1 text-sm leading-7 text-muted">
-                      اساتید سؤالات رسمی اضافه می‌کنند و گزارش پیشرفت کلاس را به‌صورت شفاف و قابل چاپ دریافت می‌کنند.
-                    </p>
-                  </div>
-                </div>
+                <AccordionSection
+                  title="مرور فاصله‌دار SM-2 و تصحیح امن سمت سرور"
+                  subtitle="فلش‌کارت هوشمند و آزمون‌های استاندارد ۸گانه"
+                  badge="هوشمند"
+                  badgeTone="emerald"
+                  defaultOpen={false}
+                >
+                  <p className="text-sm leading-7 text-muted">
+                    برنامه‌ریزی خودکار مرور فلش‌کارت‌ها، یادداشت شخصی برای هر بخش و جمع‌بندی شب امتحان در یک ساختار کشویی خلوت و موبایل‌محور.
+                  </p>
+                </AccordionSection>
+
+                <AccordionSection
+                  title="فضای اختصاصی اساتید علوم پزشکی"
+                  subtitle="ورود امن با کد دعوت یک‌بارمصرف ۱۲۸-بیتی"
+                  badge="اساتید"
+                  badgeTone="neutral"
+                  defaultOpen={false}
+                >
+                  <p className="text-sm leading-7 text-muted">
+                    اساتید پس از دریافت کد دعوت یک‌بارمصرف از مدیر، جزوات و سؤالات رسمی دروس خود را بارگذاری می‌کنند و تمام اقدامات برای نظارت مدیر ثبت می‌شود.
+                  </p>
+                </AccordionSection>
               </div>
             </div>
           </div>

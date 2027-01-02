@@ -10,7 +10,7 @@ import {
   Layers,
   ShieldAlert,
   UserCheck,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import {
   createChapterAction,
   createCourseAction,

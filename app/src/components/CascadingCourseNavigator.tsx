@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   UserPlus,
   Users,
-} from "lucide-react";
+} from "@/components/AppIcon";
 
 type TreeMajor = { id: string; title: string; hairline_figure: string };
 type TreeSemester = { id: string; major_id: string; term_number: number; title: string };

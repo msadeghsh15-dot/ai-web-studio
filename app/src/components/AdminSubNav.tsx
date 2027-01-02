@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, Settings2, ShieldCheck, Users } from "lucide-react";
+import { GraduationCap, Settings2, ShieldCheck, Users } from "@/components/AppIcon";
 
 const TABS = [
   { id: "students" as const, href: "/admin/students", label: "دانشجو", icon: Users },
@@ -17,7 +17,7 @@ export default function AdminSubNav({
   subtitle: string;
 }) {
   return (
-    <section className="luxury-panel rounded-[1.75rem] p-5 sm:p-6">
+    <section className="glass-surface rounded-[1.75rem] p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-recessed px-3 py-1 text-[11px] font-extrabold text-brand">

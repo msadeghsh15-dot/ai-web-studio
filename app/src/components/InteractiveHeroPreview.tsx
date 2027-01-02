@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookMarked, CheckCircle2, RotateCcw } from "lucide-react";
+import { ArrowLeft, BookMarked, CheckCircle2, RotateCcw } from "@/components/AppIcon";
 
 const RATINGS = [
   {

@@ -16,7 +16,7 @@ import {
   PlusCircle,
   Save,
   Swords,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import MarkdownView from "@/components/MarkdownView";
 import AdvancedQuestionWidget from "@/components/AdvancedQuestionWidget";
 

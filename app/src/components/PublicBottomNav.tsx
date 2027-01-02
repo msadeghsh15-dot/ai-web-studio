@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Home, LogIn } from "lucide-react";
+import { Building2, Home, LogIn } from "@/components/AppIcon";
 
 const NAV_ITEMS = [
   { href: "/", label: "خانه", icon: Home },

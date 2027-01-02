@@ -20,7 +20,7 @@ import {
   Trash2,
   Type,
   X,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import NotesUploadPanel from "@/components/NotesUploadPanel";
 
 type MajorRow = { id: string; title: string; slug: string; status: string; sort_order: number };
@@ -301,7 +301,7 @@ export default function AdminSiteClient() {
               {/* Quick Add Grid */}
               <div className="grid gap-4 lg:grid-cols-2">
                 {/* Add Major */}
-                <section className="luxury-panel rounded-3xl p-5">
+                <section className="glass-surface rounded-3xl p-5">
                   <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                     <PlusCircle className="h-4 w-4 text-brand" aria-hidden="true" />
                     افزودن رشته جدید
@@ -333,7 +333,7 @@ export default function AdminSiteClient() {
                 </section>
 
                 {/* Add Semester */}
-                <section className="luxury-panel rounded-3xl p-5">
+                <section className="glass-surface rounded-3xl p-5">
                   <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                     <PlusCircle className="h-4 w-4 text-brand" aria-hidden="true" />
                     افزودن ترم جدید به رشته
@@ -390,7 +390,7 @@ export default function AdminSiteClient() {
                 </section>
 
                 {/* Add Course */}
-                <section className="luxury-panel rounded-3xl p-5">
+                <section className="glass-surface rounded-3xl p-5">
                   <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                     <PlusCircle className="h-4 w-4 text-brand" aria-hidden="true" />
                     افزودن درس جدید به ترم
@@ -446,7 +446,7 @@ export default function AdminSiteClient() {
                 </section>
 
                 {/* Add Chapter */}
-                <section className="luxury-panel rounded-3xl p-5">
+                <section className="glass-surface rounded-3xl p-5">
                   <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                     <PlusCircle className="h-4 w-4 text-brand" aria-hidden="true" />
                     افزودن فصل به درس
@@ -496,7 +496,7 @@ export default function AdminSiteClient() {
               </div>
 
               {/* Existing Courses List with Inline Edit & Delete */}
-              <section className="luxury-panel rounded-3xl p-5">
+              <section className="glass-surface rounded-3xl p-5">
                 <h2 className="text-sm font-extrabold text-ink">
                   مدیریت دروس موجود ({courses.length.toLocaleString("fa-IR")} درس)
                 </h2>
@@ -605,7 +605,7 @@ export default function AdminSiteClient() {
               </section>
 
               {/* Existing Majors List with Delete */}
-              <section className="luxury-panel rounded-3xl p-5">
+              <section className="glass-surface rounded-3xl p-5">
                 <h2 className="text-sm font-extrabold text-ink">
                   رشته‌ها ({majors.length.toLocaleString("fa-IR")}) و فصل‌ها (
                   {chapters.length.toLocaleString("fa-IR")})
@@ -644,7 +644,7 @@ export default function AdminSiteClient() {
               <NotesUploadPanel courses={uploadCourses} />
 
               {/* Existing Notes */}
-              <section className="luxury-panel rounded-3xl p-5">
+              <section className="glass-surface rounded-3xl p-5">
                 <h2 className="text-sm font-extrabold text-ink">
                   جزوات ثبت‌شده ({notes.length.toLocaleString("fa-IR")})
                 </h2>
@@ -690,7 +690,7 @@ export default function AdminSiteClient() {
               </section>
 
               {/* Quick Add & Manage Exam Night Items */}
-              <section className="luxury-panel rounded-3xl p-5">
+              <section className="glass-surface rounded-3xl p-5">
                 <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                   <Flame className="h-4 w-4 text-brand" aria-hidden="true" />
                   مدیریت بخش شب امتحان ({examNightItems.length.toLocaleString("fa-IR")}) و بخش‌های مطالعه (
@@ -783,7 +783,7 @@ export default function AdminSiteClient() {
           {/* TAB 3: GLOBAL ANNOUNCEMENTS */}
           {tab === "announcements" && (
             <div className="space-y-5">
-              <section className="luxury-panel rounded-3xl p-5">
+              <section className="glass-surface rounded-3xl p-5">
                 <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                   <Megaphone className="h-4 w-4 text-brand" aria-hidden="true" />
                   انتشار اعلان همگانی جدید (نمایش در بالای تمام صفحات سایت)
@@ -838,7 +838,7 @@ export default function AdminSiteClient() {
                 </div>
               </section>
 
-              <section className="luxury-panel rounded-3xl p-5">
+              <section className="glass-surface rounded-3xl p-5">
                 <h2 className="text-sm font-extrabold text-ink">
                   اعلان‌های ثبت‌شده ({announcements.length.toLocaleString("fa-IR")})
                 </h2>
@@ -919,7 +919,7 @@ export default function AdminSiteClient() {
 
           {/* TAB 4: EDITABLE SITE TEXTS */}
           {tab === "texts" && (
-            <section className="luxury-panel rounded-3xl p-5 sm:p-6">
+            <section className="glass-surface rounded-3xl p-5 sm:p-6">
               <h2 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                 <Type className="h-4 w-4 text-brand" aria-hidden="true" />
                 ویرایش متن‌های اصلی سایت

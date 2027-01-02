@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, GraduationCap, Lock, LogIn, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, GraduationCap, Lock, LogIn, ShieldCheck, UserPlus } from "@/components/AppIcon";
 import { createServerSupabase } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 import StudentBottomNav from "@/components/StudentBottomNav";
@@ -46,23 +46,28 @@ export default async function StudentCoursePage({
     : { data: null };
 
   let enrollment: { id: string; expires_at: string } | null = null;
+  let isAdminUser = false;
   if (user) {
     const nowIso = new Date().toISOString();
-    const { data: enrollmentRows } = await supabase
-      .from("course_enrollments")
-      .select("id, expires_at")
-      .eq("user_id", user.id)
-      .eq("course_id", courseId)
-      .is("revoked_at", null)
-      .lte("starts_at", nowIso)
-      .gt("expires_at", nowIso)
-      .order("expires_at", { ascending: false })
-      .limit(1);
+    const [{ data: enrollmentRows }, { data: roleRow }] = await Promise.all([
+      supabase
+        .from("course_enrollments")
+        .select("id, expires_at")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
+        .is("revoked_at", null)
+        .lte("starts_at", nowIso)
+        .gt("expires_at", nowIso)
+        .order("expires_at", { ascending: false })
+        .limit(1),
+      supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
+    ]);
 
     enrollment = enrollmentRows?.[0] ?? null;
+    isAdminUser = roleRow?.role === "admin";
   }
 
-  const hasActiveSubscription = Boolean(enrollment);
+  const hasActiveSubscription = Boolean(enrollment) || isAdminUser;
 
   if (user && hasActiveSubscription) {
     const { error: visitErr } = await supabase.rpc("log_course_visit", {

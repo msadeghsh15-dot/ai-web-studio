@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Flame, Pause, Play, RotateCcw, Timer } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Flame, Pause, Play, RotateCcw, Timer } from "@/components/AppIcon";
 
 export type ExamNightCard = {
   id: string;

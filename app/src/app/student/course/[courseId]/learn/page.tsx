@@ -10,7 +10,7 @@ import {
   LogIn,
   Sparkles,
   UserPlus,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import { createServerSupabase } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 import CourseSectionNav from "@/components/CourseSectionNav";
@@ -42,19 +42,23 @@ export default async function CourseLearnPage({
 
   let hasActiveEnrollment = false;
   if (user) {
-    const { data: enrollments } = await supabase
-      .from("course_enrollments")
-      .select("starts_at, expires_at, revoked_at")
-      .eq("user_id", user.id)
-      .eq("course_id", courseId);
+    const [{ data: enrollments }, { data: roleRow }] = await Promise.all([
+      supabase
+        .from("course_enrollments")
+        .select("starts_at, expires_at, revoked_at")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId),
+      supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle(),
+    ]);
 
     const now = Date.now();
-    hasActiveEnrollment = (enrollments ?? []).some(
+    const enrolled = (enrollments ?? []).some(
       (e) =>
         !e.revoked_at &&
         new Date(e.starts_at).getTime() <= now &&
         now < new Date(e.expires_at).getTime()
     );
+    hasActiveEnrollment = enrolled || roleRow?.role === "admin";
   }
 
   // Only query protected study counts & chapters when actively enrolled

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, FileUp, Loader2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, FileUp, Loader2, ShieldCheck } from "@/components/AppIcon";
 
 export type UploadCourseOption = {
   id: string;

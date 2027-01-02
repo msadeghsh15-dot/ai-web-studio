@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Megaphone, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Megaphone, X } from "@/components/AppIcon";
 
 type Announcement = {
   id: string;

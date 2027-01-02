@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import ProfessorInviteCodesPanel from "@/components/ProfessorInviteCodesPanel";
 import {
   Activity,
   AlertTriangle,
@@ -21,7 +22,7 @@ import {
   Smartphone,
   Trash2,
   XCircle,
-} from "lucide-react";
+} from "@/components/AppIcon";
 
 type CourseHierarchy = {
   id: string;
@@ -194,7 +195,7 @@ export default function AdminProfessorsClient() {
   return (
     <div className="space-y-5">
       {/* Search Toolbar */}
-      <div className="luxury-panel flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="glass-surface flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search
             className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -232,13 +233,16 @@ export default function AdminProfessorsClient() {
         </div>
       )}
 
+      {/* One-Time Professor Invite Codes (Cascading Glass Section) */}
+      <ProfessorInviteCodesPanel />
+
       {/* Professors Directory */}
       {loading ? (
         <div className="flex min-h-[200px] items-center justify-center rounded-3xl border border-line bg-surface">
           <Loader2 className="h-6 w-6 animate-spin text-brand" aria-hidden="true" />
         </div>
       ) : filteredProfs.length === 0 ? (
-        <div className="luxury-panel rounded-3xl p-8 text-center">
+        <div className="glass-surface rounded-3xl p-8 text-center">
           <GraduationCap className="mx-auto h-8 w-8 text-brand" aria-hidden="true" />
           <p className="mt-2 text-sm font-extrabold text-ink">هنوز حساب استادی ثبت نشده است</p>
           <p className="mt-1 text-xs text-muted">
@@ -251,7 +255,7 @@ export default function AdminProfessorsClient() {
             const isOpen = expandedId === prof.id;
             const pendingCount = prof.courses.filter((c) => c.approvalStatus === "pending").length;
             return (
-              <article key={prof.id} className="luxury-panel overflow-hidden rounded-3xl">
+              <article key={prof.id} className="glass-surface overflow-hidden rounded-3xl">
                 <button
                   type="button"
                   onClick={() => setExpandedId(isOpen ? null : prof.id)}
@@ -543,7 +547,7 @@ export default function AdminProfessorsClient() {
       )}
 
       {/* Global Live Content Audit Log */}
-      <section className="luxury-panel rounded-3xl p-5 sm:p-6">
+      <section className="glass-surface rounded-3xl p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-ink">
           <FileEdit className="h-5 w-5 text-brand" aria-hidden="true" />
           آخرین تغییرات محتوایی در کل سایت (جزوات، سؤالات، بخش‌ها)

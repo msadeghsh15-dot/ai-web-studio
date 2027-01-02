@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Building2, Menu } from "lucide-react";
+import { BookOpen, Building2, Menu } from "@/components/AppIcon";
 import ThemeToggle from "@/components/ThemeToggle";
 import SlideDrawer from "@/components/SlideDrawer";
 import CascadingCourseNavigator from "@/components/CascadingCourseNavigator";

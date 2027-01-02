@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play } from "@/components/AppIcon";
 
 interface HeroCinemaMediaProps {
   variant?: "framed" | "overlay";

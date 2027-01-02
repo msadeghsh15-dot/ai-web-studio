@@ -12,7 +12,7 @@ import {
   Search,
   Unlock,
   X,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import MajorVisualBadge from "@/components/MajorVisualBadge";
 import SlideDrawer from "@/components/SlideDrawer";
 import { requestCourseActivationAction } from "./actions";

@@ -50,8 +50,24 @@ export default async function CatalogPage() {
     instructor_name: c.instructor_name ?? "",
   }));
 
+  let isAdminUser = false;
+  if (user) {
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    isAdminUser = roleRow?.role === "admin";
+  }
+
   const now = Date.now();
   const activeExpiresByCourse: Record<string, string> = {};
+  if (isAdminUser) {
+    const farFuture = new Date("2099-12-31T23:59:59.000Z").toISOString();
+    for (const c of courses) {
+      activeExpiresByCourse[c.id] = farFuture;
+    }
+  }
   for (const en of enrollmentsRes.data ?? []) {
     if (
       !en.revoked_at &&

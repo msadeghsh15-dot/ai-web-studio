@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp } from "@/components/AppIcon";
 
 type OptionItem = { id: string; text: string };
 type ZoneHint = { id: string; label: string };

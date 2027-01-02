@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/AppIcon";
 
 interface SlideDrawerProps {
   id?: string;

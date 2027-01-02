@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookMarked, ChevronRight, FileText, Flame, GraduationCap } from "lucide-react";
+import { BookMarked, ChevronRight, FileText, Flame, GraduationCap } from "@/components/AppIcon";
 import CourseActivityBeacon from "@/components/CourseActivityBeacon";
 
 interface CourseSectionNavProps {

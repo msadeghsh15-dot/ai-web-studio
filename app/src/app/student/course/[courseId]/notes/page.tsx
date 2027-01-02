@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Lock, LogIn, UserPlus } from "lucide-react";
+import { Lock, LogIn, UserPlus } from "@/components/AppIcon";
 import { createServerSupabase } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 import CourseSectionNav from "@/components/CourseSectionNav";

@@ -21,7 +21,7 @@ import {
   UserCheck,
   Users,
   XCircle,
-} from "lucide-react";
+} from "@/components/AppIcon";
 
 type CourseOption = {
   id: string;
@@ -256,7 +256,7 @@ export default function AdminStudentsClient() {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="luxury-panel flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="glass-surface flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search
             className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -340,7 +340,7 @@ export default function AdminStudentsClient() {
             return (
               <article
                 key={student.id}
-                className="luxury-panel overflow-hidden rounded-3xl transition-colors"
+                className="glass-surface overflow-hidden rounded-3xl transition-colors"
               >
                 {/* Summary Row */}
                 <button

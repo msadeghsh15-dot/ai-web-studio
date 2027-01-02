@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
-} from "lucide-react";
+} from "@/components/AppIcon";
 import {
   loadOfflineNoteEncrypted,
   removeOfflineNoteEncrypted,

@@ -471,3 +471,89 @@ body {
     padding: 6px 8px !important;
   }
 }
+
+/* ============================================================
+   Frosted Glassmorphism & Cascading Accordion System (Zero-SVG)
+   ============================================================ */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgb(255 255 255 / 0.78) 0%,
+    rgb(248 246 240 / 0.62) 100%
+  );
+  backdrop-filter: blur(18px) saturate(148%);
+  -webkit-backdrop-filter: blur(18px) saturate(148%);
+  border: 1px solid rgb(255 255 255 / 0.68);
+  box-shadow:
+    0 14px 36px -22px rgb(15 61 49 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.72);
+}
+
+.dark .glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgb(22 38 33 / 0.78) 0%,
+    rgb(14 25 22 / 0.68) 100%
+  );
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    0 16px 40px -22px rgb(0 0 0 / 0.52),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.glass-accordion {
+  background: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.82) 0%,
+    rgb(246 244 238 / 0.68) 100%
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.dark .glass-accordion {
+  background: linear-gradient(
+    160deg,
+    rgb(20 34 30 / 0.82) 0%,
+    rgb(13 23 20 / 0.72) 100%
+  );
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+/* Smooth GPU-friendly cascading accordion disclosure */
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.accordion-grid.accordion-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Soft ambient hero aurora backdrop */
+.ambient-emerald-mesh {
+  background-image:
+    radial-gradient(48% 54% at 88% 12%, rgb(15 92 72 / 0.14), transparent 72%),
+    radial-gradient(42% 48% at 12% 88%, rgb(183 121 31 / 0.11), transparent 70%);
+}
+
+.dark .ambient-emerald-mesh {
+  background-image:
+    radial-gradient(48% 54% at 88% 12%, rgb(45 160 124 / 0.18), transparent 72%),
+    radial-gradient(42% 48% at 12% 88%, rgb(214 158 46 / 0.12), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-grid {
+    transform: none !important;
+    transition: opacity 140ms ease !important;
+  }
+}
