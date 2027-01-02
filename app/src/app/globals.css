@@ -187,6 +187,32 @@ body {
   }
 }
 
+@keyframes courseRouteEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawerTitleSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tab-pill-slider {
+  transition: transform 280ms var(--ease-drawer);
+}
+
 @keyframes fadeOnlyGentle {
   from {
     opacity: 0;
@@ -258,7 +284,13 @@ body {
     animation: rtlPanelBack 240ms var(--ease-drawer) both;
   }
   .cascade-item {
-    animation: cascadeItemIn 220ms var(--ease-out) both;
+    animation: cascadeItemIn 240ms var(--ease-drawer) both;
+  }
+  .course-route-enter {
+    animation: courseRouteEnter 260ms var(--ease-drawer) both;
+  }
+  .drawer-title-swap {
+    animation: drawerTitleSwap 200ms var(--ease-out) both;
   }
   .stagger-1 {
     animation-delay: 40ms;
@@ -346,7 +378,9 @@ body {
   }
   .panel-enter-forward,
   .panel-enter-back,
-  .cascade-item {
+  .cascade-item,
+  .course-route-enter,
+  .drawer-title-swap {
     animation: fadeOnlyGentle 140ms ease both !important;
   }
   .drawer-backdrop,
@@ -355,7 +389,9 @@ body {
   .flip-card,
   .step-rail-fill,
   .cascade-press,
-  .cascade-chevron {
+  .cascade-chevron,
+  .tab-pill-slider,
+  .media-zoom {
     transition: opacity 140ms ease !important;
   }
   .drawer-panel-rtl[data-state="closed"],

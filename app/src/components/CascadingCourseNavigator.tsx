@@ -248,6 +248,56 @@ export default function CascadingCourseNavigator({
               style={{ transform: `scaleX(${progressRatio})` }}
             />
           </div>
+
+          {/* Clickable Cascading Breadcrumb Chips for 1-Tap Jump */}
+          <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => {
+                setDirection("back");
+                setSelectedMajor(null);
+                setSelectedSemester(null);
+                setComingSoonHint(null);
+                setPanel("majors");
+              }}
+              className={`rounded-lg px-2 py-0.5 transition-colors ${
+                panel === "majors"
+                  ? "bg-surface text-brand"
+                  : "text-muted hover:bg-surface hover:text-ink"
+              }`}
+            >
+              علوم پزشکی قم
+            </button>
+            {selectedMajor && (
+              <>
+                <span className="text-muted/60">‹</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDirection("back");
+                    setSelectedSemester(null);
+                    setComingSoonHint(null);
+                    setPanel("terms");
+                  }}
+                  className={`max-w-[140px] truncate rounded-lg px-2 py-0.5 transition-colors ${
+                    panel === "terms"
+                      ? "bg-surface text-brand"
+                      : "text-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  {selectedMajor.title}
+                </button>
+              </>
+            )}
+            {selectedSemester && (
+              <>
+                <span className="text-muted/60">‹</span>
+                <span className="rounded-lg bg-surface px-2 py-0.5 text-brand">
+                  {selectedSemester.title}
+                </span>
+              </>
+            )}
+          </div>
         </div>
       )}
 
