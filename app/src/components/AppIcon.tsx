@@ -141,8 +141,36 @@ export const LogOut = makeIcon("↩", "log-out", "font-bold");
 export const Mail = makeIcon("✉", "mail");
 export const Megaphone = makeIcon("◈", "megaphone");
 export const Menu = makeIcon("≡", "menu", "font-bold text-[1.15em]");
-export const Moon = makeIcon("☾", "moon");
-export const MoonStar = makeIcon("☾", "moon-star");
+export function Moon({
+  size,
+  strokeWidth: _sw,
+  absoluteStrokeWidth: _asw,
+  className = "",
+  style,
+  ...rest
+}: AppIconProps) {
+  const dim = typeof size === "number" ? `${size}px` : size ?? "1em";
+  return (
+    <span
+      aria-hidden="true"
+      data-icon="moon"
+      className={`relative inline-flex shrink-0 items-center justify-center ${className}`.trim()}
+      style={{ width: dim, height: dim, ...style }}
+      {...rest}
+    >
+      <span
+        className="block rounded-full"
+        style={{
+          width: "76%",
+          height: "76%",
+          boxShadow: "inset -5px -2px 0 0 currentColor",
+          transform: "rotate(-18deg)",
+        }}
+      />
+    </span>
+  );
+}
+export const MoonStar = Moon;
 export const Pause = makeIcon("❚❚", "pause", "text-[0.65em] tracking-tighter");
 export const PenTool = makeIcon("✎", "pen-tool");
 export const Pencil = makeIcon("✎", "pencil");
@@ -159,7 +187,35 @@ export const ShieldAlert = makeIcon("◈", "shield-alert", "font-bold");
 export const ShieldCheck = makeIcon("✓", "shield-check", "font-bold rounded border border-current text-[0.7em]");
 export const Smartphone = makeIcon("▯", "smartphone");
 export const Sparkles = makeIcon("✦", "sparkles");
-export const Sun = makeIcon("☀", "sun");
+export function Sun({
+  size,
+  strokeWidth: _sw,
+  absoluteStrokeWidth: _asw,
+  className = "",
+  style,
+  ...rest
+}: AppIconProps) {
+  const dim = typeof size === "number" ? `${size}px` : size ?? "1em";
+  return (
+    <span
+      aria-hidden="true"
+      data-icon="sun"
+      className={`relative inline-flex shrink-0 items-center justify-center ${className}`.trim()}
+      style={{ width: dim, height: dim, ...style }}
+      {...rest}
+    >
+      <span
+        className="block rounded-full bg-current"
+        style={{
+          width: "46%",
+          height: "46%",
+          boxShadow: "0 0 0 2px transparent, 0 0 0 3px currentColor",
+          opacity: 0.92,
+        }}
+      />
+    </span>
+  );
+}
 export const Swords = makeIcon("⚔", "swords");
 export const Timer = makeIcon("◷", "timer");
 export const Trash2 = makeIcon("×", "trash", "font-bold text-[1.1em]");
