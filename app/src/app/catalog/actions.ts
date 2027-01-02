@@ -38,7 +38,6 @@ export async function requestCourseActivationAction(
   const { error } = await supabase.from("enrollment_requests").insert({
     user_id: user.id,
     course_id: courseId,
-    status: "pending",
     student_note: studentNote.trim().slice(0, 300),
   });
 
