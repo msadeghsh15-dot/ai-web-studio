@@ -7,13 +7,13 @@ import {
   ChevronLeft,
   GraduationCap,
   Home,
-  Layers,
   LogIn,
   Menu,
   UserPlus,
 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import SlideDrawer from "@/components/SlideDrawer";
+import CascadingCourseNavigator from "@/components/CascadingCourseNavigator";
 
 interface SiteHeaderProps {
   currentPath?: "/" | "/catalog";
@@ -32,7 +32,7 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              aria-label="باز کردن منوی کشویی دروس و صفحات"
+              aria-label="باز کردن پنل کشویی انتخاب رشته، ترم و درس"
               aria-expanded={drawerOpen}
               aria-controls={navDrawerId}
               className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-recessed text-ink transition-colors hover:border-brand/40"
@@ -48,7 +48,6 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
             </Link>
           </div>
 
-          {/* Desktop navigation */}
           <nav aria-label="ناوبری اصلی" className="hidden items-center gap-1 md:flex">
             <Link
               href="/"
@@ -92,104 +91,80 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
         </div>
       </header>
 
-      {/* RTL Right-Side Sliding Navigation & Medical Sciences Track Drawer */}
+      {/* RTL Right-Side 3-Step Cascading Sliding Drawer (Major -> Term -> Course -> 3 Sections) */}
       <SlideDrawer
         id={navDrawerId}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title="دفتر مطالعه علوم پزشکی"
-        subtitle="دسترسی سریع به رشته، ترم و محیط مطالعه"
+        title="انتخاب رشته، ترم و درس"
+        subtitle="دانشگاه علوم پزشکی · دسترسی کشویی سریع"
         side="right"
       >
         <div className="space-y-5">
-          <div className="rounded-3xl border border-gold/45 bg-recessed p-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-brand">
-              <Layers className="h-4 w-4" aria-hidden="true" />
-              <span>مسیر فعال دانشگاه علوم پزشکی</span>
-            </div>
-            <p className="mt-2 text-sm font-extrabold text-ink">
-              مهندسی بهداشت حرفه‌ای و ایمنی
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              ترم ۳ · ساختار ۹ درس تخصصی
-            </p>
-            <Link
-              href="/catalog"
-              onClick={() => setDrawerOpen(false)}
-              className="btn-luxury-primary mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-bold"
-            >
-              باز کردن کاتالوگ ترم ۳
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          <CascadingCourseNavigator
+            open={drawerOpen}
+            onNavigate={() => setDrawerOpen(false)}
+          />
 
-          <nav aria-label="فهرست پنل کشویی" className="space-y-1.5">
+          <nav aria-label="لینک‌های سریع" className="space-y-1 border-t border-line pt-4">
             <Link
               href="/"
               onClick={() => setDrawerOpen(false)}
-              className={`flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold transition-colors ${
-                currentPath === "/"
-                  ? "border border-gold/45 bg-recessed text-brand"
-                  : "text-ink hover:bg-recessed"
-              }`}
+              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
             >
-              <span className="flex items-center gap-3">
-                <Home className="h-4 w-4" aria-hidden="true" />
+              <span className="flex items-center gap-2.5">
+                <Home className="h-4 w-4 text-muted" aria-hidden="true" />
                 صفحه اصلی
               </span>
-              <ChevronLeft className="h-4 w-4 opacity-60" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
             </Link>
 
             <Link
               href="/catalog"
               onClick={() => setDrawerOpen(false)}
-              className={`flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold transition-colors ${
-                currentPath === "/catalog"
-                  ? "border border-gold/45 bg-recessed text-brand"
-                  : "text-ink hover:bg-recessed"
-              }`}
+              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
             >
-              <span className="flex items-center gap-3">
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
-                کاتالوگ دروس علوم پزشکی
+              <span className="flex items-center gap-2.5">
+                <BookOpen className="h-4 w-4 text-muted" aria-hidden="true" />
+                نمای کامل کاتالوگ
               </span>
-              <ChevronLeft className="h-4 w-4 opacity-60" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
             </Link>
 
             <Link
               href="/auth/login"
               onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold text-ink transition-colors hover:bg-recessed"
+              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
             >
-              <span className="flex items-center gap-3">
-                <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span className="flex items-center gap-2.5">
+                <LogIn className="h-4 w-4 text-muted" aria-hidden="true" />
                 ورود دانشجو
               </span>
-              <ChevronLeft className="h-4 w-4 opacity-60" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
             </Link>
 
             <Link
               href="/auth/register"
               onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold text-ink transition-colors hover:bg-recessed"
+              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
             >
-              <span className="flex items-center gap-3">
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <span className="flex items-center gap-2.5">
+                <UserPlus className="h-4 w-4 text-muted" aria-hidden="true" />
                 ساخت حساب دانشجویی
               </span>
-              <ChevronLeft className="h-4 w-4 opacity-60" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
             </Link>
 
             <Link
               href="/professor/login"
               onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold text-muted transition-colors hover:bg-recessed hover:text-ink"
+              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-muted hover:bg-recessed hover:text-ink"
             >
-              <span className="flex items-center gap-3">
+              <span className="flex items-center gap-2.5">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 ورود اساتید
               </span>
-              <ChevronLeft className="h-4 w-4 opacity-60" aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
             </Link>
           </nav>
         </div>
