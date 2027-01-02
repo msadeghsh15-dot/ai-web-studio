@@ -1,0 +1,1910 @@
+<<<FILE:app/src/app/globals.css>>>
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   ADR-01 Royal Quiet Library Palette ("کتابخانه سلطنتی آرام")
+   Muse Rounds 27–34 + Cue Audits + impeccable + ui-ux-pro-max + animate
+   ============================================================ */
+:root {
+  --bg-paper: #F6F1E7;
+  --bg-surface: #FFFDF7;
+  --bg-recessed: #EFE7D8;
+  --text-ink: #17211B;
+  --text-muted: #5C665E;
+  --border-line: #DDD2BE;
+  --accent-brand: #0E3B2E;
+  --accent-progress: #0B6B5E;
+  /* Matte gold strictly for hairline borders, active pill strokes & badges (never tiny text) */
+  --accent-gold: #B98A2F;
+  /* WCAG AA >= 5.2:1 burnished bronze for warning/highlight text on light surfaces */
+  --accent-amber: #944A07;
+  --hairline-gold: rgba(185, 138, 47, 0.34);
+
+  /* Multi-layer soft luxury elevation (Muse Round 27 exact spec) */
+  --shadow-soft: 0 1px 2px rgb(23 33 27 / 0.06), 0 12px 32px -12px rgb(23 33 27 / 0.18);
+  --shadow-elevated: 0 1px 2px rgb(23 33 27 / 0.06), 0 16px 38px -14px rgb(23 33 27 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-dock: 0 14px 36px -10px rgb(23 33 27 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.75);
+
+  /* Emil Kowalski motion curves (animate skill) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+  --bg-paper: #0C120F;
+  --bg-surface: #141C17;
+  --bg-recessed: #0F1712;
+  --text-ink: #EDF2EC;
+  --text-muted: #A7B3A8;
+  --border-line: #26332A;
+  --accent-brand: #7FC8A9;
+  --accent-progress: #2DD4BF;
+  --accent-gold: #D9B36A;
+  --accent-amber: #E5B25D;
+  --hairline-gold: rgba(217, 179, 106, 0.32);
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.35), 0 14px 36px -12px rgb(0 0 0 / 0.65);
+  --shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.4), 0 20px 44px -16px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-dock: 0 18px 40px -10px rgb(0 0 0 / 0.78), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+body {
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(ellipse 85% 50% at 50% -8%, rgba(14, 59, 46, 0.065), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 100% 20%, rgba(185, 138, 47, 0.05), transparent 58%);
+  color: var(--text-ink);
+  font-feature-settings: "ss01";
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 85% 50% at 50% -10%, rgba(127, 200, 169, 0.08), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 100% 20%, rgba(217, 179, 106, 0.06), transparent 55%);
+}
+
+/* Skip-to-content accessibility link (Muse Round 28) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  inset-inline-start: 1rem;
+  z-index: 60;
+  padding: 0.75rem 1.25rem;
+  border-radius: 16px;
+  background-color: var(--accent-brand);
+  color: #FFFDF7;
+  font-weight: 700;
+  font-size: 0.875rem;
+  transition: top 160ms var(--ease-out);
+}
+.dark .skip-link {
+  color: #0C120F;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Royal Quiet Library elevated surfaces */
+.luxury-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-elevated);
+}
+
+.luxury-card-soft {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-soft);
+}
+
+.luxury-frame {
+  border: 1px solid var(--hairline-gold);
+  box-shadow: var(--shadow-elevated);
+}
+
+.floating-dock {
+  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--hairline-gold);
+  box-shadow: var(--shadow-dock);
+}
+
+/* Tactile primary button — compositor-only transitions, 16px radius */
+.btn-luxury-primary {
+  background-color: #0E3B2E;
+  color: #FFFDF7;
+  border: 1px solid rgba(185, 138, 47, 0.35);
+  box-shadow: 0 10px 24px -10px rgb(14 59 46 / 0.52), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  transition: transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out), opacity 140ms ease;
+}
+.dark .btn-luxury-primary {
+  background-color: #7FC8A9;
+  color: #0C120F;
+  border-color: rgba(217, 179, 106, 0.45);
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+.btn-luxury-primary:active {
+  transform: scale(0.98);
+}
+
+/* Distinct keyboard focus ring with clear offset (Muse Round 28) */
+:focus-visible {
+  outline: 2px solid var(--accent-brand);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* ============================================================
+   Purposeful Motion System (animate skill — GPU-only transform & opacity)
+   ============================================================ */
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* RTL Cascading Panel Transitions: forward glides from left, back glides from right */
+@keyframes rtlPanelForward {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rtlPanelBack {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cascadeItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fadeOnlyGentle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes celebratePop {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(14, 59, 46, 0.28);
+  }
+  60% {
+    transform: scale(1.012);
+    box-shadow: 0 0 0 12px rgba(14, 59, 46, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(14, 59, 46, 0);
+  }
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Tactile press feedback for cascading rows & cards (120ms ease-out) */
+.cascade-press {
+  transition: transform 130ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+.cascade-press:active {
+  transform: scale(0.982);
+}
+
+.cascade-chevron {
+  transition: transform 180ms var(--ease-out), color 160ms ease;
+}
+
+/* RTL step progress bar fill (transform-only, zero layout thrash) */
+.step-rail-fill {
+  transform-origin: right center;
+  transition: transform 280ms var(--ease-drawer);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-up {
+    animation: fadeUpSoft 260ms var(--ease-out) both;
+  }
+  .panel-enter-forward {
+    animation: rtlPanelForward 260ms var(--ease-drawer) both;
+  }
+  .panel-enter-back {
+    animation: rtlPanelBack 240ms var(--ease-drawer) both;
+  }
+  .cascade-item {
+    animation: cascadeItemIn 220ms var(--ease-out) both;
+  }
+  .stagger-1 {
+    animation-delay: 40ms;
+  }
+  .stagger-2 {
+    animation-delay: 80ms;
+  }
+  .stagger-3 {
+    animation-delay: 120ms;
+  }
+  .stagger-4 {
+    animation-delay: 160ms;
+  }
+  .animate-float-slow {
+    animation: floatGentle 8s var(--ease-in-out) infinite;
+  }
+  .animate-celebrate {
+    animation: celebratePop 500ms var(--ease-out) both;
+  }
+}
+
+/* Pointer-gated hover motion (prevents sticky hover on mobile touch) */
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive {
+    transition: transform 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out),
+      border-color 180ms ease;
+  }
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevated);
+    border-color: var(--hairline-gold);
+  }
+  .btn-luxury-primary:hover {
+    transform: translateY(-1px);
+  }
+  .cascade-press:hover .cascade-chevron {
+    transform: translateX(-3px);
+  }
+}
+
+/* Sliding Drawers & Bottom Sheets (Muse R34 + Cue R34 fixes: no permanent will-change, reduced-motion backdrop) */
+.drawer-backdrop {
+  background-color: rgb(12 18 15 / 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 240ms var(--ease-out);
+}
+
+.drawer-panel-rtl,
+.drawer-sheet-bottom {
+  transition: transform 320ms var(--ease-drawer), opacity 220ms var(--ease-out);
+}
+
+.drawer-panel-rtl[data-state="open"],
+.drawer-sheet-bottom[data-state="open"] {
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.drawer-panel-rtl[data-state="closed"] {
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+}
+
+.drawer-sheet-bottom[data-state="closed"] {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+}
+
+/* Reduced motion: gentler opacity-only transitions, zero spatial sliding */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float-slow,
+  .animate-celebrate,
+  .skeleton-block {
+    animation: none !important;
+  }
+  .panel-enter-forward,
+  .panel-enter-back,
+  .cascade-item {
+    animation: fadeOnlyGentle 140ms ease both !important;
+  }
+  .drawer-backdrop,
+  .drawer-panel-rtl,
+  .drawer-sheet-bottom,
+  .flip-card,
+  .step-rail-fill,
+  .cascade-press,
+  .cascade-chevron {
+    transition: opacity 140ms ease !important;
+  }
+  .drawer-panel-rtl[data-state="closed"],
+  .drawer-sheet-bottom[data-state="closed"] {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* True 3D Flashcard Flip */
+.flip-scene {
+  perspective: 1100px;
+}
+.flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 210px;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out);
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Content-shaped loading skeleton */
+.skeleton-block {
+  background: linear-gradient(
+    90deg,
+    var(--border-line) 25%,
+    var(--bg-surface) 50%,
+    var(--border-line) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+/* Dedicated print layout for Persian RTL professor reports */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print,
+  nav,
+  button {
+    display: none !important;
+  }
+  .print-report-area {
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 11pt !important;
+  }
+  th,
+  td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 6px 8px !important;
+  }
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/components/CascadingCourseNavigator.tsx>>>
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  GraduationCap,
+  Home,
+  Layers,
+  LogIn,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
+
+type TreeMajor = { id: string; title: string; hairline_figure: string };
+type TreeSemester = { id: string; major_id: string; term_number: number; title: string };
+type TreeCourse = { id: string; semester_id: string; title: string; instructor_name: string };
+
+export type DrawerPanelLevel = "root" | "majors" | "terms" | "courses";
+
+interface CascadingCourseNavigatorProps {
+  open: boolean;
+  initialPanel?: "root" | "majors";
+  onNavigate: () => void;
+  onPanelMetaChange?: (meta: { title: string; subtitle: string }) => void;
+}
+
+/**
+ * 4-Panel Directional RTL Cascading Drawer Navigator for Qom University of Medical Sciences:
+ * Panel 0 (root): Main Menu with «دانشگاه علوم پزشکی قم» replacing «کاتالوگ»
+ * Panel 1 (majors): Select Major (11 majors; active vs «به‌زودی»)
+ * Panel 2 (terms): Select Term (8 terms for OHSE; Term 3 active, others «به‌زودی»)
+ * Panel 3 (courses): Select Course + Professor -> Direct link to /student/course/[courseId]
+ *
+ * Motion spec (animate skill):
+ * - Directional RTL slide-stack (panel-enter-forward / panel-enter-back, 240–260ms --ease-drawer)
+ * - Staggered cascade items (32ms step, capped at 224ms, GPU transform+opacity only)
+ * - Transform-only RTL progress rail (scaleX, 280ms --ease-drawer)
+ * - Tactile press (scale 0.982, 130ms) + pointer-gated desktop chevron shift
+ */
+export default function CascadingCourseNavigator({
+  open,
+  initialPanel = "root",
+  onNavigate,
+  onPanelMetaChange,
+}: CascadingCourseNavigatorProps) {
+  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [majors, setMajors] = useState<TreeMajor[]>([]);
+  const [semesters, setSemesters] = useState<TreeSemester[]>([]);
+  const [courses, setCourses] = useState<TreeCourse[]>([]);
+
+  const [panel, setPanel] = useState<DrawerPanelLevel>(initialPanel);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const [selectedMajor, setSelectedMajor] = useState<TreeMajor | null>(null);
+  const [selectedSemester, setSelectedSemester] = useState<TreeSemester | null>(null);
+  const [comingSoonHint, setComingSoonHint] = useState<string | null>(null);
+
+  // Sync panel state whenever drawer opens
+  useEffect(() => {
+    if (open) {
+      setDirection("forward");
+      setPanel(initialPanel);
+      setSelectedMajor(null);
+      setSelectedSemester(null);
+      setComingSoonHint(null);
+    }
+  }, [open, initialPanel]);
+
+  // Fetch catalog tree lazily when user enters majors panel (or drawer opens on majors)
+  useEffect(() => {
+    if (!open || loaded) return;
+    if (panel === "root") return;
+    let cancelled = false;
+    setLoading(true);
+    fetch("/api/catalog/tree")
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        setMajors(data.majors ?? []);
+        setSemesters(data.semesters ?? []);
+        setCourses(data.courses ?? []);
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (!cancelled) setLoaded(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, loaded, panel]);
+
+  // Keep SlideDrawer header title & subtitle aligned with active panel
+  useEffect(() => {
+    if (!onPanelMetaChange) return;
+    if (panel === "root") {
+      onPanelMetaChange({
+        title: "منوی دفتر مطالعه",
+        subtitle: "دانشگاه علوم پزشکی قم",
+      });
+    } else if (panel === "majors") {
+      onPanelMetaChange({
+        title: "انتخاب رشته",
+        subtitle: "دانشگاه علوم پزشکی قم",
+      });
+    } else if (panel === "terms") {
+      onPanelMetaChange({
+        title: "انتخاب ترم",
+        subtitle: selectedMajor?.title ?? "دانشگاه علوم پزشکی قم",
+      });
+    } else if (panel === "courses") {
+      onPanelMetaChange({
+        title: "انتخاب درس",
+        subtitle: `${selectedMajor?.title ?? ""} · ${selectedSemester?.title ?? ""}`,
+      });
+    }
+  }, [panel, selectedMajor, selectedSemester, onPanelMetaChange]);
+
+  const majorSemesters = selectedMajor
+    ? semesters.filter((s) => s.major_id === selectedMajor.id)
+    : [];
+  const semesterCourses = selectedSemester
+    ? courses.filter((c) => c.semester_id === selectedSemester.id)
+    : [];
+
+  const panelAnimClass = direction === "forward" ? "panel-enter-forward" : "panel-enter-back";
+  const progressRatio = panel === "majors" ? 0.34 : panel === "terms" ? 0.67 : 1;
+
+  function goForward(nextPanel: DrawerPanelLevel) {
+    setDirection("forward");
+    setComingSoonHint(null);
+    setPanel(nextPanel);
+  }
+
+  function goBack() {
+    setDirection("back");
+    setComingSoonHint(null);
+    if (panel === "courses") {
+      setSelectedSemester(null);
+      setPanel("terms");
+    } else if (panel === "terms") {
+      setSelectedMajor(null);
+      setPanel("majors");
+    } else if (panel === "majors") {
+      setPanel("root");
+    }
+  }
+
+  return (
+    <div className="space-y-3 overflow-x-clip">
+      {/* PANEL 0: MAIN MENU (with «دانشگاه علوم پزشکی قم» replacing «کاتالوگ») */}
+      {panel === "root" && (
+        <nav key="panel-root" aria-label="منوی اصلی" className={`${panelAnimClass} space-y-2.5`}>
+          <button
+            type="button"
+            onClick={() => goForward("majors")}
+            className="cascade-press group relative flex min-h-[72px] w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-gold/65 bg-paper px-4 py-3.5 text-right shadow-sm hover:border-brand/60 hover:bg-recessed"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0E3B2E] text-[#FFFDF7] shadow-sm ring-1 ring-gold/45 dark:bg-[#7FC8A9] dark:text-[#0C120F]">
+                <Building2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-extrabold text-ink">
+                  دانشگاه علوم پزشکی قم
+                </span>
+                <span className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-bold text-brand">
+                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  انتخاب آبشاری رشته ← ترم ← درس
+                </span>
+              </span>
+            </span>
+            <ChevronLeft className="cascade-chevron h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+          </button>
+
+          <div className="space-y-1 pt-2">
+            {[
+              { href: "/", label: "صفحه اصلی", icon: Home, muted: false },
+              { href: "/auth/login", label: "ورود دانشجو", icon: LogIn, muted: false },
+              { href: "/auth/register", label: "ساخت حساب دانشجویی", icon: UserPlus, muted: false },
+              { href: "/professor/login", label: "ورود اساتید", icon: GraduationCap, muted: true },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  style={{ animationDelay: `${(idx + 1) * 32}ms` }}
+                  className={`cascade-item cascade-press flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold hover:bg-recessed ${
+                    item.muted ? "text-muted hover:text-ink" : "text-ink"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
+                    {item.label}
+                  </span>
+                  <ChevronLeft className="cascade-chevron h-4 w-4 opacity-50" aria-hidden="true" />
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
+      {/* SUB-PANELS TOP BAR (Back Button + Step Progress Rail) */}
+      {panel !== "root" && (
+        <div className="space-y-2 rounded-2xl border border-gold/45 bg-recessed p-2.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold">
+            <span className="flex items-center gap-1.5 text-brand">
+              <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {panel === "majors" && "گام ۱ از ۳ · انتخاب رشته"}
+              {panel === "terms" && "گام ۲ از ۳ · انتخاب ترم"}
+              {panel === "courses" && "گام ۳ از ۳ · انتخاب درس"}
+            </span>
+
+            <button
+              type="button"
+              onClick={goBack}
+              className="cascade-press inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink hover:border-brand/40 hover:text-brand"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {panel === "majors" && "منوی اصلی"}
+              {panel === "terms" && "رشته‌ها"}
+              {panel === "courses" && "ترم‌ها"}
+            </button>
+          </div>
+
+          {/* Animated RTL Progress Rail (transform scaleX only) */}
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+            <div
+              className="step-rail-fill h-full w-full rounded-full bg-[#0E3B2E] dark:bg-[#7FC8A9]"
+              style={{ transform: `scaleX(${progressRatio})` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {comingSoonHint && panel !== "root" && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="animate-fade-up flex items-center gap-2 rounded-2xl border border-gold/50 bg-recessed px-3.5 py-2.5 text-xs font-bold text-ink"
+        >
+          <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          {comingSoonHint}
+        </p>
+      )}
+
+      {/* LOADING SKELETON */}
+      {panel !== "root" && loading && (
+        <div className="space-y-2.5" aria-busy="true">
+          <div className="skeleton-block h-14 rounded-2xl" />
+          <div className="skeleton-block h-14 rounded-2xl" />
+          <div className="skeleton-block h-14 rounded-2xl" />
+          <div className="skeleton-block h-14 rounded-2xl" />
+        </div>
+      )}
+
+      {/* PANEL 1: MAJORS */}
+      {panel === "majors" && !loading && (
+        <div key="panel-majors" className={`${panelAnimClass} space-y-1.5`}>
+          {majors.length === 0 ? (
+            <p className="rounded-2xl border border-line bg-paper p-3 text-xs text-muted">
+              هنوز رشته‌ای منتشر نشده است.
+            </p>
+          ) : (
+            majors.map((major, idx) => {
+              const termCount = semesters.filter((s) => s.major_id === major.id).length;
+              const isReady = termCount > 0;
+              return (
+                <button
+                  key={major.id}
+                  type="button"
+                  style={{ animationDelay: `${Math.min(idx, 7) * 30}ms` }}
+                  onClick={() => {
+                    if (isReady) {
+                      setSelectedMajor(major);
+                      goForward("terms");
+                    } else {
+                      setComingSoonHint(`ترم‌ها و دروس رشته «${major.title}» به‌زودی اضافه می‌شوند.`);
+                    }
+                  }}
+                  className={`cascade-item cascade-press flex min-h-[56px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-right ${
+                    isReady
+                      ? "border-gold/60 bg-paper shadow-sm hover:border-brand/55 hover:bg-recessed"
+                      : "border-line/80 bg-paper/65 opacity-85 hover:bg-recessed/60"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-extrabold text-ink">{major.title}</p>
+                    <p className="text-[11px] text-muted">
+                      {isReady
+                        ? `${termCount.toLocaleString("fa-IR")} ترم تعریف‌شده`
+                        : "به‌زودی اضافه می‌شود"}
+                    </p>
+                  </div>
+                  {isReady ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-progress/15 px-2.5 py-0.5 text-[11px] font-bold text-progress">
+                      فعال
+                      <ChevronLeft className="cascade-chevron h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-full border border-line bg-recessed px-2.5 py-0.5 text-[11px] font-bold text-muted">
+                      به‌زودی
+                    </span>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* PANEL 2: TERMS */}
+      {panel === "terms" && !loading && selectedMajor && (
+        <div key={`panel-terms-${selectedMajor.id}`} className={`${panelAnimClass} space-y-1.5`}>
+          {majorSemesters.map((sem, idx) => {
+            const count = courses.filter((c) => c.semester_id === sem.id).length;
+            const isReady = count > 0;
+            return (
+              <button
+                key={sem.id}
+                type="button"
+                style={{ animationDelay: `${Math.min(idx, 7) * 30}ms` }}
+                onClick={() => {
+                  if (isReady) {
+                    setSelectedSemester(sem);
+                    goForward("courses");
+                  } else {
+                    setComingSoonHint(
+                      `دروس «${sem.title}» رشته ${selectedMajor.title} به‌زودی اضافه می‌شوند.`
+                    );
+                  }
+                }}
+                className={`cascade-item cascade-press flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-right ${
+                  isReady
+                    ? "border-gold/60 bg-paper shadow-sm hover:border-brand/55 hover:bg-recessed"
+                    : "border-line/80 bg-paper/65 opacity-85 hover:bg-recessed/60"
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-extrabold text-ink">
+                    {sem.title} (ترم {sem.term_number.toLocaleString("fa-IR")})
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    {isReady
+                      ? `${count.toLocaleString("fa-IR")} درس فعال`
+                      : "به‌زودی اضافه می‌شود"}
+                  </p>
+                </div>
+                {isReady ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-progress/15 px-2.5 py-0.5 text-[11px] font-bold text-progress">
+                    فعال
+                    <ChevronLeft className="cascade-chevron h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <span className="shrink-0 rounded-full border border-line bg-recessed px-2.5 py-0.5 text-[11px] font-bold text-muted">
+                    به‌زودی
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* PANEL 3: COURSES -> Direct Navigation to Course Page (/student/course/[courseId]) */}
+      {panel === "courses" && !loading && selectedSemester && (
+        <div
+          key={`panel-courses-${selectedSemester.id}`}
+          className={`${panelAnimClass} space-y-1.5`}
+        >
+          {semesterCourses.map((course, idx) => (
+            <Link
+              key={course.id}
+              href={`/student/course/${course.id}`}
+              onClick={onNavigate}
+              style={{ animationDelay: `${Math.min(idx, 8) * 28}ms` }}
+              className="cascade-item cascade-press flex min-h-[60px] w-full items-center justify-between gap-2 rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-right hover:border-brand/55 hover:bg-recessed"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-gold/45 bg-recessed text-xs font-extrabold text-brand">
+                  {(idx + 1).toLocaleString("fa-IR")}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-extrabold text-ink">{course.title}</p>
+                  {course.instructor_name && (
+                    <p className="flex items-center gap-1 truncate text-xs font-bold text-brand">
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      {course.instructor_name}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <ChevronLeft className="cascade-chevron h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/components/SiteHeader.tsx>>>
+"use client";
+
+import { useCallback, useId, useState } from "react";
+import Link from "next/link";
+import { BookOpen, Building2, Menu } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
+import SlideDrawer from "@/components/SlideDrawer";
+import CascadingCourseNavigator from "@/components/CascadingCourseNavigator";
+
+interface SiteHeaderProps {
+  currentPath?: "/" | "/catalog";
+  rightSlot?: React.ReactNode;
+}
+
+export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [initialPanel, setInitialPanel] = useState<"root" | "majors">("root");
+  const [drawerMeta, setDrawerMeta] = useState({
+    title: "منوی دفتر مطالعه",
+    subtitle: "دانشگاه علوم پزشکی قم",
+  });
+  const navDrawerId = useId();
+
+  const openDrawerAt = useCallback((panel: "root" | "majors") => {
+    setInitialPanel(panel);
+    setDrawerOpen(true);
+  }, []);
+
+  const handleMetaChange = useCallback((meta: { title: string; subtitle: string }) => {
+    setDrawerMeta(meta);
+  }, []);
+
+  return (
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 md:px-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openDrawerAt("root")}
+              aria-label="باز کردن منوی کناری"
+              aria-expanded={drawerOpen}
+              aria-controls={navDrawerId}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-recessed text-ink transition-colors hover:border-brand/40"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <Link href="/" className="inline-flex min-h-[44px] items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#0E3B2E] text-[#FFFDF7] ring-1 ring-gold/40 dark:bg-[#7FC8A9] dark:text-[#0C120F]">
+                <BookOpen className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <span className="text-base font-extrabold tracking-tight text-ink">دفتر مطالعه</span>
+            </Link>
+          </div>
+
+          <nav aria-label="ناوبری اصلی" className="hidden items-center gap-1 md:flex">
+            <Link
+              href="/"
+              className={`inline-flex min-h-[44px] items-center rounded-2xl px-3.5 text-sm font-bold transition-colors ${
+                currentPath === "/"
+                  ? "bg-recessed text-brand ring-1 ring-gold/45"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              خانه
+            </Link>
+            <button
+              type="button"
+              onClick={() => openDrawerAt("majors")}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-3.5 text-sm font-bold transition-colors ${
+                currentPath === "/catalog"
+                  ? "bg-recessed text-brand ring-1 ring-gold/45"
+                  : "text-ink hover:bg-recessed hover:text-brand"
+              }`}
+            >
+              <Building2 className="h-4 w-4 text-brand" aria-hidden="true" />
+              دانشگاه علوم پزشکی قم
+            </button>
+            <Link
+              href="/professor/login"
+              className="inline-flex min-h-[44px] items-center rounded-2xl px-3.5 text-sm font-bold text-muted transition-colors hover:text-ink"
+            >
+              ورود اساتید
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            {rightSlot ?? (
+              <Link
+                href="/auth/login"
+                className="btn-luxury-primary inline-flex min-h-[44px] items-center rounded-2xl px-4 text-xs font-bold sm:px-5 sm:text-sm"
+              >
+                ورود دانشجو
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* RTL Right-Side Sliding Drawer: Main Menu -> QUMS Majors -> Terms -> Courses */}
+      <SlideDrawer
+        id={navDrawerId}
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title={drawerMeta.title}
+        subtitle={drawerMeta.subtitle}
+        side="right"
+      >
+        <CascadingCourseNavigator
+          open={drawerOpen}
+          initialPanel={initialPanel}
+          onNavigate={() => setDrawerOpen(false)}
+          onPanelMetaChange={handleMetaChange}
+        />
+      </SlideDrawer>
+    </>
+  );
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/components/PublicBottomNav.tsx>>>
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Building2, Home, LogIn } from "lucide-react";
+
+const NAV_ITEMS = [
+  { href: "/", label: "خانه", icon: Home },
+  { href: "/catalog", label: "علوم پزشکی قم", icon: Building2 },
+  { href: "/auth/login", label: "ورود دانشجو", icon: LogIn },
+];
+
+export default function PublicBottomNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="ناوبری سریع موبایل"
+      className="no-print fixed inset-x-4 bottom-4 z-40 md:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+    >
+      <div className="floating-dock mx-auto grid max-w-sm grid-cols-3 gap-1.5 rounded-[24px] p-1.5">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-2 text-xs font-bold transition-colors ${
+                active
+                  ? "border border-gold/60 bg-recessed text-brand"
+                  : "border border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/app/page.tsx>>>
+import Link from "next/link";
+import { ArrowLeft, BookOpen, GraduationCap, Layers, ShieldCheck, Timer } from "lucide-react";
+import { createServerSupabase } from "@/lib/supabase/server";
+import SiteHeader from "@/components/SiteHeader";
+import PublicBottomNav from "@/components/PublicBottomNav";
+import SiteFooter from "@/components/SiteFooter";
+import HeroCinemaMedia from "@/components/HeroCinemaMedia";
+import InteractiveHeroPreview from "@/components/InteractiveHeroPreview";
+
+export default async function HomePage() {
+  let publishedCourseCount = 0;
+  let publishedMajorCount = 0;
+
+  try {
+    const supabase = await createServerSupabase();
+    const [majorsCountRes, coursesCountRes] = await Promise.all([
+      supabase.from("majors").select("id", { count: "exact", head: true }).eq("status", "published"),
+      supabase.from("courses").select("id", { count: "exact", head: true }).eq("status", "published"),
+    ]);
+    publishedMajorCount = majorsCountRes.count ?? 0;
+    publishedCourseCount = coursesCountRes.count ?? 0;
+  } catch {
+    // Graceful fallback during static build or unconfigured preview
+  }
+
+  const hasLiveCatalog = publishedMajorCount > 0 || publishedCourseCount > 0;
+
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <SiteHeader currentPath="/" />
+
+      <main
+        id="main-content"
+        className="mx-auto max-w-6xl space-y-10 px-4 pb-8 pt-5 sm:space-y-14 sm:pt-8 md:px-6"
+      >
+        {/* SECTION 1: MOBILE-FIRST ROYAL CINEMA HERO — MEDICAL SCIENCES */}
+        <section className="animate-fade-up relative overflow-hidden rounded-[1.75rem] border border-line bg-[#0C120F] shadow-xl">
+          <div className="relative min-h-[470px] sm:min-h-[500px] lg:min-h-[520px]">
+            <HeroCinemaMedia variant="overlay" />
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C120F]/95 via-[#0C120F]/65 to-[#0C120F]/25"
+            />
+
+            <div className="relative z-10 flex min-h-[470px] flex-col justify-end p-5 sm:min-h-[500px] sm:p-10 lg:min-h-[520px] lg:max-w-2xl">
+              <div className="space-y-4">
+                <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#D9B36A]/50 bg-[#0C120F]/65 px-3 py-1 text-xs font-bold text-[#EDF2EC] backdrop-blur-sm">
+                  <Layers className="h-3.5 w-3.5 text-[#D9B36A]" aria-hidden="true" />
+                  اختصاصی دانشگاه علوم پزشکی قم
+                </p>
+
+                <h1 className="text-[2.125rem] font-extrabold leading-[1.25] tracking-tight text-[#FFFDF7] sm:text-5xl">
+                  دفتر مطالعه دانشگاه علوم پزشکی قم،
+                  <span className="mt-1 block text-[#D9B36A]">دقیق، آرام و موبایل‌محور</span>
+                </h1>
+
+                <p className="max-w-xl text-base leading-[1.9] text-[#EDF2EC]/90">
+                  شروع با رشته مهندسی بهداشت حرفه‌ای و ایمنی (ترم ۳ · ۹ درس)؛ همراه با پنل‌های کشویی سریع، فلش‌کارت SM-2 و آزمون مستند به جزوه.
+                </p>
+
+                <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:items-center sm:gap-3">
+                  <Link
+                    href="/catalog"
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FFFDF7] px-6 text-sm font-extrabold text-[#0E3B2E] shadow-md transition-transform active:scale-[0.98] sm:w-auto sm:hover:bg-[#F6F1E7]"
+                  >
+                    مشاهده کاتالوگ دروس
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#FFFDF7]/30 bg-[#0C120F]/45 px-5 text-sm font-bold text-[#FFFDF7] backdrop-blur-sm transition-colors hover:border-[#D9B36A]/70 sm:w-auto"
+                  >
+                    ساخت حساب دانشجویی
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {hasLiveCatalog && (
+            <div className="grid grid-cols-3 divide-x divide-x-reverse divide-[#26332A] border-t border-[#26332A] bg-[#141C17] px-4 py-3.5 text-center">
+              <div>
+                <p className="text-lg font-extrabold text-[#EDF2EC]">
+                  {publishedMajorCount.toLocaleString("fa-IR")}
+                </p>
+                <p className="text-xs text-[#A7B3A8]">رشته فعال</p>
+              </div>
+              <div>
+                <p className="text-lg font-extrabold text-[#EDF2EC]">
+                  {publishedCourseCount.toLocaleString("fa-IR")}
+                </p>
+                <p className="text-xs text-[#A7B3A8]">درس منتشرشده</p>
+              </div>
+              <div>
+                <p className="text-lg font-extrabold text-[#D9B36A]">
+                  {(9).toLocaleString("fa-IR")} درس
+                </p>
+                <p className="text-xs text-[#A7B3A8]">هدف ترم ۳</p>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* SECTION 2: ACTIVE MEDICAL SCIENCES LAUNCH TRACK (OHSE TERM 3) */}
+        <section
+          aria-labelledby="launch-track-heading"
+          className="animate-fade-up stagger-1 luxury-panel overflow-hidden rounded-[1.75rem]"
+        >
+          <div className="grid items-center gap-6 p-5 sm:p-8 lg:grid-cols-12">
+            <div className="overflow-hidden rounded-3xl border border-line bg-recessed lg:col-span-4">
+              <img
+                src="/media/majors/medical.webp"
+                alt="رشته مهندسی بهداشت حرفه‌ای و ایمنی دانشگاه علوم پزشکی قم"
+                width={400}
+                height={400}
+                loading="lazy"
+                className="aspect-[16/10] w-full object-cover lg:aspect-square"
+              />
+            </div>
+
+            <div className="space-y-4 lg:col-span-8">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full border border-gold/50 bg-recessed px-3 py-1 text-xs font-bold text-brand">
+                  گام نخست · دانشگاه علوم پزشکی
+                </span>
+                <span className="inline-flex items-center rounded-full border border-line bg-paper px-3 py-1 text-xs font-bold text-muted">
+                  ترم ۳ · ۹ درس تخصصی
+                </span>
+              </div>
+
+              <h2 id="launch-track-heading" className="text-xl font-extrabold text-ink sm:text-2xl">
+                مهندسی بهداشت حرفه‌ای و ایمنی
+              </h2>
+
+              <p className="text-sm leading-7 text-muted sm:text-base">
+                چیدمان کاتالوگ و محیط مطالعه به‌صورت اختصاصی با پنل‌های کشویی (منوی کشویی کناری، آکاردئون ترم و شیت جزئیات درس از پایین) طراحی شده تا مرور ۹ درس ترم ۳ روی گوشی موبایل با یک دست سریع و بی‌دردسر باشد.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  href="/catalog"
+                  className="btn-luxury-primary inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-6 text-sm font-bold"
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  ورود به کاتالوگ کشویی دروس
+                </Link>
+                <Link
+                  href="/professor/register"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3 text-sm font-bold text-brand hover:underline"
+                >
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                  ثبت‌نام اساتید با کد دعوت
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3: LIVE INTERACTIVE PRODUCT PREVIEW */}
+        <InteractiveHeroPreview />
+
+        {/* SECTION 4: EDITORIAL ARCHITECTURAL GUARANTEES */}
+        <section
+          aria-labelledby="editorial-craft-heading"
+          className="animate-fade-up stagger-2 luxury-panel overflow-hidden rounded-[1.75rem]"
+        >
+          <div className="grid items-stretch lg:grid-cols-12">
+            <div className="relative bg-recessed lg:col-span-5">
+              <img
+                src="/media/feature-card.webp"
+                alt="نمای کتابخانه آرام و مرور دقیق جزوه‌های علوم پزشکی"
+                loading="lazy"
+                className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
+              />
+            </div>
+
+            <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-7">
+              <div className="space-y-2">
+                <h2
+                  id="editorial-craft-heading"
+                  className="text-xl font-extrabold leading-snug text-ink sm:text-2xl"
+                >
+                  طراحی‌شده برای مطالعه عمیق شب امتحان؛ بدون شلوغی
+                </h2>
+                <p className="text-sm leading-7 text-muted">
+                  مسیر مطالعه از رشته و ترم تا فصل و صفحه دقیق جزوه، با تمرکز بر سرعت دسترسی روی موبایل.
+                </p>
+              </div>
+
+              <div className="mt-6 divide-y divide-gold/30 border-y border-gold/30">
+                <div className="flex items-start gap-3.5 py-4">
+                  <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-progress" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-ink">
+                      استناد شفاف به شماره صفحه جزوه
+                    </h3>
+                    <p className="mt-1 text-sm leading-7 text-muted">
+                      زیر هر پاراگراف درس‌نامه، سؤال و فلش‌کارت، شماره صفحه دقیق رفرنس درج می‌شود تا مطمئن بخوانید.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 py-4">
+                  <Timer className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-ink">
+                      مرور فاصله‌دار SM-2 و تصحیح امن سمت سرور
+                    </h3>
+                    <p className="mt-1 text-sm leading-7 text-muted">
+                      برنامه‌ریزی خودکار مرور فلش‌کارت‌ها، یادداشت شخصی برای هر بخش و آزمون‌های استاندارد ۸گانه.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5 py-4">
+                  <GraduationCap className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-extrabold text-ink">
+                      فضای اختصاصی اساتید علوم پزشکی
+                    </h3>
+                    <p className="mt-1 text-sm leading-7 text-muted">
+                      اساتید سؤالات رسمی اضافه می‌کنند و گزارش پیشرفت کلاس را به‌صورت شفاف و قابل چاپ دریافت می‌کنند.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <SiteFooter />
+      <PublicBottomNav />
+    </div>
+  );
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/app/student/course/[courseId]/page.tsx>>>
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  BookMarked,
+  FileText,
+  Flame,
+  GraduationCap,
+  Lock,
+  LogIn,
+  ShieldCheck,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
+import { createServerSupabase } from "@/lib/supabase/server";
+import SiteHeader from "@/components/SiteHeader";
+import StudentBottomNav from "@/components/StudentBottomNav";
+import PublicBottomNav from "@/components/PublicBottomNav";
+import LogoutButton from "@/components/LogoutButton";
+import CourseStudyClient from "./CourseStudyClient";
+
+export default async function StudentCoursePage({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}) {
+  const { courseId } = await params;
+  const supabase = await createServerSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { data: course } = await supabase
+    .from("courses")
+    .select("id, title, instructor_name, semester_id")
+    .eq("id", courseId)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (!course) {
+    notFound();
+  }
+
+  // Fetch public semester & major names for breadcrumb
+  const { data: semester } = await supabase
+    .from("semesters")
+    .select("id, title, term_number, major_id")
+    .eq("id", course.semester_id)
+    .maybeSingle();
+
+  const { data: major } = semester
+    ? await supabase
+        .from("majors")
+        .select("id, title")
+        .eq("id", semester.major_id)
+        .maybeSingle()
+    : { data: null };
+
+  let enrollment: { id: string; expires_at: string } | null = null;
+  if (user) {
+    const nowIso = new Date().toISOString();
+    const { data: enrollmentRows } = await supabase
+      .from("course_enrollments")
+      .select("id, expires_at")
+      .eq("user_id", user.id)
+      .eq("course_id", courseId)
+      .is("revoked_at", null)
+      .lte("starts_at", nowIso)
+      .gt("expires_at", nowIso)
+      .order("expires_at", { ascending: false })
+      .limit(1);
+
+    enrollment = enrollmentRows?.[0] ?? null;
+  }
+
+  const hasActiveSubscription = Boolean(enrollment);
+
+  if (user && hasActiveSubscription) {
+    const { error: visitErr } = await supabase.rpc("log_course_visit", {
+      p_course_id: courseId,
+    });
+    if (visitErr) {
+      console.error("[student/course] log_course_visit error:", visitErr.code);
+    }
+  }
+
+  // Only query protected study tables when authenticated AND actively enrolled
+  const [
+    chaptersRes,
+    sectionsRes,
+    questionsRes,
+    flashcardsRes,
+    examNightRes,
+    reviewsRes,
+    shadowRes,
+    notesRes,
+    userCardsRes,
+  ] = await Promise.all([
+    supabase
+      .from("chapters")
+      .select("id, title, preview_summary")
+      .eq("course_id", courseId)
+      .eq("status", "published")
+      .order("sort_order")
+      .limit(50),
+    user && hasActiveSubscription
+      ? supabase
+          .from("study_sections")
+          .select("id, chapter_id, section_type, title, content_md, source_ref, is_uncertain")
+          .eq("course_id", courseId)
+          .eq("status", "published")
+          .order("sort_order")
+          .limit(100)
+      : Promise.resolve({ data: [] }),
+    user && hasActiveSubscription
+      ? supabase
+          .from("question_prompts")
+          .select("id, chapter_id, q_type, prompt, prompt_payload, source_ref, is_uncertain")
+          .eq("course_id", courseId)
+          .eq("status", "published")
+          .limit(100)
+      : Promise.resolve({ data: [] }),
+    user && hasActiveSubscription
+      ? supabase
+          .from("flashcards")
+          .select("id, chapter_id, front_text, back_text, is_bidirectional, source_ref")
+          .eq("course_id", courseId)
+          .eq("status", "published")
+          .limit(100)
+      : Promise.resolve({ data: [] }),
+    user && hasActiveSubscription
+      ? supabase
+          .from("exam_night_items")
+          .select("id, kind, content_md, source_ref")
+          .eq("course_id", courseId)
+          .eq("status", "published")
+          .limit(100)
+      : Promise.resolve({ data: [] }),
+    user && hasActiveSubscription
+      ? supabase
+          .from("flashcard_reviews")
+          .select("flashcard_id, ease_factor, interval_days, repetitions, next_review_at")
+          .eq("user_id", user.id)
+      : Promise.resolve({ data: [] }),
+    user && hasActiveSubscription
+      ? supabase.rpc("get_shadow_benchmark", { p_course_id: courseId })
+      : Promise.resolve({ data: null }),
+    user && hasActiveSubscription
+      ? supabase.from("user_notes").select("section_id, note_md").eq("user_id", user.id)
+      : Promise.resolve({ data: [] }),
+    user && hasActiveSubscription
+      ? supabase
+          .from("user_flashcards")
+          .select("id, front_text, back_text, submitted_for_official")
+          .eq("user_id", user.id)
+          .eq("course_id", courseId)
+          .order("created_at", { ascending: false })
+          .limit(100)
+      : Promise.resolve({ data: [] }),
+  ]);
+
+  const shadowBenchmark = (shadowRes.data ?? {
+    attempt_count: 0,
+    avg_score_percent: 0,
+    top_score_percent: 0,
+  }) as {
+    attempt_count: number;
+    avg_score_percent: number;
+    top_score_percent: number;
+  };
+
+  const courseSections = [
+    {
+      href: `/student/course/${course.id}/notes`,
+      title: "جزوات",
+      badge: "۳ نوع جزوه",
+      description:
+        "جزوه استاد، جزوه دست‌نویس دانشجو و جزوه هوشمند AI؛ همراه با مطالعه آفلاین امن درون‌سایتی بدون امکان دانلود خام یا اشتراک‌گذاری.",
+      cta: "ورود به بخش جزوات",
+      icon: FileText,
+      accentClass: "text-brand",
+    },
+    {
+      href: `/student/course/${course.id}/learn`,
+      title: "مرور و یادگیری",
+      badge: "یادگیری عمیق",
+      description:
+        "درس‌نامه فصل‌به‌فصل، فلش‌کارت مرور فاصله‌دار SM-2، تمرین‌های ۸گانه و نقشه تسلط هر فصل.",
+      cta: "ورود به مرور و یادگیری",
+      icon: BookMarked,
+      accentClass: "text-progress",
+    },
+    {
+      href: `/student/course/${course.id}/exam-night`,
+      title: "شب امتحان",
+      badge: "مرور سریع",
+      description:
+        "خلاصه‌های طلایی، نکات پرتکرار امتحانی، دام‌های تستی و تایمر تمرکز ۵، ۱۵ و ۲۵ دقیقه‌ای برای شب امتحان.",
+      cta: "ورود به شب امتحان",
+      icon: Flame,
+      accentClass: "text-amber",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <SiteHeader rightSlot={user ? <LogoutButton /> : undefined} />
+
+      <main id="main-content" className="mx-auto max-w-5xl space-y-6 px-4 pb-28 pt-6 md:px-6">
+        {/* Course Hub Hero Header */}
+        <header className="luxury-panel rounded-[1.75rem] p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-muted">
+                دانشگاه علوم پزشکی قم
+                {major ? ` · ${major.title}` : ""}
+                {semester ? ` · ${semester.title}` : ""}
+              </p>
+              <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                {course.title}
+              </h1>
+              {course.instructor_name && (
+                <p className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-recessed px-3 py-1 text-xs font-bold text-brand">
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                  {course.instructor_name}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              {hasActiveSubscription ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-progress/15 px-3 py-1 text-xs font-bold text-progress">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  اشتراک فعال تا {new Date(enrollment!.expires_at).toLocaleDateString("fa-IR")}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-recessed px-3 py-1 text-xs font-bold text-muted">
+                  <Lock className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  {user ? "در انتظار فعال‌سازی اشتراک" : "نمای معرفی درس"}
+                </span>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* 3 Dedicated Course Pillars — Click any section to open its full dedicated page */}
+        <section aria-labelledby="course-sections-heading" className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 id="course-sections-heading" className="text-lg font-extrabold text-ink">
+              بخش‌های مطالعه این درس
+            </h2>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              هر بخش صفحه مستقل دارد
+            </span>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {courseSections.map((sec, idx) => {
+              const Icon = sec.icon;
+              return (
+                <Link
+                  key={sec.href}
+                  href={sec.href}
+                  className={`luxury-card-soft card-interactive cascade-press animate-fade-up stagger-${idx + 1} group flex flex-col justify-between gap-5 rounded-[1.75rem] p-5 hover:border-brand/50`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/45 bg-recessed ${sec.accentClass}`}
+                      >
+                        <Icon className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <span className="rounded-full border border-line bg-recessed px-2.5 py-0.5 text-[11px] font-bold text-muted">
+                        {sec.badge}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h3 className="text-lg font-extrabold text-ink">{sec.title}</h3>
+                      <p className="text-xs leading-6 text-muted">{sec.description}</p>
+                    </div>
+                  </div>
+
+                  <span className="btn-luxury-primary inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-xs font-extrabold">
+                    {sec.cta}
+                    <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Guest Auth CTA OR Authenticated Study Studio */}
+        {!user ? (
+          <section className="luxury-panel flex flex-col items-center gap-4 rounded-[1.75rem] p-6 text-center sm:p-8">
+            <h2 className="text-base font-extrabold text-ink">
+              برای ورود به جزوات حفاظت‌شده و ذخیره پیشرفت مطالعه وارد شوید
+            </h2>
+            <p className="max-w-lg text-xs leading-7 text-muted">
+              پس از ورود با حساب دانشجویی و فعال‌سازی درس، به هر سه بخش جزوات (استاد، دست‌نویس، AI)، مرور و یادگیری و شب امتحان دسترسی کامل دارید.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href={`/auth/login?next=/student/course/${course.id}`}
+                className="btn-luxury-primary inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-5 text-xs font-bold"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                ورود دانشجو
+              </Link>
+              <Link
+                href="/auth/register"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-2xl border border-line bg-recessed px-5 text-xs font-bold text-ink hover:border-brand/45"
+              >
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                ساخت حساب دانشجویی
+              </Link>
+            </div>
+          </section>
+        ) : (
+          <Suspense
+            fallback={<div className="p-6 text-sm text-muted">در حال بارگذاری محیط مطالعه...</div>}
+          >
+            <CourseStudyClient
+              courseId={course.id}
+              courseTitle={course.title}
+              hasActiveSubscription={hasActiveSubscription}
+              expiresAt={enrollment?.expires_at ?? null}
+              chapters={chaptersRes.data ?? []}
+              sections={sectionsRes.data ?? []}
+              questions={questionsRes.data ?? []}
+              flashcards={flashcardsRes.data ?? []}
+              flashcardReviews={reviewsRes.data ?? []}
+              userNotes={notesRes.data ?? []}
+              userFlashcards={userCardsRes.data ?? []}
+              examNightItems={examNightRes.data ?? []}
+              shadowBenchmark={shadowBenchmark}
+            />
+          </Suspense>
+        )}
+      </main>
+
+      {user ? (
+        <Suspense fallback={null}>
+          <StudentBottomNav courseId={course.id} />
+        </Suspense>
+      ) : (
+        <PublicBottomNav />
+      )}
+    </div>
+  );
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/app/student/course/[courseId]/exam-night/page.tsx>>>
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Lock } from "lucide-react";
+import { createServerSupabase } from "@/lib/supabase/server";
+import SiteHeader from "@/components/SiteHeader";
+import CourseSectionNav from "@/components/CourseSectionNav";
+import StudentBottomNav from "@/components/StudentBottomNav";
+import ExamNightSprintClient, { type ExamNightCard } from "./ExamNightSprintClient";
+
+export default async function CourseExamNightPage({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}) {
+  const { courseId } = await params;
+  const supabase = await createServerSupabase();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect(`/auth/login?next=/student/course/${courseId}/exam-night`);
+  }
+
+  const [courseRes, enrollmentsRes, itemsRes] = await Promise.all([
+    supabase
+      .from("courses")
+      .select("id, title, instructor_name")
+      .eq("id", courseId)
+      .eq("status", "published")
+      .maybeSingle(),
+    supabase
+      .from("course_enrollments")
+      .select("starts_at, expires_at, revoked_at")
+      .eq("user_id", user.id)
+      .eq("course_id", courseId),
+    supabase
+      .from("exam_night_items")
+      .select("id, kind, content_md, source_ref")
+      .eq("course_id", courseId)
+      .eq("status", "published")
+      .order("created_at", { ascending: true }),
+  ]);
+
+  if (!courseRes.data) {
+    notFound();
+  }
+
+  const now = Date.now();
+  const hasActiveEnrollment = (enrollmentsRes.data ?? []).some(
+    (e) =>
+      !e.revoked_at &&
+      new Date(e.starts_at).getTime() <= now &&
+      now < new Date(e.expires_at).getTime()
+  );
+
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <SiteHeader />
+
+      <main id="main-content" className="mx-auto max-w-5xl space-y-6 px-4 pb-28 pt-6 md:px-6">
+        <CourseSectionNav
+          courseId={courseId}
+          courseTitle={courseRes.data.title}
+          instructorName={courseRes.data.instructor_name ?? ""}
+          activeTab="exam-night"
+        />
+
+        {!hasActiveEnrollment ? (
+          <section className="luxury-panel flex flex-col items-center gap-4 rounded-[1.75rem] p-8 text-center">
+            <Lock className="h-9 w-9 text-brand" aria-hidden="true" />
+            <h2 className="text-lg font-extrabold text-ink">بخش شب امتحان این درس قفل است</h2>
+            <p className="max-w-md text-sm leading-7 text-muted">
+              برای دسترسی به خلاصه طلایی شب امتحان، دام‌های تستی و تایمر مرور سریع، ابتدا از صفحه درس یا کاتالوگ درخواست فعال‌سازی ارسال کنید.
+            </p>
+            <Link
+              href={`/student/course/${courseId}`}
+              className="btn-luxury-primary inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-bold"
+            >
+              بازگشت به صفحه درس
+            </Link>
+          </section>
+        ) : (
+          <ExamNightSprintClient items={(itemsRes.data ?? []) as ExamNightCard[]} />
+        )}
+      </main>
+
+      <StudentBottomNav courseId={courseId} />
+    </div>
+  );
+}
+
+<<<END_FILE>>>
+
+<<<FILE:app/src/app/student/course/[courseId]/exam-night/ExamNightSprintClient.tsx>>>
+"use client";
+
+import { useEffect, useState } from "react";
+import { AlertTriangle, CheckCircle2, Flame, Pause, Play, RotateCcw, Timer } from "lucide-react";
+
+export type ExamNightCard = {
+  id: string;
+  kind: "summary" | "key_point" | "important_q" | "common_mistake" | string;
+  content_md: string;
+  source_ref: string;
+};
+
+const KIND_LABELS: Record<string, string> = {
+  summary: "خلاصه طلایی",
+  key_point: "نکته کلیدی",
+  important_q: "سؤال پرتکرار امتحانی",
+  common_mistake: "دام امتحانی",
+};
+
+const PRESET_MINUTES = [5, 15, 25] as const;
+
+export default function ExamNightSprintClient({ items }: { items: ExamNightCard[] }) {
+  const [minutes, setMinutes] = useState<number>(15);
+  const [secondsLeft, setSecondsLeft] = useState<number>(15 * 60);
+  const [running, setRunning] = useState<boolean>(false);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [running]);
+
+  function selectPreset(mins: number) {
+    setRunning(false);
+    setMinutes(mins);
+    setSecondsLeft(mins * 60);
+  }
+
+  function toggleChecked(id: string) {
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
+
+  return (
+    <div className="space-y-6">
+      {/* Rapid Focus Timer for Exam Night */}
+      <section className="luxury-panel rounded-[1.75rem] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-amber">
+              <Timer className="h-4 w-4" aria-hidden="true" />
+              تایمر تمرکز شب امتحان
+            </p>
+            <p className="text-3xl font-extrabold tracking-widest text-ink" dir="ltr">
+              {mm}:{ss}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {PRESET_MINUTES.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => selectPreset(m)}
+                aria-pressed={minutes === m}
+                className={`min-h-[44px] rounded-xl border px-3 text-xs font-bold ${
+                  minutes === m
+                    ? "border-gold/60 bg-recessed text-brand"
+                    : "border-line bg-paper text-muted hover:text-ink"
+                }`}
+              >
+                {m.toLocaleString("fa-IR")} دقیقه
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => setRunning((prev) => !prev)}
+              className="btn-luxury-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 text-xs font-bold"
+            >
+              {running ? (
+                <>
+                  <Pause className="h-4 w-4" aria-hidden="true" /> توقف
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4" aria-hidden="true" /> شروع
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => selectPreset(minutes)}
+              aria-label="بازنشانی تایمر"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-recessed text-ink"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* High-Yield Golden Cards */}
+      {items.length === 0 ? (
+        <section className="luxury-panel flex flex-col items-center gap-3 rounded-[1.75rem] p-8 text-center">
+          <Flame className="h-8 w-8 text-amber" aria-hidden="true" />
+          <h2 className="text-base font-extrabold text-ink">
+            بسته طلایی شب امتحان این درس در حال تکمیل است
+          </h2>
+          <p className="max-w-md text-sm leading-7 text-muted">
+            پس از افزودن جزوه این درس، نکات پرتکرار امتحانی، دام‌های تستی و مرور سریع ۳۰دقیقه‌ای در این صفحه قرار می‌گیرند.
+          </p>
+        </section>
+      ) : (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1 text-xs font-bold text-muted">
+            <span>نکات طلایی شب امتحان</span>
+            <span>
+              مرورشده: {checkedIds.size.toLocaleString("fa-IR")} از{" "}
+              {items.length.toLocaleString("fa-IR")}
+            </span>
+          </div>
+
+          {items.map((item) => {
+            const isDone = checkedIds.has(item.id);
+            const label = KIND_LABELS[item.kind] ?? "نکته مهم امتحانی";
+            return (
+              <article
+                key={item.id}
+                className={`luxury-card-soft rounded-3xl p-5 transition-opacity ${
+                  isDone ? "opacity-70" : "opacity-100"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber/15 px-2.5 py-0.5 text-[11px] font-bold text-amber">
+                        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                        {label}
+                      </span>
+                      {item.source_ref && (
+                        <span className="text-[11px] font-bold text-muted">
+                          منبع: {item.source_ref}
+                        </span>
+                      )}
+                    </div>
+                    <p className="whitespace-pre-wrap text-sm leading-7 text-ink">
+                      {item.content_md}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleChecked(item.id)}
+                    aria-pressed={isDone}
+                    aria-label={isDone ? "برداشتن تیک مرور" : "ثبت به‌عنوان مرورشده"}
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors ${
+                      isDone
+                        ? "border-progress bg-progress/15 text-progress"
+                        : "border-line bg-recessed text-muted hover:text-ink"
+                    }`}
+                  >
+                    <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+    </div>
+  );
+}
+
+<<<END_FILE>>>
