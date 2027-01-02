@@ -13,21 +13,16 @@ const PUBLIC_PATHS = [
   "/api/auth/session",
   "/api/auth/me",
   "/api/catalog/tree",
+  "/api/site/public",
 ];
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
-  // Keep /portal/* cloaked so page.tsx enforces timing-safe slug + aal2 and returns 404 for unknown slugs
   if (pathname.startsWith("/portal/")) return true;
   if (pathname.startsWith("/_next/") || pathname.startsWith("/media/") || pathname.startsWith("/favicon")) return true;
   return false;
 }
 
-/**
- * Guest-browsable course shells (/student/course/[courseId] and its /notes, /learn, /exam-night views).
- * Server components enforce zero protected-row queries when unauthenticated or unenrolled
- * and render a subscription-required gate. All /api/student/* endpoints remain strictly auth + session gated.
- */
 function isGuestCourseShellPath(pathname: string): boolean {
   return pathname.startsWith("/student/course/");
 }
@@ -36,7 +31,6 @@ export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Fail-closed: never silently allow access when Supabase env is missing (Muse Round 5 fix)
   if (!supabaseUrl || !supabaseAnonKey) {
     return NextResponse.json(
       { error: "پیکربندی سرویس احراز هویت ناقص است." },
@@ -69,7 +63,6 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    // Allow guests to view course hubs & section subscription-gate shells without bouncing to /auth/login
     if (isGuestCourseShellPath(pathname)) {
       return response;
     }
@@ -84,7 +77,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Strict admin-only role check on /admin and /api/admin routes
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
     const { data: roleRow } = await supabase
       .from("user_roles")
@@ -102,7 +94,6 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Role check on professor routes
   if (pathname.startsWith("/professor") || pathname.startsWith("/api/professor")) {
     const { data: roleRow } = await supabase
       .from("user_roles")
@@ -120,7 +111,6 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Enforce single-device session lock on protected student routes & APIs (Muse Round 5 fix)
   if (pathname.startsWith("/student") || pathname.startsWith("/api/student")) {
     const deviceToken = request.cookies.get(DEVICE_COOKIE_NAME)?.value ?? "";
     const { data: isValidSession, error: sessErr } = await supabase.rpc(

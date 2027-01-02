@@ -6,6 +6,7 @@ import { BookOpen, Building2, Menu } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import SlideDrawer from "@/components/SlideDrawer";
 import CascadingCourseNavigator from "@/components/CascadingCourseNavigator";
+import GlobalAnnouncementBanner from "@/components/GlobalAnnouncementBanner";
 
 interface SiteHeaderProps {
   currentPath?: "/" | "/catalog";
@@ -99,7 +100,9 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
         </div>
       </header>
 
-      {/* RTL Right-Side Sliding Drawer: Main Menu -> QUMS Majors -> Terms -> Courses */}
+      <GlobalAnnouncementBanner />
+
+      {/* RTL Right-Side Sliding Drawer: Main Menu -> QUMS Majors -> Terms -> Courses (+ Admin Panel) */}
       <SlideDrawer
         id={navDrawerId}
         open={drawerOpen}
