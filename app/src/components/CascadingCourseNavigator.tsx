@@ -4,17 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  Building2,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   GraduationCap,
   Home,
-  Layers,
   LogIn,
   RefreshCw,
-  Sparkles,
   UserPlus,
 } from "lucide-react";
 
@@ -31,12 +28,19 @@ interface CascadingCourseNavigatorProps {
   onPanelMetaChange?: (meta: { title: string; subtitle: string }) => void;
 }
 
+function getMajorThumb(figure: string): string {
+  if (figure === "science") return "/media/majors/science.webp";
+  if (figure === "terrain") return "/media/majors/terrain.webp";
+  if (figure === "engineering") return "/media/majors/engineering.webp";
+  return "/media/majors/medical.webp";
+}
+
 /**
- * 4-Panel Directional RTL Cascading Drawer Navigator for Qom University of Medical Sciences:
- * Panel 1 (root): Main Menu with «دانشگاه علوم پزشکی قم» replacing «کاتالوگ»
- * Panel 2 (majors): Select Major (11 majors; active vs «به‌زودی» with icon + aria-disabled)
- * Panel 3 (terms): Select Term (8 terms for OHSE; Term 3 active, others «به‌زودی»)
- * Panel 4 (courses): Select Course + Professor -> Direct link to /student/course/[courseId]
+ * 4-Panel Photographic & Directional RTL Cascading Drawer Navigator:
+ * Panel 1 (root): Editorial photo banner for «دانشگاه علوم پزشکی قم» + clean nav links
+ * Panel 2 (majors): 11 Medical Sciences majors with real WebP artwork & clear active/soon state
+ * Panel 3 (terms): 8 architectural term rows for active major
+ * Panel 4 (courses): 9 Term 3 courses with professor names -> direct link to /student/course/[courseId]
  */
 export default function CascadingCourseNavigator({
   open,
@@ -77,7 +81,6 @@ export default function CascadingCourseNavigator({
     }
   }, []);
 
-  // Sync panel state whenever drawer opens
   useEffect(() => {
     if (open) {
       setDirection("forward");
@@ -88,14 +91,12 @@ export default function CascadingCourseNavigator({
     }
   }, [open, initialPanel]);
 
-  // Fetch catalog tree lazily when user enters majors panel (or drawer opens on majors)
   useEffect(() => {
     if (!open || loaded || loading || fetchError) return;
     if (panel === "root") return;
     void loadCatalogTree();
   }, [open, loaded, loading, fetchError, panel, loadCatalogTree]);
 
-  // Keep SlideDrawer header title & subtitle aligned with active panel
   useEffect(() => {
     if (!onPanelMetaChange) return;
     if (panel === "root") {
@@ -153,32 +154,43 @@ export default function CascadingCourseNavigator({
 
   return (
     <div className="space-y-3 overflow-x-clip">
-      {/* PANEL 1 of 4: MAIN MENU (with «دانشگاه علوم پزشکی قم» replacing «کاتالوگ») */}
+      {/* PANEL 1 of 4: EDITORIAL PHOTOGRAPHIC MAIN MENU */}
       {panel === "root" && (
-        <nav key="panel-root" aria-label="منوی اصلی" className={`${panelAnimClass} space-y-2.5`}>
+        <nav key="panel-root" aria-label="منوی اصلی" className={`${panelAnimClass} space-y-3.5`}>
           <button
             type="button"
             onClick={() => goForward("majors")}
-            className="cascade-press group relative flex min-h-[72px] w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-gold/65 bg-paper px-4 py-3.5 text-right shadow-sm hover:border-brand/60 hover:bg-recessed"
+            className="cascade-press group relative block w-full overflow-hidden rounded-[1.5rem] border border-gold/55 bg-[#0C120F] text-right shadow-md"
           >
-            <span className="flex min-w-0 items-center gap-3">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0E3B2E] text-[#FFFDF7] shadow-sm ring-1 ring-gold/45 dark:bg-[#7FC8A9] dark:text-[#0C120F]">
-                <Building2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-extrabold text-ink">
-                  دانشگاه علوم پزشکی قم
+            <div className="relative h-36 w-full overflow-hidden">
+              <img
+                src="/media/qums-banner.webp"
+                alt="کتابخانه دانشگاه علوم پزشکی قم"
+                width={800}
+                height={450}
+                className="media-zoom h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#0C120F]/95 via-[#0C120F]/45 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                <div className="min-w-0">
+                  <span className="block truncate text-base font-extrabold text-[#FFFDF7]">
+                    دانشگاه علوم پزشکی قم
+                  </span>
+                  <span className="mt-0.5 block truncate text-xs font-bold text-[#D9B36A]">
+                    ورود به پنل رشته ← ترم ← درس
+                  </span>
+                </div>
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D9B36A]/55 bg-[#0C120F]/65 text-[#FFFDF7] backdrop-blur-sm">
+                  <ChevronLeft className="cascade-chevron h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="mt-0.5 flex items-center gap-1 truncate text-[11px] font-bold text-brand">
-                  <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  انتخاب آبشاری رشته ← ترم ← درس
-                </span>
-              </span>
-            </span>
-            <ChevronLeft className="cascade-chevron h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              </div>
+            </div>
           </button>
 
-          <div className="space-y-1 pt-2">
+          <div className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper">
             {[
               { href: "/", label: "صفحه اصلی", icon: Home, muted: false },
               { href: "/auth/login", label: "ورود دانشجو", icon: LogIn, muted: false },
@@ -192,15 +204,15 @@ export default function CascadingCourseNavigator({
                   href={item.href}
                   onClick={onNavigate}
                   style={{ animationDelay: `${(idx + 1) * 28}ms` }}
-                  className={`cascade-item cascade-press flex min-h-[48px] items-center justify-between rounded-2xl px-3.5 text-sm font-bold hover:bg-recessed ${
+                  className={`cascade-item cascade-press flex min-h-[50px] items-center justify-between px-4 text-sm font-bold hover:bg-recessed ${
                     item.muted ? "text-muted hover:text-ink" : "text-ink"
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <Icon className="h-4 w-4 text-muted" aria-hidden="true" />
+                    <Icon className="h-4 w-4 opacity-70" aria-hidden="true" />
                     {item.label}
                   </span>
-                  <ChevronLeft className="cascade-chevron h-4 w-4 opacity-50" aria-hidden="true" />
+                  <ChevronLeft className="cascade-chevron h-4 w-4 opacity-45" aria-hidden="true" />
                 </Link>
               );
             })}
@@ -208,12 +220,11 @@ export default function CascadingCourseNavigator({
         </nav>
       )}
 
-      {/* SUB-PANELS TOP BAR (44px Back Button + Step Progress Rail) */}
+      {/* SUB-PANELS TOP BAR (44px Back Button + RTL Step Progress Rail) */}
       {panel !== "root" && (
-        <div className="space-y-2 rounded-2xl border border-gold/45 bg-recessed p-2.5">
+        <div className="space-y-2 rounded-2xl border border-gold/40 bg-recessed p-2.5">
           <div className="flex items-center justify-between gap-2 text-xs font-bold">
-            <span aria-live="polite" className="flex items-center gap-1.5 text-brand">
-              <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span aria-live="polite" className="px-1 text-brand">
               {panel === "majors" && "گام ۲ از ۴ · انتخاب رشته"}
               {panel === "terms" && "گام ۳ از ۴ · انتخاب ترم"}
               {panel === "courses" && "گام ۴ از ۴ · انتخاب درس"}
@@ -222,7 +233,7 @@ export default function CascadingCourseNavigator({
             <button
               type="button"
               onClick={goBack}
-              className="cascade-press inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-xs font-bold text-ink hover:border-brand/40 hover:text-brand"
+              className="cascade-press inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-xs font-bold text-ink hover:border-brand/45 hover:text-brand"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
               {panel === "majors" && "منوی اصلی"}
@@ -231,7 +242,6 @@ export default function CascadingCourseNavigator({
             </button>
           </div>
 
-          {/* Animated RTL Progress Rail (transform scaleX only) */}
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
             <div
               className="step-rail-fill h-full w-full rounded-full bg-[#0E3B2E] dark:bg-[#7FC8A9]"
@@ -255,7 +265,7 @@ export default function CascadingCourseNavigator({
       {/* LOADING SKELETON */}
       {panel !== "root" && loading && (
         <div className="space-y-2.5" aria-busy="true">
-          <div className="skeleton-block h-14 rounded-2xl" />
+          <div className="skeleton-block h-16 rounded-2xl" />
           <div className="skeleton-block h-14 rounded-2xl" />
           <div className="skeleton-block h-14 rounded-2xl" />
           <div className="skeleton-block h-14 rounded-2xl" />
@@ -283,9 +293,9 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {/* PANEL 2 of 4: MAJORS */}
+      {/* PANEL 2 of 4: MAJORS WITH REAL EDITORIAL ARTWORK */}
       {panel === "majors" && !loading && !fetchError && (
-        <div key="panel-majors" className={`${panelAnimClass} space-y-1.5`}>
+        <div key="panel-majors" className={`${panelAnimClass} space-y-2`}>
           {majors.length === 0 ? (
             <p className="rounded-2xl border border-line bg-paper p-3 text-xs text-muted">
               هنوز رشته‌ای منتشر نشده است.
@@ -308,19 +318,31 @@ export default function CascadingCourseNavigator({
                       setComingSoonHint(`ترم‌ها و دروس رشته «${major.title}» به‌زودی اضافه می‌شوند.`);
                     }
                   }}
-                  className={`cascade-item cascade-press flex min-h-[56px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-right ${
+                  className={`cascade-item cascade-press group flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-right ${
                     isReady
-                      ? "border-gold/60 bg-paper shadow-sm hover:border-brand/55 hover:bg-recessed"
-                      : "border-line bg-paper/75 hover:bg-recessed/60"
+                      ? "border-gold/65 bg-paper shadow-sm hover:border-brand/60 hover:bg-recessed"
+                      : "border-line/85 bg-paper/75 hover:bg-recessed/55"
                   }`}
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-extrabold text-ink">{major.title}</p>
-                    <p className="text-[11px] text-muted">
-                      {isReady
-                        ? `${termCount.toLocaleString("fa-IR")} ترم تعریف‌شده`
-                        : "به‌زودی اضافه می‌شود"}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <img
+                      src={getMajorThumb(major.hairline_figure)}
+                      alt=""
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      className={`h-11 w-11 shrink-0 rounded-xl border border-line object-cover ${
+                        isReady ? "ring-1 ring-gold/45" : "opacity-65 grayscale-[35%]"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-ink">{major.title}</p>
+                      <p className="text-[11px] text-muted">
+                        {isReady
+                          ? `${termCount.toLocaleString("fa-IR")} ترم تعریف‌شده`
+                          : "به‌زودی اضافه می‌شود"}
+                      </p>
+                    </div>
                   </div>
                   {isReady ? (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-progress/40 bg-progress/15 px-2.5 py-1 text-[11px] font-bold text-ink">
@@ -329,7 +351,7 @@ export default function CascadingCourseNavigator({
                       <ChevronLeft className="cascade-chevron h-3.5 w-3.5 text-brand" aria-hidden="true" />
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-recessed px-2.5 py-1 text-[11px] font-bold text-ink/80">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-recessed px-2.5 py-1 text-[11px] font-bold text-ink/75">
                       <Clock className="h-3 w-3 text-muted" aria-hidden="true" />
                       به‌زودی
                     </span>
@@ -343,7 +365,7 @@ export default function CascadingCourseNavigator({
 
       {/* PANEL 3 of 4: TERMS */}
       {panel === "terms" && !loading && !fetchError && selectedMajor && (
-        <div key={`panel-terms-${selectedMajor.id}`} className={`${panelAnimClass} space-y-1.5`}>
+        <div key={`panel-terms-${selectedMajor.id}`} className={`${panelAnimClass} space-y-2`}>
           {majorSemesters.map((sem, idx) => {
             const count = courses.filter((c) => c.semester_id === sem.id).length;
             const isReady = count > 0;
@@ -363,21 +385,30 @@ export default function CascadingCourseNavigator({
                     );
                   }
                 }}
-                className={`cascade-item cascade-press flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-right ${
+                className={`cascade-item cascade-press flex min-h-[58px] w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-right ${
                   isReady
-                    ? "border-gold/60 bg-paper shadow-sm hover:border-brand/55 hover:bg-recessed"
-                    : "border-line bg-paper/75 hover:bg-recessed/60"
+                    ? "border-gold/65 bg-paper shadow-sm hover:border-brand/60 hover:bg-recessed"
+                    : "border-line/85 bg-paper/75 hover:bg-recessed/55"
                 }`}
               >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-extrabold text-ink">
-                    {sem.title} (ترم {sem.term_number.toLocaleString("fa-IR")})
-                  </p>
-                  <p className="text-[11px] text-muted">
-                    {isReady
-                      ? `${count.toLocaleString("fa-IR")} درس فعال`
-                      : "به‌زودی اضافه می‌شود"}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+                      isReady
+                        ? "bg-[#0E3B2E] text-[#FFFDF7] ring-1 ring-gold/45 dark:bg-[#7FC8A9] dark:text-[#0C120F]"
+                        : "border border-line bg-recessed text-muted"
+                    }`}
+                  >
+                    {sem.term_number.toLocaleString("fa-IR")}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-extrabold text-ink">{sem.title}</p>
+                    <p className="text-[11px] text-muted">
+                      {isReady
+                        ? `${count.toLocaleString("fa-IR")} درس فعال با نام استاد`
+                        : "به‌زودی اضافه می‌شود"}
+                    </p>
+                  </div>
                 </div>
                 {isReady ? (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-progress/40 bg-progress/15 px-2.5 py-1 text-[11px] font-bold text-ink">
@@ -386,7 +417,7 @@ export default function CascadingCourseNavigator({
                     <ChevronLeft className="cascade-chevron h-3.5 w-3.5 text-brand" aria-hidden="true" />
                   </span>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-recessed px-2.5 py-1 text-[11px] font-bold text-ink/80">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-recessed px-2.5 py-1 text-[11px] font-bold text-ink/75">
                     <Clock className="h-3 w-3 text-muted" aria-hidden="true" />
                     به‌زودی
                   </span>
@@ -401,7 +432,7 @@ export default function CascadingCourseNavigator({
       {panel === "courses" && !loading && !fetchError && selectedSemester && (
         <div
           key={`panel-courses-${selectedSemester.id}`}
-          className={`${panelAnimClass} space-y-1.5`}
+          className={`${panelAnimClass} space-y-2`}
         >
           {semesterCourses.map((course, idx) => (
             <Link
@@ -409,7 +440,7 @@ export default function CascadingCourseNavigator({
               href={`/student/course/${course.id}`}
               onClick={onNavigate}
               style={{ animationDelay: `${Math.min(idx, 7) * 28}ms` }}
-              className="cascade-item cascade-press flex min-h-[60px] w-full items-center justify-between gap-2 rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-right hover:border-brand/55 hover:bg-recessed"
+              className="cascade-item cascade-press flex min-h-[64px] w-full items-center justify-between gap-2.5 rounded-2xl border border-line border-r-4 border-r-[#0E3B2E] bg-paper px-3.5 py-2.5 text-right shadow-sm hover:border-brand/55 hover:bg-recessed dark:border-r-[#7FC8A9]"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-gold/45 bg-recessed text-xs font-extrabold text-brand">
@@ -418,8 +449,7 @@ export default function CascadingCourseNavigator({
                 <div className="min-w-0">
                   <p className="truncate text-sm font-extrabold text-ink">{course.title}</p>
                   {course.instructor_name && (
-                    <p className="flex items-center gap-1 truncate text-xs font-bold text-brand">
-                      <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <p className="mt-0.5 truncate text-xs font-bold text-brand">
                       {course.instructor_name}
                     </p>
                   )}

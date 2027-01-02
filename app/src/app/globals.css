@@ -298,6 +298,12 @@ body {
   .cascade-press:hover .cascade-chevron {
     transform: translateX(-3px);
   }
+  .media-zoom {
+    transition: transform 420ms var(--ease-out);
+  }
+  .group:hover .media-zoom {
+    transform: scale(1.04);
+  }
 }
 
 /* Sliding Drawers & Bottom Sheets (Muse R34 + Cue R34 fixes: no permanent will-change, reduced-motion backdrop) */

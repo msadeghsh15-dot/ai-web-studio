@@ -74,10 +74,16 @@ export default async function CourseExamNightPage({
         />
 
         {!user || !hasActiveEnrollment ? (
-          <section className="luxury-panel flex flex-col items-center gap-4 rounded-[1.75rem] p-8 text-center">
-            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/50 bg-recessed text-amber">
-              <Lock className="h-7 w-7" aria-hidden="true" />
-            </span>
+          <section className="luxury-panel overflow-hidden rounded-[2rem] text-center">
+            <div className="relative h-44 w-full overflow-hidden bg-[#0C120F] sm:h-52">
+              <img src="/media/section-exam-night.webp" alt="بخش شب امتحان درس" width={800} height={450} className="h-full w-full object-cover opacity-80" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0C120F]/90 via-[#0C120F]/30 to-transparent" />
+              <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-[#D9B36A]/55 bg-[#0C120F]/75 px-3 py-1 text-xs font-bold text-[#FFFDF7] backdrop-blur-sm">
+                <Lock className="h-3.5 w-3.5 text-[#D9B36A]" aria-hidden="true" />
+                شب امتحان · نیازمند اشتراک
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-4 p-6 sm:p-8">
             <h2 className="text-lg font-extrabold text-ink">
               دسترسی به بخش شب امتحان نیازمند اشتراک فعال است
             </h2>
@@ -110,6 +116,7 @@ export default async function CourseExamNightPage({
                   درخواست فعال‌سازی اشتراک درس
                 </Link>
               )}
+            </div>
             </div>
           </section>
         ) : (
