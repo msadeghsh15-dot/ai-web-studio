@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookMarked, ChevronRight, FileText, Flame, GraduationCap } from "lucide-react";
+import CourseActivityBeacon from "@/components/CourseActivityBeacon";
 
 interface CourseSectionNavProps {
   courseId: string;
@@ -42,6 +43,7 @@ export default function CourseSectionNav({
 
   return (
     <header className="luxury-panel rounded-[1.75rem] p-4 sm:p-6">
+      <CourseActivityBeacon courseId={courseId} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="truncate text-xl font-extrabold text-ink sm:text-2xl">{courseTitle}</h1>

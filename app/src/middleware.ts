@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/professor/login",
   "/professor/register",
   "/api/auth/session",
+  "/api/auth/me",
   "/api/catalog/tree",
 ];
 
@@ -81,6 +82,24 @@ export async function middleware(request: NextRequest) {
       : "/auth/login";
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // Strict admin-only role check on /admin and /api/admin routes
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (roleRow?.role !== "admin") {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "دسترسی فقط برای مدیر سایت مجاز است." }, { status: 403 });
+      }
+      const catalogUrl = request.nextUrl.clone();
+      catalogUrl.pathname = "/catalog";
+      return NextResponse.redirect(catalogUrl);
+    }
   }
 
   // Role check on professor routes

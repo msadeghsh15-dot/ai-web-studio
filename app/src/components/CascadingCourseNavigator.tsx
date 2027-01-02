@@ -12,14 +12,17 @@ import {
   Home,
   LogIn,
   RefreshCw,
+  Settings2,
+  ShieldCheck,
   UserPlus,
+  Users,
 } from "lucide-react";
 
 type TreeMajor = { id: string; title: string; hairline_figure: string };
 type TreeSemester = { id: string; major_id: string; term_number: number; title: string };
 type TreeCourse = { id: string; semester_id: string; title: string; instructor_name: string };
 
-export type DrawerPanelLevel = "root" | "majors" | "terms" | "courses";
+export type DrawerPanelLevel = "root" | "majors" | "terms" | "courses" | "admin";
 
 interface CascadingCourseNavigatorProps {
   open: boolean;
@@ -36,11 +39,12 @@ function getMajorThumb(figure: string): string {
 }
 
 /**
- * 4-Panel Photographic & Directional RTL Cascading Drawer Navigator:
- * Panel 1 (root): Editorial photo banner for «دانشگاه علوم پزشکی قم» + clean nav links
- * Panel 2 (majors): 11 Medical Sciences majors with real WebP artwork & clear active/soon state
- * Panel 3 (terms): 8 architectural term rows for active major
- * Panel 4 (courses): 9 Term 3 courses with professor names -> direct link to /student/course/[courseId]
+ * Directional RTL Cascading Drawer Navigator:
+ * Panel 1 (root): Editorial photo banner for «دانشگاه علوم پزشکی قم» + Admin-only «پنل مدیریت» + clean nav links
+ * Panel 2 (majors): Medical Sciences majors with real WebP artwork & clear active/soon state
+ * Panel 3 (terms): Architectural term rows for active major
+ * Panel 4 (courses): Courses with professor names -> direct link to /student/course/[courseId]
+ * Panel Admin (admin-only): Cascading 3-section Admin Panel -> دانشجو (/admin/students), استاد (/admin/professors), مدیریت سایت (/admin/site)
  */
 export default function CascadingCourseNavigator({
   open,
@@ -54,6 +58,13 @@ export default function CascadingCourseNavigator({
   const [majors, setMajors] = useState<TreeMajor[]>([]);
   const [semesters, setSemesters] = useState<TreeSemester[]>([]);
   const [courses, setCourses] = useState<TreeCourse[]>([]);
+
+  const [authState, setAuthState] = useState<{
+    checked: boolean;
+    authenticated: boolean;
+    role: string | null;
+    email: string | null;
+  }>({ checked: false, authenticated: false, role: null, email: null });
 
   const [panel, setPanel] = useState<DrawerPanelLevel>(initialPanel);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
@@ -81,6 +92,33 @@ export default function CascadingCourseNavigator({
     }
   }, []);
 
+  // Check current user role when drawer opens so «پنل مدیریت» appears strictly for admins
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    async function fetchMe() {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setAuthState({
+            checked: true,
+            authenticated: Boolean(data.authenticated),
+            role: data.role ?? null,
+            email: data.email ?? null,
+          });
+        }
+      } catch {
+        // Silent fail — default to non-admin
+      }
+    }
+    void fetchMe();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
   useEffect(() => {
     if (open) {
       setDirection("forward");
@@ -93,7 +131,7 @@ export default function CascadingCourseNavigator({
 
   useEffect(() => {
     if (!open || loaded || loading || fetchError) return;
-    if (panel === "root") return;
+    if (panel === "root" || panel === "admin") return;
     void loadCatalogTree();
   }, [open, loaded, loading, fetchError, panel, loadCatalogTree]);
 
@@ -103,6 +141,11 @@ export default function CascadingCourseNavigator({
       onPanelMetaChange({
         title: "منوی دفتر مطالعه",
         subtitle: "دانشگاه علوم پزشکی قم",
+      });
+    } else if (panel === "admin") {
+      onPanelMetaChange({
+        title: "پنل مدیریت",
+        subtitle: "دانشجو · استاد · مدیریت سایت",
       });
     } else if (panel === "majors") {
       onPanelMetaChange({
@@ -131,6 +174,7 @@ export default function CascadingCourseNavigator({
 
   const panelAnimClass = direction === "forward" ? "panel-enter-forward" : "panel-enter-back";
   const progressRatio = panel === "majors" ? 0.5 : panel === "terms" ? 0.75 : 1;
+  const isAdmin = authState.authenticated && authState.role === "admin";
 
   function goForward(nextPanel: DrawerPanelLevel) {
     setDirection("forward");
@@ -147,14 +191,14 @@ export default function CascadingCourseNavigator({
     } else if (panel === "terms") {
       setSelectedMajor(null);
       setPanel("majors");
-    } else if (panel === "majors") {
+    } else if (panel === "majors" || panel === "admin") {
       setPanel("root");
     }
   }
 
   return (
     <div className="space-y-3 overflow-x-clip">
-      {/* PANEL 1 of 4: EDITORIAL PHOTOGRAPHIC MAIN MENU */}
+      {/* PANEL 1: EDITORIAL PHOTOGRAPHIC MAIN MENU */}
       {panel === "root" && (
         <nav key="panel-root" aria-label="منوی اصلی" className={`${panelAnimClass} space-y-3.5`}>
           <button
@@ -190,12 +234,48 @@ export default function CascadingCourseNavigator({
             </div>
           </button>
 
+          {/* ADMIN-ONLY CASCADING ENTRY: «پنل مدیریت» */}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => goForward("admin")}
+              className="cascade-item cascade-press group flex min-h-[68px] w-full items-center justify-between gap-3 rounded-[1.35rem] border border-gold/70 bg-[#0E3B2E] px-4 py-3 text-right text-[#FFFDF7] shadow-md transition-colors hover:bg-[#134c3c]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D9B36A]/55 bg-[#0C120F]/40 text-[#D9B36A]">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold">پنل مدیریت</span>
+                    <span className="rounded-full border border-[#D9B36A]/55 bg-[#D9B36A]/15 px-2 py-0.5 text-[10px] font-bold text-[#D9B36A]">
+                      ادمین
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] text-[#FFFDF7]/75">
+                    دانشجو · استاد · مدیریت سایت
+                  </p>
+                </div>
+              </div>
+              <ChevronLeft
+                className="cascade-chevron h-4 w-4 shrink-0 text-[#D9B36A]"
+                aria-hidden="true"
+              />
+            </button>
+          )}
+
           <div className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper">
             {[
               { href: "/", label: "صفحه اصلی", icon: Home, muted: false },
-              { href: "/auth/login", label: "ورود دانشجو", icon: LogIn, muted: false },
-              { href: "/auth/register", label: "ساخت حساب دانشجویی", icon: UserPlus, muted: false },
-              { href: "/professor/login", label: "ورود اساتید", icon: GraduationCap, muted: true },
+              ...(!authState.authenticated
+                ? [
+                    { href: "/auth/login", label: "ورود دانشجو", icon: LogIn, muted: false },
+                    { href: "/auth/register", label: "ساخت حساب دانشجویی", icon: UserPlus, muted: false },
+                    { href: "/professor/login", label: "ورود اساتید", icon: GraduationCap, muted: true },
+                  ]
+                : authState.role === "professor"
+                  ? [{ href: "/professor", label: "پنل اساتید", icon: GraduationCap, muted: false }]
+                  : []),
             ].map((item, idx) => {
               const Icon = item.icon;
               return (
@@ -217,11 +297,88 @@ export default function CascadingCourseNavigator({
               );
             })}
           </div>
+
+          {authState.authenticated && authState.email && (
+            <div className="rounded-2xl border border-line bg-recessed/70 px-3.5 py-2.5 text-xs text-muted">
+              <span className="font-bold text-ink">حساب فعال: </span>
+              <span dir="ltr" className="inline-block font-mono text-[11px]">
+                {authState.email}
+              </span>
+            </div>
+          )}
         </nav>
       )}
 
+      {/* ADMIN CASCADING SUB-PANEL: 3 DEDICATED MANAGEMENT SECTIONS */}
+      {panel === "admin" && isAdmin && (
+        <div key="panel-admin" className={`${panelAnimClass} space-y-3`}>
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-gold/45 bg-recessed px-3 py-2 text-xs font-bold">
+            <span className="flex items-center gap-1.5 text-brand">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              بخش‌های پنل مدیریت
+            </span>
+            <button
+              type="button"
+              onClick={goBack}
+              className="cascade-press inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-line bg-surface px-3.5 text-xs font-bold text-ink hover:border-brand/45 hover:text-brand"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              منوی اصلی
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {[
+              {
+                href: "/admin/students",
+                title: "دانشجو",
+                desc: "اطلاعات کامل دانشجویان، اشتراک‌ها، درخواست‌ها، مدت فعالیت و نظارت امنیتی",
+                icon: Users,
+              },
+              {
+                href: "/admin/professors",
+                title: "استاد",
+                desc: "مدیریت اساتید، تأیید دروس پیشنهادی و کدهای دعوت",
+                icon: GraduationCap,
+              },
+              {
+                href: "/admin/site",
+                title: "مدیریت سایت",
+                desc: "آپلود مستقیم جزوات PDF، مدیریت منابع و ساختار دروس",
+                icon: Settings2,
+              },
+            ].map((section, idx) => {
+              const Icon = section.icon;
+              return (
+                <Link
+                  key={section.href}
+                  href={section.href}
+                  onClick={onNavigate}
+                  style={{ animationDelay: `${idx * 35}ms` }}
+                  className="cascade-item cascade-press flex min-h-[76px] w-full items-center justify-between gap-3 rounded-2xl border border-gold/55 border-r-4 border-r-[#0E3B2E] bg-paper px-4 py-3 text-right shadow-sm hover:border-brand/60 hover:bg-recessed dark:border-r-[#7FC8A9]"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/45 bg-recessed text-brand">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-extrabold text-ink">{section.title}</p>
+                      <p className="mt-0.5 text-[11px] leading-5 text-muted">{section.desc}</p>
+                    </div>
+                  </div>
+                  <ChevronLeft
+                    className="cascade-chevron h-4 w-4 shrink-0 text-brand"
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* SUB-PANELS TOP BAR (44px Back Button + RTL Step Progress Rail) */}
-      {panel !== "root" && (
+      {panel !== "root" && panel !== "admin" && (
         <div className="space-y-2 rounded-2xl border border-gold/40 bg-recessed p-2.5">
           <div className="flex items-center justify-between gap-2 text-xs font-bold">
             <span aria-live="polite" className="px-1 text-brand">
@@ -301,7 +458,7 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {comingSoonHint && panel !== "root" && (
+      {comingSoonHint && panel !== "root" && panel !== "admin" && (
         <p
           role="status"
           aria-live="polite"
@@ -313,7 +470,7 @@ export default function CascadingCourseNavigator({
       )}
 
       {/* LOADING SKELETON */}
-      {panel !== "root" && loading && (
+      {panel !== "root" && panel !== "admin" && loading && (
         <div className="space-y-2.5" aria-busy="true">
           <div className="skeleton-block h-16 rounded-2xl" />
           <div className="skeleton-block h-14 rounded-2xl" />
@@ -323,7 +480,7 @@ export default function CascadingCourseNavigator({
       )}
 
       {/* SEPARATE NETWORK/SERVER ERROR STATE WITH RETRY */}
-      {panel !== "root" && !loading && fetchError && (
+      {panel !== "root" && panel !== "admin" && !loading && fetchError && (
         <div
           role="alert"
           className="space-y-3 rounded-2xl border border-amber/50 bg-paper p-4 text-center"
@@ -343,7 +500,7 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {/* PANEL 2 of 4: MAJORS WITH REAL EDITORIAL ARTWORK */}
+      {/* PANEL 2: MAJORS WITH REAL EDITORIAL ARTWORK */}
       {panel === "majors" && !loading && !fetchError && (
         <div key="panel-majors" className={`${panelAnimClass} space-y-2`}>
           {majors.length === 0 ? (
@@ -413,7 +570,7 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {/* PANEL 3 of 4: TERMS */}
+      {/* PANEL 3: TERMS */}
       {panel === "terms" && !loading && !fetchError && selectedMajor && (
         <div key={`panel-terms-${selectedMajor.id}`} className={`${panelAnimClass} space-y-2`}>
           {majorSemesters.map((sem, idx) => {
@@ -478,7 +635,7 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {/* PANEL 4 of 4: COURSES -> Direct Navigation to Course Page (/student/course/[courseId]) */}
+      {/* PANEL 4: COURSES */}
       {panel === "courses" && !loading && !fetchError && selectedSemester && (
         <div
           key={`panel-courses-${selectedSemester.id}`}
