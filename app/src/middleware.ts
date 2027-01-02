@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/professor/login",
   "/professor/register",
   "/api/auth/session",
+  "/api/catalog/tree",
 ];
 
 function isPublicPath(pathname: string): boolean {
@@ -19,6 +20,15 @@ function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith("/portal/")) return true;
   if (pathname.startsWith("/_next/") || pathname.startsWith("/media/") || pathname.startsWith("/favicon")) return true;
   return false;
+}
+
+/**
+ * Guest-browsable course shells (/student/course/[courseId] and its /notes, /learn, /exam-night views).
+ * Server components enforce zero protected-row queries when unauthenticated or unenrolled
+ * and render a subscription-required gate. All /api/student/* endpoints remain strictly auth + session gated.
+ */
+function isGuestCourseShellPath(pathname: string): boolean {
+  return pathname.startsWith("/student/course/");
 }
 
 export async function middleware(request: NextRequest) {
@@ -58,6 +68,10 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
+    // Allow guests to view course hubs & section subscription-gate shells without bouncing to /auth/login
+    if (isGuestCourseShellPath(pathname)) {
+      return response;
+    }
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401 });
     }
