@@ -7,6 +7,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Clock,
   FileText,
   Flame,
   GraduationCap,
@@ -25,9 +26,9 @@ interface CascadingCourseNavigatorProps {
 
 /**
  * 3-Step Cascading Sliding Drawer Navigator:
- * Step 1: Select Major (رشته)
- * Step 2: Select Term (ترم)
- * Step 3: Select Course + Professor (درس و استاد) -> 3 dedicated sections (جزوات / مرور و یادگیری / شب امتحان)
+ * Step 1: Select Major (11 Medical Sciences majors; active vs "به‌زودی")
+ * Step 2: Select Term (8 terms for OHSE; Term 3 active with 9 courses, others "به‌زودی")
+ * Step 3: Select Course + Professor -> 3 dedicated sections (جزوات / مرور و یادگیری / شب امتحان)
  */
 export default function CascadingCourseNavigator({
   open,
@@ -42,6 +43,7 @@ export default function CascadingCourseNavigator({
   const [selectedMajor, setSelectedMajor] = useState<TreeMajor | null>(null);
   const [selectedSemester, setSelectedSemester] = useState<TreeSemester | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<TreeCourse | null>(null);
+  const [comingSoonHint, setComingSoonHint] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || loaded) return;
@@ -74,7 +76,6 @@ export default function CascadingCourseNavigator({
     ? courses.filter((c) => c.semester_id === selectedSemester.id)
     : [];
 
-  // Step indicator
   const step = selectedCourse ? 4 : selectedSemester ? 3 : selectedMajor ? 2 : 1;
 
   if (loading) {
@@ -103,6 +104,7 @@ export default function CascadingCourseNavigator({
           <button
             type="button"
             onClick={() => {
+              setComingSoonHint(null);
               if (step === 4) setSelectedCourse(null);
               else if (step === 3) setSelectedSemester(null);
               else if (step === 2) setSelectedMajor(null);
@@ -115,9 +117,20 @@ export default function CascadingCourseNavigator({
         )}
       </div>
 
+      {comingSoonHint && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-2xl border border-gold/45 bg-recessed px-3 py-2 text-xs font-bold text-ink"
+        >
+          <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          {comingSoonHint}
+        </p>
+      )}
+
       {/* STEP 1: Select Major */}
       {step === 1 && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {majors.length === 0 ? (
             <p className="rounded-2xl border border-line bg-paper p-3 text-xs text-muted">
               هنوز رشته‌ای منتشر نشده است.
@@ -125,20 +138,43 @@ export default function CascadingCourseNavigator({
           ) : (
             majors.map((major) => {
               const termCount = semesters.filter((s) => s.major_id === major.id).length;
+              const isReady = termCount > 0;
               return (
                 <button
                   key={major.id}
                   type="button"
-                  onClick={() => setSelectedMajor(major)}
-                  className="flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-right transition-colors hover:border-brand/45 hover:bg-recessed"
+                  onClick={() => {
+                    if (isReady) {
+                      setComingSoonHint(null);
+                      setSelectedMajor(major);
+                    } else {
+                      setComingSoonHint(`ترم‌ها و دروس رشته «${major.title}» به‌زودی اضافه می‌شوند.`);
+                    }
+                  }}
+                  className={`flex min-h-[52px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-right transition-colors ${
+                    isReady
+                      ? "border-gold/55 bg-paper hover:border-brand/50 hover:bg-recessed"
+                      : "border-line/80 bg-paper/60 opacity-85 hover:bg-recessed/60"
+                  }`}
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-extrabold text-ink">{major.title}</p>
                     <p className="text-[11px] text-muted">
-                      {termCount.toLocaleString("fa-IR")} ترم فعال
+                      {isReady
+                        ? `${termCount.toLocaleString("fa-IR")} ترم تعریف‌شده`
+                        : "به‌زودی اضافه می‌شود"}
                     </p>
                   </div>
-                  <ChevronLeft className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  {isReady ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-progress/15 px-2.5 py-0.5 text-[11px] font-bold text-progress">
+                      فعال
+                      <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-full border border-line bg-recessed px-2.5 py-0.5 text-[11px] font-bold text-muted">
+                      به‌زودی
+                    </span>
+                  )}
                 </button>
               );
             })
@@ -146,28 +182,53 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {/* STEP 2: Select Term */}
+      {/* STEP 2: Select Term (8 Terms for OHSE; Term 3 active, others "به‌زودی") */}
       {step === 2 && selectedMajor && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <p className="px-1 text-xs font-bold text-muted">{selectedMajor.title}</p>
           {majorSemesters.map((sem) => {
             const count = courses.filter((c) => c.semester_id === sem.id).length;
+            const isReady = count > 0;
             return (
               <button
                 key={sem.id}
                 type="button"
-                onClick={() => setSelectedSemester(sem)}
-                className="flex min-h-[54px] w-full items-center justify-between gap-2 rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-right transition-colors hover:border-brand/45 hover:bg-recessed"
+                onClick={() => {
+                  if (isReady) {
+                    setComingSoonHint(null);
+                    setSelectedSemester(sem);
+                  } else {
+                    setComingSoonHint(
+                      `دروس «${sem.title}» رشته ${selectedMajor.title} به‌زودی اضافه می‌شوند.`
+                    );
+                  }
+                }}
+                className={`flex min-h-[50px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-right transition-colors ${
+                  isReady
+                    ? "border-gold/55 bg-paper hover:border-brand/50 hover:bg-recessed"
+                    : "border-line/80 bg-paper/60 opacity-85 hover:bg-recessed/60"
+                }`}
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-extrabold text-ink">
                     {sem.title} (ترم {sem.term_number.toLocaleString("fa-IR")})
                   </p>
                   <p className="text-[11px] text-muted">
-                    {count.toLocaleString("fa-IR")} درس ثبت‌شده
+                    {isReady
+                      ? `${count.toLocaleString("fa-IR")} درس فعال`
+                      : "به‌زودی اضافه می‌شود"}
                   </p>
                 </div>
-                <ChevronLeft className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                {isReady ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-progress/15 px-2.5 py-0.5 text-[11px] font-bold text-progress">
+                    فعال
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <span className="shrink-0 rounded-full border border-line bg-recessed px-2.5 py-0.5 text-[11px] font-bold text-muted">
+                    به‌زودی
+                  </span>
+                )}
               </button>
             );
           })}
@@ -207,7 +268,7 @@ export default function CascadingCourseNavigator({
         </div>
       )}
 
-      {/* STEP 4: 3 Dedicated Course Sections (جزوات / مرور و یادگیری / شب امتحان) */}
+      {/* STEP 4: 3 Dedicated Course Sections */}
       {step === 4 && selectedCourse && (
         <div className="space-y-2.5">
           <div className="rounded-2xl border border-gold/45 bg-paper p-3">
