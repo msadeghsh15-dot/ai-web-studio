@@ -14,6 +14,9 @@ const PUBLIC_PATHS = [
   "/api/auth/me",
   "/api/catalog/tree",
   "/api/site/public",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/manifest.webmanifest",
 ];
 
 function isPublicPath(pathname: string): boolean {
