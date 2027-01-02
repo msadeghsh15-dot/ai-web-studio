@@ -1,10 +1,22 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, BookMarked, Brain, CheckCircle2, Layers, Lock, Sparkles } from "lucide-react";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  BookMarked,
+  Brain,
+  CheckCircle2,
+  Layers,
+  Lock,
+  LogIn,
+  Sparkles,
+  UserPlus,
+} from "lucide-react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import SiteHeader from "@/components/SiteHeader";
 import CourseSectionNav from "@/components/CourseSectionNav";
 import StudentBottomNav from "@/components/StudentBottomNav";
+import PublicBottomNav from "@/components/PublicBottomNav";
+import LogoutButton from "@/components/LogoutButton";
 
 export default async function CourseLearnPage({
   params,
@@ -17,81 +29,114 @@ export default async function CourseLearnPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect(`/auth/login?next=/student/course/${courseId}/learn`);
-  }
+  const { data: course } = await supabase
+    .from("courses")
+    .select("id, title, instructor_name")
+    .eq("id", courseId)
+    .eq("status", "published")
+    .maybeSingle();
 
-  const [courseRes, enrollmentsRes, chaptersRes, flashcardsRes, questionsRes] = await Promise.all([
-    supabase
-      .from("courses")
-      .select("id, title, instructor_name")
-      .eq("id", courseId)
-      .eq("status", "published")
-      .maybeSingle(),
-    supabase
-      .from("course_enrollments")
-      .select("starts_at, expires_at, revoked_at")
-      .eq("user_id", user.id)
-      .eq("course_id", courseId),
-    supabase
-      .from("chapters")
-      .select("id, title, preview_summary, sort_order")
-      .eq("course_id", courseId)
-      .eq("status", "published")
-      .order("sort_order"),
-    supabase
-      .from("flashcards")
-      .select("id", { count: "exact", head: true })
-      .eq("course_id", courseId)
-      .eq("status", "published"),
-    supabase
-      .from("question_prompts")
-      .select("id", { count: "exact", head: true })
-      .eq("course_id", courseId)
-      .eq("status", "published"),
-  ]);
-
-  if (!courseRes.data) {
+  if (!course) {
     notFound();
   }
 
-  const now = Date.now();
-  const hasActiveEnrollment = (enrollmentsRes.data ?? []).some(
-    (e) =>
-      !e.revoked_at &&
-      new Date(e.starts_at).getTime() <= now &&
-      now < new Date(e.expires_at).getTime()
-  );
+  let hasActiveEnrollment = false;
+  if (user) {
+    const { data: enrollments } = await supabase
+      .from("course_enrollments")
+      .select("starts_at, expires_at, revoked_at")
+      .eq("user_id", user.id)
+      .eq("course_id", courseId);
 
-  const chapters = chaptersRes.data ?? [];
-  const flashcardCount = flashcardsRes.count ?? 0;
-  const questionCount = questionsRes.count ?? 0;
+    const now = Date.now();
+    hasActiveEnrollment = (enrollments ?? []).some(
+      (e) =>
+        !e.revoked_at &&
+        new Date(e.starts_at).getTime() <= now &&
+        now < new Date(e.expires_at).getTime()
+    );
+  }
+
+  // Only query protected study counts & chapters when actively enrolled
+  let chapters: { id: string; title: string; preview_summary: string | null; sort_order: number }[] =
+    [];
+  let flashcardCount = 0;
+  let questionCount = 0;
+
+  if (user && hasActiveEnrollment) {
+    const [chaptersRes, flashcardsRes, questionsRes] = await Promise.all([
+      supabase
+        .from("chapters")
+        .select("id, title, preview_summary, sort_order")
+        .eq("course_id", courseId)
+        .eq("status", "published")
+        .order("sort_order"),
+      supabase
+        .from("flashcards")
+        .select("id", { count: "exact", head: true })
+        .eq("course_id", courseId)
+        .eq("status", "published"),
+      supabase
+        .from("question_prompts")
+        .select("id", { count: "exact", head: true })
+        .eq("course_id", courseId)
+        .eq("status", "published"),
+    ]);
+    chapters = chaptersRes.data ?? [];
+    flashcardCount = flashcardsRes.count ?? 0;
+    questionCount = questionsRes.count ?? 0;
+  }
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <SiteHeader />
+      <SiteHeader rightSlot={user ? <LogoutButton /> : undefined} />
 
       <main id="main-content" className="mx-auto max-w-5xl space-y-6 px-4 pb-28 pt-6 md:px-6">
         <CourseSectionNav
           courseId={courseId}
-          courseTitle={courseRes.data.title}
-          instructorName={courseRes.data.instructor_name ?? ""}
+          courseTitle={course.title}
+          instructorName={course.instructor_name ?? ""}
           activeTab="learn"
         />
 
-        {!hasActiveEnrollment ? (
+        {!user || !hasActiveEnrollment ? (
           <section className="luxury-panel flex flex-col items-center gap-4 rounded-[1.75rem] p-8 text-center">
-            <Lock className="h-9 w-9 text-brand" aria-hidden="true" />
-            <h2 className="text-lg font-extrabold text-ink">بخش مرور و یادگیری این درس قفل است</h2>
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/50 bg-recessed text-progress">
+              <Lock className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <h2 className="text-lg font-extrabold text-ink">
+              دسترسی به بخش مرور و یادگیری نیازمند اشتراک فعال است
+            </h2>
             <p className="max-w-md text-sm leading-7 text-muted">
-              پس از فعال‌سازی این درس، به درس‌نامه‌ها، فلش‌کارت‌های سه‌بعدی SM-2، تمرین‌های ۸گانه، یادداشت شخصی و رقابت با حریف سایه دسترسی خواهید داشت.
+              پس از فعال‌سازی اشتراک این درس، به درس‌نامه‌ها، فلش‌کارت‌های سه‌بعدی SM-2، تمرین‌های ۸گانه، یادداشت شخصی و رقابت با حریف سایه دسترسی کامل خواهید داشت.
             </p>
-            <Link
-              href="/catalog"
-              className="btn-luxury-primary inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-bold"
-            >
-              بازگشت به کاتالوگ دروس
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              {!user ? (
+                <>
+                  <Link
+                    href={`/auth/login?next=/student/course/${courseId}/learn`}
+                    className="btn-luxury-primary inline-flex min-h-[48px] items-center gap-2 rounded-2xl px-6 text-sm font-bold"
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    ورود و فعال‌سازی اشتراک
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-line bg-recessed px-5 text-sm font-bold text-ink hover:border-brand/45"
+                  >
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    ساخت حساب دانشجویی
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/catalog"
+                  className="btn-luxury-primary inline-flex min-h-[48px] items-center rounded-2xl px-6 text-sm font-bold"
+                >
+                  درخواست فعال‌سازی اشتراک درس
+                </Link>
+              )}
+            </div>
           </section>
         ) : (
           <div className="space-y-6">
@@ -151,7 +196,7 @@ export default async function CourseLearnPage({
               </Link>
             </section>
 
-            {/* Chapter Mastery Path (Khan Academy style) */}
+            {/* Chapter Mastery Path */}
             <section className="luxury-panel rounded-[1.75rem] p-5 sm:p-7">
               <div className="flex items-center justify-between gap-2 border-b border-line pb-4">
                 <div className="flex items-center gap-2">
@@ -196,7 +241,7 @@ export default async function CourseLearnPage({
         )}
       </main>
 
-      <StudentBottomNav />
+      {user ? <StudentBottomNav courseId={courseId} /> : <PublicBottomNav />}
     </div>
   );
 }

@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 /**
  * Public read-only catalog tree endpoint (published majors -> semesters -> courses + instructor_name)
- * Powers the 3-step cascading sliding drawer (Major -> Term -> Course) from any page.
+ * Powers the 4-panel cascading sliding drawer (Main Menu -> Major -> Term -> Course) from any page.
  */
 export async function GET() {
   try {
@@ -26,15 +29,28 @@ export async function GET() {
         .order("sort_order"),
     ]);
 
-    return NextResponse.json({
-      majors: majorsRes.data ?? [],
-      semesters: semestersRes.data ?? [],
-      courses: (coursesRes.data ?? []).map((c) => ({
-        ...c,
-        instructor_name: c.instructor_name ?? "",
-      })),
-    });
+    if (majorsRes.error || semestersRes.error || coursesRes.error) {
+      return NextResponse.json(
+        { error: "خطا در دریافت فهرست رشته‌ها و دروس از سرور." },
+        { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        majors: majorsRes.data ?? [],
+        semesters: semestersRes.data ?? [],
+        courses: (coursesRes.data ?? []).map((c) => ({
+          ...c,
+          instructor_name: c.instructor_name ?? "",
+        })),
+      },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch {
-    return NextResponse.json({ majors: [], semesters: [], courses: [] }, { status: 200 });
+    return NextResponse.json(
+      { error: "ارتباط با سرور برقرار نشد." },
+      { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   }
 }

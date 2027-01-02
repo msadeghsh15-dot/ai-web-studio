@@ -153,6 +153,49 @@ body {
   }
 }
 
+/* RTL Cascading Panel Transitions: forward glides from left, back glides from right */
+@keyframes rtlPanelForward {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rtlPanelBack {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cascadeItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fadeOnlyGentle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px);
@@ -186,9 +229,36 @@ body {
   }
 }
 
+/* Tactile press feedback for cascading rows & cards (120ms ease-out) */
+.cascade-press {
+  transition: transform 130ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+.cascade-press:active {
+  transform: scale(0.982);
+}
+
+.cascade-chevron {
+  transition: transform 180ms var(--ease-out), color 160ms ease;
+}
+
+/* RTL step progress bar fill (transform-only, zero layout thrash) */
+.step-rail-fill {
+  transform-origin: right center;
+  transition: transform 280ms var(--ease-drawer);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .animate-fade-up {
     animation: fadeUpSoft 260ms var(--ease-out) both;
+  }
+  .panel-enter-forward {
+    animation: rtlPanelForward 260ms var(--ease-drawer) both;
+  }
+  .panel-enter-back {
+    animation: rtlPanelBack 240ms var(--ease-drawer) both;
+  }
+  .cascade-item {
+    animation: cascadeItemIn 220ms var(--ease-out) both;
   }
   .stagger-1 {
     animation-delay: 40ms;
@@ -225,6 +295,9 @@ body {
   .btn-luxury-primary:hover {
     transform: translateY(-1px);
   }
+  .cascade-press:hover .cascade-chevron {
+    transform: translateX(-3px);
+  }
 }
 
 /* Sliding Drawers & Bottom Sheets (Muse R34 + Cue R34 fixes: no permanent will-change, reduced-motion backdrop) */
@@ -257,6 +330,7 @@ body {
   opacity: 0;
 }
 
+/* Reduced motion: gentler opacity-only transitions, zero spatial sliding */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-float-slow,
@@ -264,11 +338,19 @@ body {
   .skeleton-block {
     animation: none !important;
   }
+  .panel-enter-forward,
+  .panel-enter-back,
+  .cascade-item {
+    animation: fadeOnlyGentle 140ms ease both !important;
+  }
   .drawer-backdrop,
   .drawer-panel-rtl,
   .drawer-sheet-bottom,
-  .flip-card {
-    transition: none !important;
+  .flip-card,
+  .step-rail-fill,
+  .cascade-press,
+  .cascade-chevron {
+    transition: opacity 140ms ease !important;
   }
   .drawer-panel-rtl[data-state="closed"],
   .drawer-sheet-bottom[data-state="closed"] {

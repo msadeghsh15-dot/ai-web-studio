@@ -47,11 +47,11 @@ export default async function HomePage() {
               <div className="space-y-4">
                 <p className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#D9B36A]/50 bg-[#0C120F]/65 px-3 py-1 text-xs font-bold text-[#EDF2EC] backdrop-blur-sm">
                   <Layers className="h-3.5 w-3.5 text-[#D9B36A]" aria-hidden="true" />
-                  اختصاصی دانشگاه علوم پزشکی
+                  اختصاصی دانشگاه علوم پزشکی قم
                 </p>
 
                 <h1 className="text-[2.125rem] font-extrabold leading-[1.25] tracking-tight text-[#FFFDF7] sm:text-5xl">
-                  دفتر مطالعه علوم پزشکی،
+                  دفتر مطالعه دانشگاه علوم پزشکی قم،
                   <span className="mt-1 block text-[#D9B36A]">دقیق، آرام و موبایل‌محور</span>
                 </h1>
 
@@ -111,7 +111,7 @@ export default async function HomePage() {
             <div className="overflow-hidden rounded-3xl border border-line bg-recessed lg:col-span-4">
               <img
                 src="/media/majors/medical.webp"
-                alt="رشته مهندسی بهداشت حرفه‌ای و ایمنی دانشگاه علوم پزشکی"
+                alt="رشته مهندسی بهداشت حرفه‌ای و ایمنی دانشگاه علوم پزشکی قم"
                 width={400}
                 height={400}
                 loading="lazy"

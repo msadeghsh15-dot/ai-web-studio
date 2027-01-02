@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home, LogIn } from "lucide-react";
+import { Building2, Home, LogIn } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "خانه", icon: Home },
-  { href: "/catalog", label: "کاتالوگ دروس", icon: BookOpen },
+  { href: "/catalog", label: "علوم پزشکی قم", icon: Building2 },
   { href: "/auth/login", label: "ورود دانشجو", icon: LogIn },
 ];
 

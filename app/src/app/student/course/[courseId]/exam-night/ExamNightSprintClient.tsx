@@ -5,10 +5,16 @@ import { AlertTriangle, CheckCircle2, Flame, Pause, Play, RotateCcw, Timer } fro
 
 export type ExamNightCard = {
   id: string;
-  title: string;
-  content: string;
-  priority: string;
-  source_page: string;
+  kind: "summary" | "key_point" | "important_q" | "common_mistake" | string;
+  content_md: string;
+  source_ref: string;
+};
+
+const KIND_LABELS: Record<string, string> = {
+  summary: "خلاصه طلایی",
+  key_point: "نکته کلیدی",
+  important_q: "سؤال پرتکرار امتحانی",
+  common_mistake: "دام امتحانی",
 };
 
 const PRESET_MINUTES = [5, 15, 25] as const;
@@ -134,6 +140,7 @@ export default function ExamNightSprintClient({ items }: { items: ExamNightCard[
 
           {items.map((item) => {
             const isDone = checkedIds.has(item.id);
+            const label = KIND_LABELS[item.kind] ?? "نکته مهم امتحانی";
             return (
               <article
                 key={item.id}
@@ -146,17 +153,16 @@ export default function ExamNightSprintClient({ items }: { items: ExamNightCard[
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber/15 px-2.5 py-0.5 text-[11px] font-bold text-amber">
                         <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                        نکته مهم امتحانی
+                        {label}
                       </span>
-                      {item.source_page && (
+                      {item.source_ref && (
                         <span className="text-[11px] font-bold text-muted">
-                          منبع: {item.source_page}
+                          منبع: {item.source_ref}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base font-extrabold text-ink">{item.title}</h3>
-                    <p className="whitespace-pre-wrap text-sm leading-7 text-muted">
-                      {item.content}
+                    <p className="whitespace-pre-wrap text-sm leading-7 text-ink">
+                      {item.content_md}
                     </p>
                   </div>
 

@@ -1,16 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import Link from "next/link";
-import {
-  BookOpen,
-  ChevronLeft,
-  GraduationCap,
-  Home,
-  LogIn,
-  Menu,
-  UserPlus,
-} from "lucide-react";
+import { BookOpen, Building2, Menu } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import SlideDrawer from "@/components/SlideDrawer";
 import CascadingCourseNavigator from "@/components/CascadingCourseNavigator";
@@ -22,7 +14,21 @@ interface SiteHeaderProps {
 
 export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [initialPanel, setInitialPanel] = useState<"root" | "majors">("root");
+  const [drawerMeta, setDrawerMeta] = useState({
+    title: "منوی دفتر مطالعه",
+    subtitle: "دانشگاه علوم پزشکی قم",
+  });
   const navDrawerId = useId();
+
+  const openDrawerAt = useCallback((panel: "root" | "majors") => {
+    setInitialPanel(panel);
+    setDrawerOpen(true);
+  }, []);
+
+  const handleMetaChange = useCallback((meta: { title: string; subtitle: string }) => {
+    setDrawerMeta(meta);
+  }, []);
 
   return (
     <>
@@ -31,8 +37,8 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="باز کردن پنل کشویی انتخاب رشته، ترم و درس"
+              onClick={() => openDrawerAt("root")}
+              aria-label="باز کردن منوی کناری"
               aria-expanded={drawerOpen}
               aria-controls={navDrawerId}
               className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line bg-recessed text-ink transition-colors hover:border-brand/40"
@@ -59,16 +65,18 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
             >
               خانه
             </Link>
-            <Link
-              href="/catalog"
-              className={`inline-flex min-h-[44px] items-center rounded-2xl px-3.5 text-sm font-bold transition-colors ${
+            <button
+              type="button"
+              onClick={() => openDrawerAt("majors")}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl px-3.5 text-sm font-bold transition-colors ${
                 currentPath === "/catalog"
                   ? "bg-recessed text-brand ring-1 ring-gold/45"
-                  : "text-muted hover:text-ink"
+                  : "text-ink hover:bg-recessed hover:text-brand"
               }`}
             >
-              کاتالوگ دروس
-            </Link>
+              <Building2 className="h-4 w-4 text-brand" aria-hidden="true" />
+              دانشگاه علوم پزشکی قم
+            </button>
             <Link
               href="/professor/login"
               className="inline-flex min-h-[44px] items-center rounded-2xl px-3.5 text-sm font-bold text-muted transition-colors hover:text-ink"
@@ -91,83 +99,21 @@ export default function SiteHeader({ currentPath = "/", rightSlot }: SiteHeaderP
         </div>
       </header>
 
-      {/* RTL Right-Side 3-Step Cascading Sliding Drawer (Major -> Term -> Course -> 3 Sections) */}
+      {/* RTL Right-Side Sliding Drawer: Main Menu -> QUMS Majors -> Terms -> Courses */}
       <SlideDrawer
         id={navDrawerId}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title="انتخاب رشته، ترم و درس"
-        subtitle="دانشگاه علوم پزشکی · دسترسی کشویی سریع"
+        title={drawerMeta.title}
+        subtitle={drawerMeta.subtitle}
         side="right"
       >
-        <div className="space-y-5">
-          <CascadingCourseNavigator
-            open={drawerOpen}
-            onNavigate={() => setDrawerOpen(false)}
-          />
-
-          <nav aria-label="لینک‌های سریع" className="space-y-1 border-t border-line pt-4">
-            <Link
-              href="/"
-              onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
-            >
-              <span className="flex items-center gap-2.5">
-                <Home className="h-4 w-4 text-muted" aria-hidden="true" />
-                صفحه اصلی
-              </span>
-              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href="/catalog"
-              onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
-            >
-              <span className="flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4 text-muted" aria-hidden="true" />
-                نمای کامل کاتالوگ
-              </span>
-              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href="/auth/login"
-              onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
-            >
-              <span className="flex items-center gap-2.5">
-                <LogIn className="h-4 w-4 text-muted" aria-hidden="true" />
-                ورود دانشجو
-              </span>
-              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href="/auth/register"
-              onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-ink hover:bg-recessed"
-            >
-              <span className="flex items-center gap-2.5">
-                <UserPlus className="h-4 w-4 text-muted" aria-hidden="true" />
-                ساخت حساب دانشجویی
-              </span>
-              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href="/professor/login"
-              onClick={() => setDrawerOpen(false)}
-              className="flex min-h-[44px] items-center justify-between rounded-2xl px-3 text-xs font-bold text-muted hover:bg-recessed hover:text-ink"
-            >
-              <span className="flex items-center gap-2.5">
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                ورود اساتید
-              </span>
-              <ChevronLeft className="h-4 w-4 opacity-50" aria-hidden="true" />
-            </Link>
-          </nav>
-        </div>
+        <CascadingCourseNavigator
+          open={drawerOpen}
+          initialPanel={initialPanel}
+          onNavigate={() => setDrawerOpen(false)}
+          onPanelMetaChange={handleMetaChange}
+        />
       </SlideDrawer>
     </>
   );
